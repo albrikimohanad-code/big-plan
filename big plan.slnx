@@ -1,0 +1,5 @@
+﻿<Solution>
+  <Project Path="WorldFoundation.Kernel.csproj" />
+  <Project Path="WorldFoundation.Editor.csproj" />
+  <Project Path="WorldFoundation.Runtime.csproj" />
+</Solution>

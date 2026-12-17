@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ec165384149f7d45ad7ddde49130d1f, type: 3}
+  m_Name: SurvivalExperiment
+  m_EditorClassIdentifier: WorldFoundation.Runtime::WorldFoundation.SurvivalExperiment
+  Rules:
+    StepMinutes: 0.016666666666666666
+    HungerPerHour: 3
+    ThirstPerHour: 5
+    StarvationGraceHours: 8
+    DehydrationGraceHours: 2
+    StarvationDamagePerHour: 2
+    DehydrationDamagePerHour: 4
+    ThermalDamagePerHour: 4
+    ExhaustionDamagePerHour: 0.5
+    RecoveryPerHour: 0.3
+    BodyResponseHours: 1.5
+    Social:
+      Enabled: 1
+      PerceptionSeconds: 3
+      SightMetres: 14
+      ConversationMetres: 3
+      ConversationSeconds: 8
+      ContactCooldownMinutes: 3
+      PartnerCooldownMinutes: 20
+      MemoryHours: 18
+      EmptyRevisitMinutes: 120
+      SearchLegMetres: 22
+      PactMinutes: 45
+      RendezvousWaitMinutes: 5
+      GatherSeconds: 8
+      EmergencyConversationSeconds: 2
+      QuestionRetryMinutes: 30
+      MinimumUsefulPickup: 0.25
+      NoProgressMinutes: 0.5
+      BlockedResourceRetryMinutes: 5
+      CriticalNeed: 80
+      JournalCapacity: 256
+  Profiles: []
+  Habitats:
+  - VillageId: Omar
+    Sociability: 0
+    Cooperation: 0
+    Generosity: 0
+    Secrecy: 0
+    Envy: 0
+    Gossip: 0
+    InitialFood: 0
+    FoodCapacity: 0
+    FoodRegrowthPerDay: 0
+    InitialWater: 0
+    WaterCapacity: 0
+    WaterRenewalPerDay: 0
+    MarketX: 0
+    MarketZ: 0
+    WarehouseX: 0
+    WarehouseZ: 0
+    EntranceX: 0
+    EntranceZ: 0
+    ExitX: 0
+    ExitZ: 0
+    HasPublicWarehouse: 0
+    HasMarket: 0
+    VacantHouses: 0
+    VacantCamps: 0
+    WarehouseFoodCapacity: 0
+    WarehouseWaterCapacity: 0
+    WarehouseFoodStored: 0
+    WarehouseWaterStored: 0
+    Placements: []
+    Resources: []
+  Navigation: []
+  Enable500Benchmark: 0

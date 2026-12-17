@@ -1,0 +1,47 @@
+# Unity 6000.7.0f1 generated directories
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Pp]rofiler[Cc]aptures/
+/[Rr]ecordings/
+/.vs/
+/.utmp/
+/.gradle/
+
+# Generated IDE, build, and temp/clutter files
+/*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb*
+*.pdb*
+*.mdb*
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+crashlytics.properties
+*.bak
+*.bak.meta
+*.tmp
+*.tmp.*
+!big plan.slnx
+
+# Workspace scratch & obsolete temp dirs
+/scratch/
+/SchedulingTests/
+
+# Heavy sample asset pack excluded to stay within Git LFS quota (kept intact on disk)
+/[Aa]ssets/TerrainSampleAssets/
+/[Aa]ssets/TerrainSampleAssets.meta

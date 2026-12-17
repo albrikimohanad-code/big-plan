@@ -1,0 +1,75 @@
+{
+  "count": 7,
+  "items": [
+    {
+      "itemId": "Ddog_Common_Headgear",
+      "displayName": "Common Headgear",
+      "slot": "Headgear",
+      "style": "Common",
+      "meshObjectName": "Ddog_Common_Headgear",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": false
+    },
+    {
+      "itemId": "Ddog_Common_Outerwear",
+      "displayName": "Common Outerwear",
+      "slot": "Outerwear",
+      "style": "Common",
+      "meshObjectName": "Ddog_Common_Outerwear",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": false
+    },
+    {
+      "itemId": "Ddog_Common_Bottom",
+      "displayName": "Common Bottom",
+      "slot": "Bottom",
+      "style": "Common",
+      "meshObjectName": "Ddog_Common_Bottom",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": false
+    },
+    {
+      "itemId": "Ddog_Common_Top",
+      "displayName": "Common Top",
+      "slot": "Top",
+      "style": "Common",
+      "meshObjectName": "Ddog_Common_Top",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": false
+    },
+    {
+      "itemId": "Ddog_Common_Footwear",
+      "displayName": "Common Footwear",
+      "slot": "Footwear",
+      "style": "Common",
+      "meshObjectName": "Ddog_Common_Footwear",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": true
+    },
+    {
+      "itemId": "Ddog_Luxury_Top",
+      "displayName": "Luxury Top",
+      "slot": "Top",
+      "style": "Luxury",
+      "meshObjectName": "Ddog_Luxury_Top",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": false
+    },
+    {
+      "itemId": "Ddog_Luxury_Bottom",
+      "displayName": "Luxury Bottom",
+      "slot": "Bottom",
+      "style": "Luxury",
+      "meshObjectName": "Ddog_Luxury_Bottom",
+      "hidesTop": false,
+      "hidesPants": false,
+      "hidesFeet": false
+    }
+  ]
+}

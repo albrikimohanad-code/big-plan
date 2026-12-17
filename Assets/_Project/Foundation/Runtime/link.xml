@@ -1,0 +1,26 @@
+<linker>
+  <assembly fullname="WorldFoundation.Kernel">
+    <type fullname="WorldFoundation.SocialHabitatState" preserve="all" />
+    <type fullname="WorldFoundation.SocialAgentState" preserve="all" />
+    <type fullname="WorldFoundation.SocialRelation" preserve="all" />
+    <type fullname="WorldFoundation.ResourceKnowledge" preserve="all" />
+    <type fullname="WorldFoundation.SocialEvent" preserve="all" />
+    <type fullname="WorldFoundation.SocialRules" preserve="all" />
+    <type fullname="WorldFoundation.ResourceSiteDefinition" preserve="all" />
+
+    <type fullname="WorldFoundation.NavigationAgentSave" preserve="all" />
+    <type fullname="WorldFoundation.NavigationVillageSave" preserve="all" />
+    <type fullname="WorldFoundation.FoundationSave" preserve="all" />
+    <type fullname="WorldFoundation.SurvivalSnapshot" preserve="all" />
+    <type fullname="WorldFoundation.HabitatState" preserve="all" />
+    <type fullname="WorldFoundation.SurvivorState" preserve="all" />
+    <type fullname="WorldFoundation.SurvivalRules" preserve="all" />
+    <type fullname="WorldFoundation.SurvivorTraits" preserve="all" />
+    <type fullname="WorldFoundation.HabitatDefinition" preserve="all" />
+    <type fullname="WorldFoundation.SurvivorPlacement" preserve="all" />
+  </assembly>
+  <assembly fullname="WorldFoundation.Runtime">
+    <type fullname="WorldFoundation.PopulationWorldSave" preserve="all" />
+  </assembly>
+</linker>
+

@@ -1,0 +1,12 @@
+{
+  "name": "WorldFoundation.Editor",
+  "references": [
+    "WorldFoundation.Kernel",
+    "WorldFoundation.Runtime", "Unity.AI.Navigation"
+  ],
+  "autoReferenced": true,
+  "noEngineReferences": false,
+  "includePlatforms": [
+    "Editor"
+  ]
+}

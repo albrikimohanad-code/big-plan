@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c8e63a76eb566d4395be6eb34b4f287, type: 3}
+  m_Name: ModularWardrobeCatalog
+  m_EditorClassIdentifier: WorldFoundation.Runtime::WorldFoundation.ModularWardrobeCatalog
+  Items:
+  - ItemId: Hat_Newsboy
+    DisplayName: Newsboy Cap
+    Slot: 0
+    EmbeddedRendererName: Hat_Newsboy
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 70
+    CoverageMask: {fileID: 0}
+  - ItemId: Hair_Short
+    DisplayName: Short Messy Hair
+    Slot: 1
+    EmbeddedRendererName: Hair_Short
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 1
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 50
+    CoverageMask: {fileID: 0}
+  - ItemId: Face_Glasses
+    DisplayName: Optical Glasses
+    Slot: 2
+    EmbeddedRendererName: Face_Glasses
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 60
+    CoverageMask: {fileID: 0}
+  - ItemId: Undershirt_TShirt
+    DisplayName: Tucked T-Shirt
+    Slot: 3
+    EmbeddedRendererName: Undershirt_TShirt
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 1
+    CoversBelly: 1
+    HidesFeet: 0
+    LayerOrder: 10
+    CoverageMask: {fileID: 0}
+  - ItemId: Overshirt_Sweater
+    DisplayName: Knit Sweater
+    Slot: 4
+    EmbeddedRendererName: Overshirt_Sweater
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 1
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 1
+    CoversBelly: 1
+    HidesFeet: 0
+    LayerOrder: 30
+    CoverageMask: {fileID: 0}
+  - ItemId: Pants_Cargo
+    DisplayName: Wool Pants
+    Slot: 5
+    EmbeddedRendererName: Pants_Cargo
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 20
+    CoverageMask: {fileID: 0}
+  - ItemId: Shoes_Boots
+    DisplayName: Ankle Boots
+    Slot: 6
+    EmbeddedRendererName: Shoes_Boots
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 1
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 1
+    LayerOrder: 40
+    CoverageMask: {fileID: 0}
+  - ItemId: Overshirt_Suit
+    DisplayName: Casual Suit (Full)
+    Slot: 7
+    EmbeddedRendererName: Overshirt_Suit
+    ExternalPrefab: {fileID: 0}
+    HidesHair: 0
+    HidesPants: 1
+    HidesUndershirt: 1
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 1
+    CoversBelly: 1
+    HidesFeet: 0
+    LayerOrder: 35
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Common_Headgear
+    DisplayName: Ddog Common Headgear
+    Slot: 0
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 4801716894333288195, guid: 66a2db16d46d5f447aac8995aa1570b8, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 70
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Common_Top
+    DisplayName: Ddog Common Top
+    Slot: 3
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 2822514422542706898, guid: e5abb3419545d704d9c67fdaedb7cdc8, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 1
+    CoversBelly: 1
+    HidesFeet: 0
+    LayerOrder: 10
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Common_Outerwear
+    DisplayName: Ddog Common Outerwear
+    Slot: 4
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 8900316921049329335, guid: ad856320ea1302d48825cd75177e980a, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 1
+    CoversBelly: 1
+    HidesFeet: 0
+    LayerOrder: 30
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Common_Bottom
+    DisplayName: Ddog Common Bottom
+    Slot: 5
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 3175510172519902009, guid: 2a9fa8972fde4764996ccdd38ef03eac, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 20
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Common_Footwear
+    DisplayName: Ddog Common Footwear
+    Slot: 6
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 1422238848394644708, guid: 9eb0b7ee7f0f03f4883a15834349d4da, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 1
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 1
+    LayerOrder: 40
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Luxury_Top
+    DisplayName: Ddog Luxury Top
+    Slot: 3
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 3571448029236919907, guid: f1425d70bcd5ed647b9ca2f995ba3253, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 1
+    CoversBelly: 1
+    HidesFeet: 0
+    LayerOrder: 10
+    CoverageMask: {fileID: 0}
+  - ItemId: Ddog_Luxury_Bottom
+    DisplayName: Ddog Luxury Bottom
+    Slot: 5
+    EmbeddedRendererName: 
+    ExternalPrefab: {fileID: 2943278585283627221, guid: df0212446f4a5aa4ca5686c13d2ca49b, type: 3}
+    HidesHair: 0
+    HidesPants: 0
+    HidesUndershirt: 0
+    TucksPants: 0
+    KeepsCalvesVisible: 0
+    UsesHairTint: 0
+    CoversChest: 0
+    CoversBelly: 0
+    HidesFeet: 0
+    LayerOrder: 20
+    CoverageMask: {fileID: 0}

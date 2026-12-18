@@ -62,7 +62,7 @@ namespace Core.Simulation
                 for (int c = start; c < end; c++)
                 {
                     ref CharacterRecord ch = ref w.Characters[c];
-                    if (ch.Life != (byte)LifeState.Alive)
+                    if (ch.Life != (byte)LifeState.Alive || ch.RumorCount == 0)
                     {
                         continue;
                     }

@@ -267,10 +267,9 @@ namespace Core.Simulation
                         continue;
                     }
 
-                    while (ch.Life != (byte)LifeState.Dead && ch.LastSimTick < stepTo && remaining > 0)
+                    if (ch.Life != (byte)LifeState.Dead && ch.LastSimTick < stepTo && remaining > 0)
                     {
-                        CharacterStepper.StepOne(World, Events, c);
-                        remaining--;
+                        remaining -= CharacterStepper.StepSpan(World, Events, c, stepTo, remaining);
                     }
 
                     if (ch.Life != (byte)LifeState.Dead && ch.LastSimTick < stepTo)
@@ -323,9 +322,20 @@ namespace Core.Simulation
             {
                 return;
             }
-            while (World.Characters[c].Life != (byte)LifeState.Dead && World.Characters[c].LastSimTick < tick)
+            long cur = World.Characters[c].LastSimTick;
+            if (World.Characters[c].Life != (byte)LifeState.Dead && cur < tick)
             {
-                CharacterStepper.StepOne(World, Events, c);
+                long span = tick - cur;
+                while (span > 0 && World.Characters[c].Life != (byte)LifeState.Dead)
+                {
+                    int chunk = span > int.MaxValue ? int.MaxValue : (int)span;
+                    int done = CharacterStepper.StepSpan(World, Events, c, tick, chunk);
+                    if (done <= 0)
+                    {
+                        break;
+                    }
+                    span -= done;
+                }
             }
         }
 
@@ -334,9 +344,20 @@ namespace Core.Simulation
             int charCount = World.CharacterCount;
             for (int c = 0; c < charCount; c++)
             {
-                while (World.Characters[c].Life != (byte)LifeState.Dead && World.Characters[c].LastSimTick < tick)
+                long cur = World.Characters[c].LastSimTick;
+                if (World.Characters[c].Life != (byte)LifeState.Dead && cur < tick)
                 {
-                    CharacterStepper.StepOne(World, Events, c);
+                    long span = tick - cur;
+                    while (span > 0 && World.Characters[c].Life != (byte)LifeState.Dead)
+                    {
+                        int chunk = span > int.MaxValue ? int.MaxValue : (int)span;
+                        int done = CharacterStepper.StepSpan(World, Events, c, tick, chunk);
+                        if (done <= 0)
+                        {
+                            break;
+                        }
+                        span -= done;
+                    }
                 }
             }
         }
@@ -353,10 +374,9 @@ namespace Core.Simulation
                 {
                     _catchUpCursor = 0;
                 }
-                while (World.Characters[c].Life != (byte)LifeState.Dead && World.Characters[c].LastSimTick < targetTick && remaining > 0)
+                if (World.Characters[c].Life != (byte)LifeState.Dead && World.Characters[c].LastSimTick < targetTick)
                 {
-                    CharacterStepper.StepOne(World, Events, c);
-                    remaining--;
+                    remaining -= CharacterStepper.StepSpan(World, Events, c, targetTick, remaining);
                 }
             }
         }

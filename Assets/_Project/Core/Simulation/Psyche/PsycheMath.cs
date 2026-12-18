@@ -1,9 +1,11 @@
 using System;
+using System.Runtime.CompilerServices;
 
 namespace Core.Simulation
 {
     public static class PsycheMath
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EffectiveCourage(in CharacterRecord c, float bondWeight, in SimConfig k)
         {
             float val = c.CBase - k.CourageFearK * c.Fear - k.CourageStressK * c.Stress + bondWeight;

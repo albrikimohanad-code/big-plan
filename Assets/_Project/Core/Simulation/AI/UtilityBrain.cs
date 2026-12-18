@@ -4,8 +4,6 @@ namespace Core.Simulation
 {
     public static class UtilityBrain
     {
-        private const int ActionCount = 13; // ActionId.Idle (0) .. ActionId.Flee (12)
-
         public static bool IsSurvival(ActionId a)
         {
             return a >= ActionId.Eat && a <= ActionId.StealFood;
@@ -133,31 +131,175 @@ namespace Core.Simulation
 
         public static ActionId Decide(in CharacterRecord c, in WorldNodeRecord n, in SimConfig k, ulong seed, long tick, out float bestU)
         {
+            float hunger01 = SimMath.Clamp01(c.Hunger * 0.01f);
+            float thirst01 = SimMath.Clamp01(c.Thirst * 0.01f);
+            float fear01 = SimMath.Clamp01(c.Fear * 0.01f);
+            float stress01 = SimMath.Clamp01(c.Stress * 0.01f);
             float need = MathF.Max(c.Hunger, c.Thirst);
-            bool hardSurvival = need >= k.SurvivalHardFloor;
+            float fSurv01 = SimMath.Clamp01(SimMath.Pow25(need * 0.01f));
 
+            float cEff = PsycheMath.EffectiveCourage(in c, 0f, in k);
+            float gFearBase = cEff * 0.01f;
+            float gFearSurv = MathF.Max(gFearBase, fSurv01);
+
+            float supply01 = SimMath.Clamp01(n.P2 * 0.01f);
+            float hungerSq = hunger01 * hunger01;
+            float thirstSq = thirst01 * thirst01;
+
+            ulong rngBase = seed
+                ^ (unchecked((ulong)c.CharacterId) * 0x9E3779B97F4A7C15UL)
+                ^ unchecked((ulong)DetRng.ChDecide);
+            long tickBase = tick * 16L;
+
+            bool hardSurvival = need >= k.SurvivalHardFloor;
             ActionId bestAction = hardSurvival ? ActionId.Eat : ActionId.Idle;
             bestU = -1f;
+            float u;
 
-            int start = hardSurvival ? (int)ActionId.Eat : 0;
-            int end = hardSurvival ? (int)ActionId.StealFood : ActionCount - 1;
-
-            for (int i = start; i <= end; i++)
+            if (!hardSurvival)
             {
-                ActionId a = (ActionId)i;
-                float u = Score(a, in c, in n, in k);
-                if (u > 0f)
-                {
-                    float r = DetRng.Unit(seed, c.CharacterId, tick * 16L + i, DetRng.ChDecide);
-                    float jitter = 1f + (r * 0.04f - 0.02f);
-                    u *= jitter;
-                }
+                float stability01 = SimMath.Clamp01(n.Stability * 0.01f);
+                float fearSq = fear01 * fear01;
 
-                if (u > bestU)
+                // 0: Idle
+                u = 10f * (0.5f + 0.5f * (1f - fear01)) * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 0) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Idle; }
+
+                // 1: Work
+                float pMod = 1f + 0.25f * c.Ethics.Y;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 35f * ((1f - 0.5f * hunger01) * (1f - 0.5f * thirst01) * (0.4f + 0.6f * stability01)) * pMod * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 1) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Work; }
+
+                // 2: Eat
+                u = 85f * ((0.05f + 0.95f * hungerSq) * (0.4f + 0.6f * supply01)) * gFearSurv;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 2) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Eat; }
+
+                // 3: Drink
+                u = 90f * (0.05f + 0.95f * thirstSq) * gFearSurv;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 3) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Drink; }
+
+                // 4: Forage
+                pMod = 1f + 0.1f * c.Ethics.W;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 70f * (0.05f + 0.95f * MathF.Max(hunger01, thirst01)) * pMod * gFearSurv;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 4) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Forage; }
+
+                // 5: StealFood
+                if (c.Ethics.X >= 0.85f && need < 95f)
                 {
-                    bestU = u;
-                    bestAction = a;
+                    u = 0f;
                 }
+                else
+                {
+                    pMod = SimMath.Clamp(0.8f - 0.5f * c.Ethics.Y - 0.4f * c.Ethics.Z, 0.15f, 1.5f);
+                    u = 55f * (0.05f + 0.95f * hungerSq) * pMod * gFearSurv;
+                    if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 5) * 0.04f - 0.02f); }
+                    else { u = 0f; }
+                }
+                if (u > bestU) { bestU = u; bestAction = ActionId.StealFood; }
+
+                // 6: Sleep
+                u = 32f * (0.2f + 0.8f * stress01) * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 6) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Sleep; }
+
+                // 7: Socialize
+                pMod = 1f + 0.3f * c.Ethics.W + 0.2f * c.Ethics.X;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 30f * ((1f - 0.5f * fear01) * (0.5f + 0.5f * stability01)) * pMod * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 7) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Socialize; }
+
+                // 8: Gossip
+                pMod = 1f - 0.25f * c.Ethics.Z;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 24f * (0.3f + 0.7f * (1f - fear01)) * pMod * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 8) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Gossip; }
+
+                // 9: Patrol
+                pMod = 1f + 0.3f * c.Ethics.Y;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 28f * (0.4f + 0.6f * (1f - stability01)) * pMod * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 9) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Patrol; }
+
+                // 10: PursueGoal
+                pMod = 1f + 0.15f * c.Ethics.Z;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 34f * (0.5f + 0.5f * (1f - stress01)) * pMod * gFearBase;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 10) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.PursueGoal; }
+
+                bool softFloor = need >= k.SurvivalSoftFloor;
+                float escapeFactor = 1f - fSurv01;
+
+                // 11: Hide
+                u = 60f * (0.02f + 0.98f * fearSq);
+                if (softFloor) { u *= escapeFactor; }
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 11) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Hide; }
+
+                // 12: Flee
+                u = 65f * (0.02f + 0.98f * fearSq * (0.6f + 0.4f * (1f - cEff * 0.01f)));
+                if (softFloor) { u *= escapeFactor; }
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 12) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Flee; }
+            }
+            else
+            {
+                // Hard survival: only Eat (2), Drink (3), Forage (4), StealFood (5)
+                // 2: Eat
+                u = 85f * ((0.05f + 0.95f * hungerSq) * (0.4f + 0.6f * supply01)) * gFearSurv;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 2) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Eat; }
+
+                // 3: Drink
+                u = 90f * (0.05f + 0.95f * thirstSq) * gFearSurv;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 3) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Drink; }
+
+                // 4: Forage
+                float pMod = 1f + 0.1f * c.Ethics.W;
+                if (pMod < 0.1f) { pMod = 0.1f; }
+                u = 70f * (0.05f + 0.95f * MathF.Max(hunger01, thirst01)) * pMod * gFearSurv;
+                if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 4) * 0.04f - 0.02f); }
+                else { u = 0f; }
+                if (u > bestU) { bestU = u; bestAction = ActionId.Forage; }
+
+                // 5: StealFood
+                if (c.Ethics.X >= 0.85f && need < 95f)
+                {
+                    u = 0f;
+                }
+                else
+                {
+                    pMod = SimMath.Clamp(0.8f - 0.5f * c.Ethics.Y - 0.4f * c.Ethics.Z, 0.15f, 1.5f);
+                    u = 55f * (0.05f + 0.95f * hungerSq) * pMod * gFearSurv;
+                    if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 5) * 0.04f - 0.02f); }
+                    else { u = 0f; }
+                }
+                if (u > bestU) { bestU = u; bestAction = ActionId.StealFood; }
             }
 
             if (bestU < 0f)

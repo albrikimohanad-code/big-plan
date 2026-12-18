@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Core.Simulation
 {
     public static class DetRng
@@ -10,6 +12,7 @@ namespace Core.Simulation
         public const int ChAppend = 6;
         public const int ChMigrate = 7;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ulong SplitMix64(ref ulong s)
         {
             ulong z = (s += 0x9E3779B97F4A7C15UL);
@@ -18,6 +21,7 @@ namespace Core.Simulation
             return z ^ (z >> 31);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ulong Hash(ulong seed, int entity, long tick, int ch)
         {
             ulong z = seed
@@ -29,9 +33,19 @@ namespace Core.Simulation
             return z ^ (z >> 31);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Unit(ulong seed, int entity, long tick, int ch)
         {
             return (Hash(seed, entity, tick, ch) >> 40) * (1.0f / 16777216.0f);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float UnitFromBase(ulong rngBase, long tick)
+        {
+            ulong z = rngBase ^ (unchecked((ulong)tick) << 20);
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            return ((z ^ (z >> 31)) >> 40) * (1.0f / 16777216.0f);
         }
     }
 

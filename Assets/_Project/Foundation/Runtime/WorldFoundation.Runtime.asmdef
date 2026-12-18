@@ -1,9 +1,0 @@
-{
-  "name": "WorldFoundation.Runtime",
-  "references": [
-    "WorldFoundation.Kernel",
-    "UnityEngine.UI", "Unity.InputSystem"
-  ],
-  "autoReferenced": true,
-  "noEngineReferences": false
-}

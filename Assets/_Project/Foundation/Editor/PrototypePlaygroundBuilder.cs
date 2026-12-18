@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -9,26 +8,21 @@ using UnityEngine.SceneManagement;
 namespace WorldFoundation.EditorTools
 {
     /// <summary>
-    /// Purges all Unity Terrains across the project, imports UAL1_Standard.fbx Humanoid
-    /// animations, builds 10 separate flat Greybox Prototype village scenes (0 duplicate Players,
-    /// 10 unique NPCs each = 100 NPCs total), and wires ONE SinglePlayer + the 10 Prototype
-    /// Villages into WorldDefinition.asset and VillageSceneRouter.
+    /// Purges all Unity Terrains across the project, builds pure primitive Greybox
+    /// character prefabs (zero 3D FBX/OBJ meshes), builds 10 separate flat Greybox
+    /// Prototype village scenes (0 duplicate Players, 10 unique NPCs each = 100 NPCs total),
+    /// and wires ONE SinglePlayer + the 10 Prototype Villages into WorldDefinition.asset
+    /// and VillageSceneRouter.
     /// </summary>
     public static class PrototypePlaygroundBuilder
     {
         const string ProtoRoot = "Assets/_Project/Prototype";
-        const string AnimDir = "Assets/_Project/Prototype/Animations";
-        const string UalFbxPath = "Assets/_Project/Prototype/Animations/UAL1_Standard.fbx";
         const string MatDir = "Assets/_Project/Prototype/Materials";
         const string PrefabDir = "Assets/_Project/Prototype/Prefabs";
         const string VillagesDir = "Assets/_Project/Foundation/Villages";
         const string WorldDefPath = "Assets/_Project/Foundation/WorldDefinition.asset";
         const string FoundationScenePath = "Assets/_Project/Foundation/WorldFoundation.unity";
-        const string SandyanScenePath = "Assets/_Project/Foundation/Villages/Sandyan.unity";
-
-        const string BasePlayerPrefab = "Assets/_Project/Prefabs/Authoring/Prefab_PlayerCharacter.prefab";
-        const string BaseNpcPrefab = "Assets/_Project/Prefabs/Authoring/Prefab_VillageNPC.prefab";
-        const string CatalogPath = "Assets/_Project/Art/Characters/ModularWardrobeCatalog.asset";
+        const string GreyboxScenePath = "Assets/_Project/Foundation/Scenes/Greybox_Playground.unity";
 
         struct VillageSpec
         {
@@ -71,10 +65,8 @@ namespace WorldFoundation.EditorTools
             EnsureDirs();
             PurgeAllTerrains();
 
-            var controller = BuildPrototypeAnimator();
-            var playerPrefab = BuildProtoCharacterPrefab("Prefab_Proto_Player", isPlayer: true, controller);
-            var npcPrefab = BuildProtoCharacterPrefab("Prefab_Proto_NPC", isPlayer: false, controller);
-            var catalog = AssetDatabase.LoadAssetAtPath<ModularWardrobeCatalog>(CatalogPath);
+            var playerPrefab = BuildProtoCharacterPrefab("Prefab_Proto_Player", isPlayer: true);
+            var npcPrefab = BuildProtoCharacterPrefab("Prefab_Proto_NPC", isPlayer: false);
 
             var sceneDefs = new List<VillageSceneDefinition>();
             var buildScenes = new List<EditorBuildSettingsScene>
@@ -89,7 +81,7 @@ namespace WorldFoundation.EditorTools
                 string defPath = $"{VillagesDir}/{spec.Name}.asset";
 
                 var def = EnsureVillageSceneDefinition(defPath, spec.Id);
-                BuildVillageScene(vIdx, spec, scenePath, def, npcPrefab, catalog);
+                BuildVillageScene(vIdx, spec, scenePath, def, npcPrefab);
                 def.Scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath);
                 EditorUtility.SetDirty(def);
 
@@ -100,18 +92,19 @@ namespace WorldFoundation.EditorTools
             EditorBuildSettings.scenes = buildScenes.ToArray();
             UpdateWorldDefinition();
             WireFoundationScene(sceneDefs.ToArray(), playerPrefab);
+            ResaveGreyboxScene();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             EditorSceneManager.OpenScene(FoundationScenePath, OpenSceneMode.Single);
-            Debug.Log("[PrototypePlaygroundBuilder] Replaced villages with 10 Prototype Villages (100 NPCs), 1 SinglePlayer, and UAL1_Standard Humanoid animations.");
+            Debug.Log("[PrototypePlaygroundBuilder] Replaced villages with 10 pure Greybox Prototype Villages (100 NPCs) and 1 SinglePlayer.");
         }
 
         [MenuItem("World Foundation/Purge All Terrains")]
         public static void PurgeAllTerrains()
         {
-            string[] scenesToClean = { SandyanScenePath, FoundationScenePath };
+            string[] scenesToClean = { FoundationScenePath, GreyboxScenePath };
             foreach (var sp in scenesToClean)
             {
                 if (!File.Exists(sp)) continue;
@@ -127,13 +120,6 @@ namespace WorldFoundation.EditorTools
                 }
                 if (modified)
                 {
-                    if (sp == SandyanScenePath && GameObject.Find("Flat_Ground_Fallback") == null)
-                    {
-                        var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
-                        plane.name = "Flat_Ground_Fallback";
-                        plane.transform.position = Vector3.zero;
-                        plane.transform.localScale = new Vector3(20f, 1f, 20f);
-                    }
                     EditorSceneManager.MarkSceneDirty(sc);
                     EditorSceneManager.SaveScene(sc);
                 }
@@ -210,9 +196,14 @@ namespace WorldFoundation.EditorTools
             if (!File.Exists(FoundationScenePath)) return;
             var sc = EditorSceneManager.OpenScene(FoundationScenePath, OpenSceneMode.Single);
 
-            // Ensure strictly ONE SinglePlayer in WorldFoundation.unity
-            var existingPlayer = GameObject.Find("Player_Proto") ?? GameObject.Find("Player_Knight");
-            if (existingPlayer != null) Object.DestroyImmediate(existingPlayer);
+            // Ensure strictly ONE SinglePlayer in WorldFoundation.unity (purge duplicates)
+            foreach (var rootGo in sc.GetRootGameObjects())
+            {
+                if (rootGo != null && (rootGo.name == "Player_Proto" || rootGo.name == "Player_Knight"))
+                {
+                    Object.DestroyImmediate(rootGo);
+                }
+            }
 
             GameObject singlePlayer = null;
             if (playerPrefab != null)
@@ -242,8 +233,25 @@ namespace WorldFoundation.EditorTools
             EditorSceneManager.SaveScene(sc);
         }
 
+        static void ResaveGreyboxScene()
+        {
+            if (!File.Exists(GreyboxScenePath)) return;
+            var sc = EditorSceneManager.OpenScene(GreyboxScenePath, OpenSceneMode.Single);
+            foreach (var view in Object.FindObjectsByType<ModularCharacterView>(FindObjectsInactive.Include))
+            {
+                if (view != null)
+                {
+                    view.UseAnimator = false;
+                    view.CharacterAnimator = null;
+                    EditorUtility.SetDirty(view);
+                }
+            }
+            EditorSceneManager.MarkSceneDirty(sc);
+            EditorSceneManager.SaveScene(sc);
+        }
+
         static void BuildVillageScene(int vIdx, VillageSpec spec, string scenePath, VillageSceneDefinition def,
-            GameObject npcPrefab, ModularWardrobeCatalog catalog)
+            GameObject npcPrefab)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -288,14 +296,6 @@ namespace WorldFoundation.EditorTools
             // Spawn ONLY 10 unique NPCs per village (NO duplicate Players inside villages!)
             if (npcPrefab != null)
             {
-                int hatC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.Headgear) : 1;
-                int hairC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.Hair) : 1;
-                int faceC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.EyewearAndMasks) : 1;
-                int underC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.Top) : 1;
-                int overC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.Outerwear) : 1;
-                int pantsC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.Bottom) : 1;
-                int shoesC = catalog != null ? catalog.GetSlotCount(CharacterWardrobeSlot.Footwear) : 1;
-
                 for (int nIdx = 0; nIdx < 10; nIdx++)
                 {
                     float angle = (nIdx / 10f) * Mathf.PI * 2f;
@@ -311,8 +311,8 @@ namespace WorldFoundation.EditorTools
                     if (view != null)
                     {
                         int seed = (vIdx + 1) * 1000 + (nIdx + 1) * 37;
-                        var dna = CharacterDNA.GenerateRandom(seed, hatC, hairC, faceC, underC, overC, pantsC, shoesC);
-                        view.UseAnimator = true;
+                        var dna = CharacterDNA.GenerateRandom(seed, 1, 1, 1, 1, 1, 1, 1);
+                        view.UseAnimator = false;
                         view.ApplyDNA(dna);
                         EditorUtility.SetDirty(view);
                     }
@@ -337,138 +337,56 @@ namespace WorldFoundation.EditorTools
 
         static void EnsureDirs()
         {
-            foreach (var d in new[] { ProtoRoot, AnimDir, MatDir, PrefabDir, VillagesDir })
+            foreach (var d in new[] { ProtoRoot, MatDir, PrefabDir, VillagesDir })
             {
                 if (!Directory.Exists(d)) Directory.CreateDirectory(d);
             }
         }
 
-        static AnimatorController BuildPrototypeAnimator()
+        static GameObject BuildProtoCharacterPrefab(string prefabName, bool isPlayer)
         {
-            // Configure UAL1_Standard.fbx as Humanoid with looping Idle/Walk/Sprint clips
-            var imp = AssetImporter.GetAtPath(UalFbxPath) as ModelImporter;
-            if (imp != null)
-            {
-                imp.animationType = ModelImporterAnimationType.Human;
-                imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-                imp.importAnimation = true;
-                imp.materialImportMode = ModelImporterMaterialImportMode.None;
-
-                var defaults = imp.defaultClipAnimations;
-                if (defaults != null && defaults.Length > 0)
-                {
-                    for (int i = 0; i < defaults.Length; i++)
-                    {
-                        if (defaults[i].name.Contains("Loop"))
-                        {
-                            defaults[i].loopTime = true;
-                            defaults[i].lockRootRotation = true;
-                            defaults[i].lockRootHeightY = true;
-                            defaults[i].lockRootPositionXZ = true;
-                        }
-                    }
-                    imp.clipAnimations = defaults;
-                }
-                imp.SaveAndReimport();
-            }
-
-            AnimationClip idleClip = null, walkClip = null, sprintClip = null;
-            foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(UalFbxPath))
-            {
-                if (obj is AnimationClip c && !c.name.StartsWith("__preview__"))
-                {
-                    if (c.name == "Armature|Idle_Loop") idleClip = c;
-                    else if (c.name == "Armature|Walk_Loop") walkClip = c;
-                    else if (c.name == "Armature|Sprint_Loop") sprintClip = c;
-                }
-            }
-
-            string ctrlPath = $"{AnimDir}/Proto_Animator.controller";
-            if (File.Exists(ctrlPath)) AssetDatabase.DeleteAsset(ctrlPath);
-            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
-            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
-            ctrl.AddParameter("IsMoving", AnimatorControllerParameterType.Bool);
-
-            var sm = ctrl.layers[0].stateMachine;
-            var idleState = sm.AddState("Idle");
-            idleState.motion = idleClip;
-            var walkState = sm.AddState("Walk");
-            walkState.motion = walkClip;
-            var sprintState = sm.AddState("Sprint");
-            sprintState.motion = sprintClip ?? walkClip;
-            sm.defaultState = idleState;
-
-            var toWalk = idleState.AddTransition(walkState);
-            toWalk.AddCondition(AnimatorConditionMode.If, 0f, "IsMoving");
-            toWalk.hasExitTime = false;
-            toWalk.duration = 0.12f;
-
-            var toIdle = walkState.AddTransition(idleState);
-            toIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsMoving");
-            toIdle.hasExitTime = false;
-            toIdle.duration = 0.15f;
-
-            var walkToSprint = walkState.AddTransition(sprintState);
-            walkToSprint.AddCondition(AnimatorConditionMode.Greater, 5.0f, "Speed");
-            walkToSprint.hasExitTime = false;
-            walkToSprint.duration = 0.12f;
-
-            var sprintToWalk = sprintState.AddTransition(walkState);
-            sprintToWalk.AddCondition(AnimatorConditionMode.Less, 5.0f, "Speed");
-            sprintToWalk.hasExitTime = false;
-            sprintToWalk.duration = 0.12f;
-
-            var sprintToIdle = sprintState.AddTransition(idleState);
-            sprintToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsMoving");
-            sprintToIdle.hasExitTime = false;
-            sprintToIdle.duration = 0.15f;
-
-            EditorUtility.SetDirty(ctrl);
-            return ctrl;
-        }
-
-        static GameObject BuildProtoCharacterPrefab(string prefabName, bool isPlayer, AnimatorController controller)
-        {
-            var ualAsset = AssetDatabase.LoadAssetAtPath<GameObject>(UalFbxPath);
-            if (ualAsset == null) return null;
-
             var root = new GameObject(prefabName);
-            var model = (GameObject)PrefabUtility.InstantiatePrefab(ualAsset);
-            model.name = "ModelRoot";
+            var collider = root.AddComponent<CapsuleCollider>();
+            collider.center = new Vector3(0f, 0.9f, 0f);
+            collider.radius = 0.35f;
+            collider.height = 1.8f;
+
+            var model = new GameObject("ModelRoot");
             model.transform.SetParent(root.transform, false);
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             model.transform.localScale = Vector3.one;
 
-            var anim = model.GetComponentInChildren<Animator>();
-            if (anim != null)
-            {
-                anim.runtimeAnimatorController = controller;
-                anim.applyRootMotion = false;
-                anim.enabled = true;
-            }
-
             var mat = EnsureMat(isPlayer ? "M_Proto_Player" : "M_Proto_NPC",
                 isPlayer ? new Color(0.22f, 0.52f, 0.88f, 1f) : new Color(0.78f, 0.72f, 0.62f, 1f));
+            var visorMat = EnsureMat("M_Proto_Visor", new Color(0.12f, 0.14f, 0.18f, 1f));
 
-            SkinnedMeshRenderer bodySmr = null;
-            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                smr.sharedMaterial = mat;
-                if (bodySmr == null) bodySmr = smr;
-            }
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(model.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            body.transform.localScale = new Vector3(0.65f, 0.9f, 0.65f);
+            body.GetComponent<Renderer>().sharedMaterial = mat;
+
+            var visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visor.name = "Visor";
+            Object.DestroyImmediate(visor.GetComponent<Collider>());
+            visor.transform.SetParent(model.transform, false);
+            visor.transform.localPosition = new Vector3(0f, 1.45f, 0.24f);
+            visor.transform.localScale = new Vector3(0.34f, 0.14f, 0.18f);
+            visor.GetComponent<Renderer>().sharedMaterial = visorMat;
 
             var view = root.AddComponent<ModularCharacterView>();
-            view.UseAnimator = true;
+            view.UseAnimator = false;
             view.ModelRoot = model.transform;
-            view.BodySkinnedRenderer = bodySmr;
-            view.CharacterAnimator = anim;
+            view.CharacterAnimator = null;
 
             if (isPlayer)
             {
                 var pc = root.AddComponent<PlayerCharacterController>();
                 pc.CharacterView = view;
-                pc.CharacterAnimator = anim;
+                pc.CharacterAnimator = null;
                 pc.VisualRoot = model.transform;
                 root.tag = "Player";
             }
@@ -476,7 +394,7 @@ namespace WorldFoundation.EditorTools
             {
                 var npc = root.AddComponent<VillageNPCController>();
                 npc.CharacterView = view;
-                npc.CharacterAnimator = anim;
+                npc.CharacterAnimator = null;
                 npc.VisualRoot = model.transform;
             }
 

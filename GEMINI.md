@@ -19,3 +19,5 @@ Activate the relevant `SKILL.md` and run its read-only PowerShell scripts instea
   - `scripts/Audit-CSharpZeroCallers.ps1` (zero-caller C# symbol audit + `unity.exe command diagnostics run_audit` checklist)
 - **Kernel simulation & verification runbook:** `.agents/skills/world-foundation-kernel-ops/SKILL.md` (Kernel/Runtime boundary, `RunKernelTests.ps1`, `link.xml` + `SurvivalSnapshot`, `homogeneousCohort`, `NavigationGrid.Copy()`, LOD parity)
 - **Blender <-> Unity character pipeline:** `.agents/skills/blender-unity-character-pipeline/SKILL.md`
+- **Model & token governance:** `.agents/rules/model-token-discipline.md` (3-tier routing, `/swarm` cap, quota failover) and `.agents/skills/swarm-token-governor/SKILL.md`.
+- **Automated token guard:** `.agents/hooks.json` blocks unbounded >100 KB Unity YAML reads and sends one-time heavy-model reminders.

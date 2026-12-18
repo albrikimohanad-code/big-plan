@@ -4028,6 +4028,10 @@ PrefabInstance:
       value: 0.62
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
       value: 0.26
       objectReference: {fileID: 0}
@@ -32168,6 +32172,10 @@ PrefabInstance:
       value: 0.58
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
       value: 0.26
       objectReference: {fileID: 0}
@@ -43275,6 +43283,10 @@ PrefabInstance:
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.r
       value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
@@ -109959,6 +109971,10 @@ PrefabInstance:
       value: 0.22
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
       value: 0.26
       objectReference: {fileID: 0}
@@ -113489,6 +113505,10 @@ PrefabInstance:
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.r
       value: 0.62
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
@@ -126518,6 +126538,10 @@ PrefabInstance:
       value: 158
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
       value: 0.26
       objectReference: {fileID: 0}
@@ -128422,6 +128446,10 @@ PrefabInstance:
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.r
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
@@ -138914,6 +138942,10 @@ PrefabInstance:
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.r
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
@@ -161518,6 +161550,10 @@ PrefabInstance:
       value: 0.58
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
       value: 0.26
       objectReference: {fileID: 0}
@@ -165096,6 +165132,10 @@ PrefabInstance:
       value: 0.85
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
       value: 0.26
       objectReference: {fileID: 0}
@@ -167032,6 +167072,8 @@ MonoBehaviour:
   ZoomSpeed: 8
   MinDistance: 15
   MaxDistance: 90
+  PlayerFollowDistance: 6.5
+  PlayerFocusHeight: 1.15
   OverviewBackground: {r: 0.035, g: 0.06, b: 0.085, a: 1}
 --- !u!81 &1935280696
 AudioListener:

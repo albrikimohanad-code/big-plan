@@ -1,0 +1,23 @@
+{
+  "token-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"./hooks/token-guard.ps1\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"./hooks/token-guard.ps1\"",
+        "timeout": 10
+      }
+    ]
+  }
+}

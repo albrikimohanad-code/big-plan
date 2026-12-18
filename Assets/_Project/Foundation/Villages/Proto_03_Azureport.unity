@@ -76,9 +76,9 @@ LightmapSettings:
     m_PVREnvironmentSampleCount: 256
     m_PVREnvironmentReferencePointCount: 2048
     m_PVRFilteringMode: 1
-    m_PVRDenoiserTypeDirect: 1
-    m_PVRDenoiserTypeIndirect: 1
-    m_PVRDenoiserTypeAO: 1
+    m_PVRDenoiserTypeDirect: 2
+    m_PVRDenoiserTypeIndirect: 2
+    m_PVRDenoiserTypeAO: 2
     m_PVRFilterTypeDirect: 0
     m_PVRFilterTypeIndirect: 0
     m_PVRFilterTypeAO: 0
@@ -119,7 +119,119 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &168644789
+--- !u!1 &68392036
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 68392040}
+  - component: {fileID: 68392039}
+  - component: {fileID: 68392038}
+  - component: {fileID: 68392037}
+  m_Layer: 0
+  m_Name: Proto_03_Azureport_Tower
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &68392037
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68392036}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c65b7ed69963b85439783c52d8211f0e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &68392038
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68392036}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &68392039
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68392036}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &68392040
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68392036}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14, y: 2.5, z: -6}
+  m_LocalScale: {x: 2.2, y: 5, z: 2.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &136421301
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -339,10 +451,6 @@ PrefabInstance:
       propertyPath: DNA.WristThickness
       value: 141
       objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13
@@ -440,316 +548,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1001 &186265919
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Gender
-      value: 210
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeColor.b
-      value: 0.28
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeColor.g
-      value: 0.66
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeColor.r
-      value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.b
-      value: 0.42
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.g
-      value: 0.72
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.r
-      value: 0.86
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.b
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.g
-      value: 0.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.r
-      value: 0.56
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EarSize
-      value: 120
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeSize
-      value: 117
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeTilt
-      value: 103
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.JawWidth
-      value: 121
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmLength
-      value: 117
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FootScale
-      value: 123
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HeadScale
-      value: 132
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegLength
-      value: 129
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseWidth
-      value: 119
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BodyWeight
-      value: 123
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastLift
-      value: 154
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSize
-      value: 80
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BrowHeight
-      value: 125
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Cheekbones
-      value: 148
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChestGirth
-      value: 160
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChinLength
-      value: 115
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.MouthWidth
-      value: 126
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckLength
-      value: 133
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseLength
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WaistGirth
-      value: 95
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Muscularity
-      value: 130
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OutfitStyle
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.PelvisWidth
-      value: 120
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SpineSlouch
-      value: 159
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.StanceWidth
-      value: 112
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SubmeshMask
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeTintStrength
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmAbduction
-      value: 139
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmThickness
-      value: 164
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ButtocksSize
-      value: 149
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegThickness
-      value: 144
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OverallScale
-      value: 114
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BellyFullness
-      value: 126
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSpacing
-      value: 158
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeColorIndex
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckThickness
-      value: 145
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ShoulderWidth
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SkinToneIndex
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HairColorIndex
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WristThickness
-      value: 131
-      objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 4.8541036
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.5267096
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.8910064
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.4539907
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Name
-      value: V03_NPC_10
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.0011765
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.0011765
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.0011765
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: NPCName
-      value: Proto_03_Azureport_Resident_10
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: WalkSpeed
-      value: 1.72
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].x
-      value: 4.8541036
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].z
-      value: -3.5267096
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].x
-      value: 6.727938
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].z
-      value: 4.328377
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].x
-      value: -1.7781963
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].z
-      value: 5.730447
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1 &390262515
+--- !u!1 &668237647
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -757,697 +556,81 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 390262519}
-  - component: {fileID: 390262518}
-  - component: {fileID: 390262517}
-  - component: {fileID: 390262516}
+  - component: {fileID: 668237650}
+  - component: {fileID: 668237649}
+  - component: {fileID: 668237648}
   m_Layer: 0
-  m_Name: Proto_03_Azureport_Market
+  m_Name: VillageEnvironment
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!23 &390262516
-MeshRenderer:
+--- !u!114 &668237648
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 390262515}
+  m_GameObject: {fileID: 668237647}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: c65b7ed69963b85439783c52d8211f0e, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &390262517
-BoxCollider:
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af0bdb95069d4b248b69a90e6a08d04f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WorldFoundation.Runtime::WorldFoundation.ProtoVillageProfile
+  VillageIndex: 3
+  VillageName: Proto_03_Azureport
+  BiomeType: Coastal
+  EconomyFocus: Maritime Trade
+  FactionName: Merchant League
+  Prosperity: 0.9
+  DefenseLevel: 0.5
+  ResidentCount: 10
+--- !u!114 &668237649
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 390262515}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
+  m_GameObject: {fileID: 668237647}
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &390262518
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 390262515}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &390262519
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7924d49979da04743ac287e26e88a90c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WorldFoundation.Runtime::WorldFoundation.VillageEnvironment
+  Definition: {fileID: 11400000, guid: 83edaf3b9aadca54ca672c97fae3c8c8, type: 2}
+  PlayableBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 30, y: 15, z: 30}
+  CameraTarget: {fileID: 0}
+  CameraAngles: {x: 32, y: 0, z: 0}
+  CameraDistance: 6.5
+  CameraFieldOfView: 60
+  Sun: {fileID: 1065119590}
+  ClearSky: {r: 0.38, g: 0.61, b: 0.72, a: 1}
+  OvercastSky: {r: 0.26, g: 0.31, b: 0.36, a: 1}
+  NightSky: {r: 0.025, g: 0.04, b: 0.075, a: 1}
+  DayLightIntensity: 1.2
+  NightLightIntensity: 0.12
+  WeatherBlendSeconds: 3
+  Rain: {fileID: 0}
+  Snow: {fileID: 0}
+--- !u!4 &668237650
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 390262515}
+  m_GameObject: {fileID: 668237647}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -14, y: 1, z: -4}
-  m_LocalScale: {x: 4, y: 2, z: 3}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &409722056
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Gender
-      value: 244
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.b
-      value: 0.54
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.g
-      value: 0.68
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.r
-      value: 0.84
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EarSize
-      value: 152
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeSize
-      value: 139
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeTilt
-      value: 155
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.JawWidth
-      value: 119
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmLength
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FootScale
-      value: 137
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HeadScale
-      value: 133
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegLength
-      value: 137
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseWidth
-      value: 154
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.b
-      value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.g
-      value: 0.62
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BodyWeight
-      value: 159
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastLift
-      value: 151
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSize
-      value: 86
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BrowHeight
-      value: 115
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Cheekbones
-      value: 111
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChestGirth
-      value: 157
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChinLength
-      value: 140
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.MouthWidth
-      value: 159
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckLength
-      value: 135
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WaistGirth
-      value: 111
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Muscularity
-      value: 141
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OutfitStyle
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.PelvisWidth
-      value: 117
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SpineSlouch
-      value: 136
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.StanceWidth
-      value: 129
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SubmeshMask
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmAbduction
-      value: 138
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmThickness
-      value: 163
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ButtocksSize
-      value: 169
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegThickness
-      value: 106
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OverallScale
-      value: 170
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BellyFullness
-      value: 98
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSpacing
-      value: 125
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ClothingColor
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FaceWearIndex
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckThickness
-      value: 133
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ShoulderWidth
-      value: 118
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SkinToneIndex
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WristThickness
-      value: 116
-      objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 4.0172205
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 12.363735
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.15643449
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.98768836
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Name
-      value: V03_NPC_03
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: NPCName
-      value: Proto_03_Azureport_Resident_3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: WalkSpeed
-      value: 2.38
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].x
-      value: 4.0172205
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].z
-      value: 12.363735
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].x
-      value: -11.616708
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].z
-      value: 9.489578
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].x
-      value: -10.617722
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].z
-      value: -7.5009327
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1001 &1355022427
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.b
-      value: 0.42
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.g
-      value: 0.72
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.r
-      value: 0.86
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.b
-      value: 0.54
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.g
-      value: 0.68
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.r
-      value: 0.84
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EarSize
-      value: 138
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeSize
-      value: 141
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeTilt
-      value: 117
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.JawWidth
-      value: 146
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmLength
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FootScale
-      value: 135
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HeadScale
-      value: 112
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegLength
-      value: 124
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseWidth
-      value: 165
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.b
-      value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.g
-      value: 0.62
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BodyWeight
-      value: 159
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastLift
-      value: 106
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSize
-      value: 109
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BrowHeight
-      value: 154
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Cheekbones
-      value: 159
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChestGirth
-      value: 108
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChinLength
-      value: 140
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.MouthWidth
-      value: 149
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseLength
-      value: 145
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WaistGirth
-      value: 114
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Muscularity
-      value: 119
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OutfitStyle
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.PelvisWidth
-      value: 102
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SpineSlouch
-      value: 133
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.StanceWidth
-      value: 114
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SubmeshMask
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmAbduction
-      value: 141
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmThickness
-      value: 140
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ButtocksSize
-      value: 169
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegThickness
-      value: 159
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OverallScale
-      value: 115
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BellyFullness
-      value: 175
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSpacing
-      value: 97
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ClothingColor
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FaceWearIndex
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckThickness
-      value: 116
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ShoulderWidth
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SkinToneIndex
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HairColorIndex
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OvershirtIndex
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WristThickness
-      value: 117
-      objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -4.8541017
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.5267122
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.8910065
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.4539906
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Name
-      value: V03_NPC_07
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.0029411
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.0029411
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.0029411
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: NPCName
-      value: Proto_03_Azureport_Resident_7
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: WalkSpeed
-      value: 2.16
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].x
-      value: -4.8541017
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].z
-      value: -3.5267122
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].x
-      value: 2.0374851
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].z
-      value: -7.7361913
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].x
-      value: 5.9994717
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].z
-      value: -0.079641774
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1001 &1359221839
+--- !u!1001 &796842067
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -1667,10 +850,6 @@ PrefabInstance:
       propertyPath: DNA.WristThickness
       value: 134
       objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.0172224
@@ -1768,119 +947,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1 &1359607174
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1359607178}
-  - component: {fileID: 1359607177}
-  - component: {fileID: 1359607176}
-  - component: {fileID: 1359607175}
-  m_Layer: 0
-  m_Name: Proto_03_Azureport_Tower
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!23 &1359607175
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1359607174}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: c65b7ed69963b85439783c52d8211f0e, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1359607176
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1359607174}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1359607177
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1359607174}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1359607178
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1359607174}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14, y: 2.5, z: -6}
-  m_LocalScale: {x: 2.2, y: 5, z: 2.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1462273900
+--- !u!1001 &881497361
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -2088,10 +1155,6 @@ PrefabInstance:
       propertyPath: DNA.WristThickness
       value: 122
       objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 6
@@ -2185,89 +1248,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1 &1641580220
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1641580223}
-  - component: {fileID: 1641580222}
-  - component: {fileID: 1641580221}
-  m_Layer: 0
-  m_Name: VillageEnvironment
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1641580221
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1641580220}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af0bdb95069d4b248b69a90e6a08d04f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WorldFoundation.Runtime::WorldFoundation.ProtoVillageProfile
-  VillageIndex: 3
-  VillageName: Proto_03_Azureport
-  BiomeType: Coastal
-  EconomyFocus: Maritime Trade
-  FactionName: Merchant League
-  Prosperity: 0.9
-  DefenseLevel: 0.5
-  ResidentCount: 10
---- !u!114 &1641580222
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1641580220}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7924d49979da04743ac287e26e88a90c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WorldFoundation.Runtime::WorldFoundation.VillageEnvironment
-  Definition: {fileID: 11400000, guid: 83edaf3b9aadca54ca672c97fae3c8c8, type: 2}
-  PlayableBounds:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 30, y: 15, z: 30}
-  CameraTarget: {fileID: 0}
-  CameraAngles: {x: 32, y: 0, z: 0}
-  CameraDistance: 6.5
-  CameraFieldOfView: 60
-  Sun: {fileID: 2137254597}
-  ClearSky: {r: 0.38, g: 0.61, b: 0.72, a: 1}
-  OvercastSky: {r: 0.26, g: 0.31, b: 0.36, a: 1}
-  NightSky: {r: 0.025, g: 0.04, b: 0.075, a: 1}
-  DayLightIntensity: 1.2
-  NightLightIntensity: 0.12
-  WeatherBlendSeconds: 3
-  Rain: {fileID: 0}
-  Snow: {fileID: 0}
---- !u!4 &1641580223
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1641580220}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1759371088
+--- !u!1001 &949630835
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -2276,28 +1257,32 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Gender
+      value: 210
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.b
-      value: 0.95
+      value: 0.28
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.g
-      value: 0.55
+      value: 0.66
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: EyeColor.r
-      value: 0.24
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.b
-      value: 0.79
+      value: 0.42
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.g
-      value: 0.76
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: HairTint.r
-      value: 0.75
+      value: 0.86
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: SkinTint.b
@@ -2313,99 +1298,87 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.EarSize
-      value: 151
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.EyeSize
-      value: 119
+      value: 117
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.EyeTilt
-      value: 118
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.JawWidth
-      value: 111
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmLength
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FootScale
-      value: 115
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HeadScale
-      value: 127
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegLength
-      value: 116
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseWidth
-      value: 106
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.b
-      value: 0.72
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.g
-      value: 0.67
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.r
-      value: 0.65
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BodyWeight
       value: 103
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastLift
+      propertyPath: DNA.JawWidth
+      value: 121
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmLength
+      value: 117
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FootScale
       value: 123
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSize
-      value: 137
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BrowHeight
-      value: 138
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Cheekbones
-      value: 126
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChestGirth
-      value: 127
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChinLength
-      value: 110
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.MouthWidth
-      value: 107
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckLength
-      value: 127
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseLength
-      value: 94
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WaistGirth
+      propertyPath: DNA.HeadScale
       value: 132
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegLength
+      value: 129
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseWidth
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BodyWeight
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastLift
+      value: 154
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSize
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BrowHeight
+      value: 125
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Cheekbones
+      value: 148
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChestGirth
+      value: 160
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChinLength
+      value: 115
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.MouthWidth
+      value: 126
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckLength
+      value: 133
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseLength
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WaistGirth
+      value: 95
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.Muscularity
-      value: 91
+      value: 130
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.OutfitStyle
@@ -2413,15 +1386,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.PelvisWidth
-      value: 144
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.SpineSlouch
-      value: 147
+      value: 159
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.StanceWidth
-      value: 119
+      value: 112
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.SubmeshMask
@@ -2433,47 +1406,43 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.ArmAbduction
-      value: 135
+      value: 139
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.ArmThickness
-      value: 153
+      value: 164
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.ButtocksSize
-      value: 108
+      value: 149
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.LegThickness
-      value: 106
+      value: 144
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.OverallScale
-      value: 116
+      value: 114
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.BellyFullness
-      value: 82
+      value: 126
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.BreastSpacing
-      value: 101
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ClothingColor
-      value: 5
+      value: 158
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.EyeColorIndex
-      value: 1
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.NeckThickness
-      value: 129
+      value: 145
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.ShoulderWidth
-      value: 141
+      value: 142
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.SkinToneIndex
@@ -2481,19 +1450,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.HairColorIndex
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: DNA.WristThickness
-      value: 118
-      objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
+      value: 131
       objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.8541021
+      value: 4.8541036
       objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2501,11 +1466,389 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 5.706339
+      value: -3.5267096
       objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.15643445
+      value: 0.8910064
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.4539907
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_Name
+      value: V03_NPC_10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0011765
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0011765
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0011765
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: NPCName
+      value: Proto_03_Azureport_Resident_10
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: WalkSpeed
+      value: 1.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].x
+      value: 4.8541036
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].z
+      value: -3.5267096
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].x
+      value: 6.727938
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].z
+      value: 4.328377
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].x
+      value: -1.7781963
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].z
+      value: 5.730447
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+--- !u!1 &1065119589
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1065119591}
+  - component: {fileID: 1065119590}
+  m_Layer: 0
+  m_Name: Proto_03_Azureport_Sun
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!108 &1065119590
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1065119589}
+  m_Enabled: 1
+  serializedVersion: 13
+  m_Type: 1
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Intensity: 1.15
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShapeRadius: 0.025
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &1065119591
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1065119589}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.40305823, y: -0.27253202, z: 0.12708378, w: 0.8643611}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1123114456
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Gender
+      value: 244
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.g
+      value: 0.68
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.r
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EarSize
+      value: 152
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeSize
+      value: 139
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeTilt
+      value: 155
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.JawWidth
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmLength
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FootScale
+      value: 137
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HeadScale
+      value: 133
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegLength
+      value: 137
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseWidth
+      value: 154
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.b
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.g
+      value: 0.62
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BodyWeight
+      value: 159
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastLift
+      value: 151
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSize
+      value: 86
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BrowHeight
+      value: 115
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Cheekbones
+      value: 111
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChestGirth
+      value: 157
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChinLength
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.MouthWidth
+      value: 159
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckLength
+      value: 135
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WaistGirth
+      value: 111
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Muscularity
+      value: 141
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OutfitStyle
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.PelvisWidth
+      value: 117
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SpineSlouch
+      value: 136
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.StanceWidth
+      value: 129
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SubmeshMask
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmAbduction
+      value: 138
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmThickness
+      value: 163
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ButtocksSize
+      value: 169
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegThickness
+      value: 106
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OverallScale
+      value: 170
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BellyFullness
+      value: 98
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSpacing
+      value: 125
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ClothingColor
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FaceWearIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckThickness
+      value: 133
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ShoulderWidth
+      value: 118
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SkinToneIndex
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WristThickness
+      value: 116
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.0172205
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 12.363735
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.15643449
       objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalRotation.x
@@ -2533,27 +1876,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_Name
-      value: V03_NPC_04
+      value: V03_NPC_03
       objectReference: {fileID: 0}
     - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.0047059
+      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.0047059
+      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.0047059
+      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: NPCName
-      value: Proto_03_Azureport_Resident_4
+      value: Proto_03_Azureport_Resident_3
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: WalkSpeed
-      value: 1.5
+      value: 2.38
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.size
@@ -2561,146 +1904,34 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.data[0].x
-      value: -1.8541021
+      value: 4.0172205
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.data[0].z
-      value: 5.706339
+      value: 12.363735
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.data[1].x
-      value: -7.9871726
+      value: -11.616708
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.data[1].z
-      value: 0.4528535
+      value: 9.489578
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.data[2].x
-      value: -1.9296842
+      value: -10.617722
       objectReference: {fileID: 0}
     - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: PatrolWaypoints.Array.data[2].z
-      value: -5.6812253
+      value: -7.5009327
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1 &1926790252
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1926790256}
-  - component: {fileID: 1926790255}
-  - component: {fileID: 1926790254}
-  - component: {fileID: 1926790253}
-  m_Layer: 0
-  m_Name: Proto_03_Azureport_Hall
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!23 &1926790253
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926790252}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: c65b7ed69963b85439783c52d8211f0e, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1926790254
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926790252}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1926790255
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926790252}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1926790256
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926790252}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.6, z: 14}
-  m_LocalScale: {x: 9, y: 3.2, z: 5}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2021900168
+--- !u!1001 &1177140740
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -2920,10 +2151,6 @@ PrefabInstance:
       propertyPath: DNA.WristThickness
       value: 119
       objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.6856613
@@ -3021,320 +2248,231 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1001 &2077924311
-PrefabInstance:
+--- !u!1 &1192642721
+GameObject:
   m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1192642725}
+  - component: {fileID: 1192642724}
+  - component: {fileID: 1192642723}
+  - component: {fileID: 1192642722}
+  m_Layer: 0
+  m_Name: Proto_03_Azureport_Hall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &1192642722
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192642721}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c65b7ed69963b85439783c52d8211f0e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1192642723
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192642721}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1192642724
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192642721}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1192642725
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192642721}
   serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeColor.b
-      value: 0.16
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeColor.g
-      value: 0.22
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeColor.r
-      value: 0.32
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.b
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.g
-      value: 0.44
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: HairTint.r
-      value: 0.55
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.b
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.g
-      value: 0.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: SkinTint.r
-      value: 0.56
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EarSize
-      value: 146
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeSize
-      value: 108
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeTilt
-      value: 96
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.JawWidth
-      value: 102
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmLength
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.FootScale
-      value: 122
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HeadScale
-      value: 122
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegLength
-      value: 118
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseWidth
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.b
-      value: 0.68
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.g
-      value: 0.88
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: ClothingTint.r
-      value: 0.72
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BodyWeight
-      value: 150
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastLift
-      value: 96
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSize
-      value: 97
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BrowHeight
-      value: 121
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Cheekbones
-      value: 111
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChestGirth
-      value: 168
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ChinLength
-      value: 94
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.MouthWidth
-      value: 99
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckLength
-      value: 119
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NoseLength
-      value: 111
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WaistGirth
-      value: 153
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.Muscularity
-      value: 101
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.PelvisWidth
-      value: 110
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SpineSlouch
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.StanceWidth
-      value: 144
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SubmeshMask
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: EyeTintStrength
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmAbduction
-      value: 140
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ArmThickness
-      value: 149
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ButtocksSize
-      value: 129
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.LegThickness
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.OverallScale
-      value: 142
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BellyFullness
-      value: 66
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.BreastSpacing
-      value: 144
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.ClothingColor
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.EyeColorIndex
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.NeckThickness
-      value: 125
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.SkinToneIndex
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.HairColorIndex
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: DNA.WristThickness
-      value: 130
-      objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -7.6856623
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 5.583959
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.4539904
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.8910066
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Name
-      value: V03_NPC_05
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.0505883
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.0505883
-      objectReference: {fileID: 0}
-    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.0505883
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: NPCName
-      value: Proto_03_Azureport_Resident_5
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: WalkSpeed
-      value: 1.72
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].x
-      value: -7.6856623
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[0].z
-      value: 5.583959
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].x
-      value: -9.6714115
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[1].z
-      value: -6.222041
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].x
-      value: 2.8154747
-      objectReference: {fileID: 0}
-    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: PatrolWaypoints.Array.data[2].z
-      value: -9.073208
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1001 &2108540707
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.6, z: 14}
+  m_LocalScale: {x: 9, y: 3.2, z: 5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1287915171
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1287915175}
+  - component: {fileID: 1287915174}
+  - component: {fileID: 1287915173}
+  - component: {fileID: 1287915172}
+  m_Layer: 0
+  m_Name: Proto_03_Azureport_Market
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &1287915172
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1287915171}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c65b7ed69963b85439783c52d8211f0e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1287915173
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1287915171}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1287915174
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1287915171}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1287915175
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1287915171}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14, y: 1, z: -4}
+  m_LocalScale: {x: 4, y: 2, z: 3}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1342090083
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -3546,10 +2684,6 @@ PrefabInstance:
       propertyPath: DNA.WristThickness
       value: 129
       objectReference: {fileID: 0}
-    - target: {fileID: 853862359189218994, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.9356623
@@ -3647,104 +2781,316 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
---- !u!1 &2137254596
-GameObject:
+--- !u!1001 &1363436194
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2137254598}
-  - component: {fileID: 2137254597}
-  m_Layer: 0
-  m_Name: Proto_03_Azureport_Sun
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!108 &2137254597
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2137254596}
-  m_Enabled: 1
-  serializedVersion: 13
-  m_Type: 1
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1.15
-  m_Range: 10
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize2D: {x: 0.5, y: 0.5}
-  m_Shadows:
-    m_Type: 2
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShapeRadius: 0.025
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!4 &2137254598
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2137254596}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40305823, y: -0.27253202, z: 0.12708378, w: 0.8643611}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2144773805
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeColor.b
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeColor.g
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeColor.r
+      value: 0.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.g
+      value: 0.44
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.r
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.b
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.r
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EarSize
+      value: 146
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeSize
+      value: 108
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeTilt
+      value: 96
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.JawWidth
+      value: 102
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmLength
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FootScale
+      value: 122
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HeadScale
+      value: 122
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegLength
+      value: 118
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseWidth
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.b
+      value: 0.68
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.g
+      value: 0.88
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.r
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BodyWeight
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastLift
+      value: 96
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSize
+      value: 97
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BrowHeight
+      value: 121
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Cheekbones
+      value: 111
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChestGirth
+      value: 168
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChinLength
+      value: 94
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.MouthWidth
+      value: 99
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckLength
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseLength
+      value: 111
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WaistGirth
+      value: 153
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Muscularity
+      value: 101
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.PelvisWidth
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SpineSlouch
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.StanceWidth
+      value: 144
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SubmeshMask
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeTintStrength
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmAbduction
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmThickness
+      value: 149
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ButtocksSize
+      value: 129
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegThickness
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OverallScale
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BellyFullness
+      value: 66
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSpacing
+      value: 144
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ClothingColor
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeColorIndex
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckThickness
+      value: 125
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SkinToneIndex
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HairColorIndex
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WristThickness
+      value: 130
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7.6856623
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.583959
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.4539904
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.8910066
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_Name
+      value: V03_NPC_05
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0505883
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0505883
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0505883
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: NPCName
+      value: Proto_03_Azureport_Resident_5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: WalkSpeed
+      value: 1.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].x
+      value: -7.6856623
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].z
+      value: 5.583959
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].x
+      value: -9.6714115
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].z
+      value: -6.222041
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].x
+      value: 2.8154747
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].z
+      value: -9.073208
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+--- !u!1 &1407293239
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3752,10 +3098,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2144773809}
-  - component: {fileID: 2144773808}
-  - component: {fileID: 2144773807}
-  - component: {fileID: 2144773806}
+  - component: {fileID: 1407293243}
+  - component: {fileID: 1407293242}
+  - component: {fileID: 1407293241}
+  - component: {fileID: 1407293240}
   m_Layer: 0
   m_Name: Proto_03_Azureport_FlatGround
   m_TagString: Untagged
@@ -3763,13 +3109,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!23 &2144773806
+--- !u!23 &1407293240
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144773805}
+  m_GameObject: {fileID: 1407293239}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -3812,13 +3158,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &2144773807
+--- !u!64 &1407293241
 MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144773805}
+  m_GameObject: {fileID: 1407293239}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -3834,21 +3180,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!33 &2144773808
+--- !u!33 &1407293242
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144773805}
+  m_GameObject: {fileID: 1407293239}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &2144773809
+--- !u!4 &1407293243
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144773805}
+  m_GameObject: {fileID: 1407293239}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -3857,23 +3203,637 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1642663252
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.42
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.g
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.r
+      value: 0.86
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.g
+      value: 0.68
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.r
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EarSize
+      value: 138
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeSize
+      value: 141
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeTilt
+      value: 117
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.JawWidth
+      value: 146
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmLength
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FootScale
+      value: 135
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HeadScale
+      value: 112
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegLength
+      value: 124
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseWidth
+      value: 165
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.b
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.g
+      value: 0.62
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BodyWeight
+      value: 159
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastLift
+      value: 106
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSize
+      value: 109
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BrowHeight
+      value: 154
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Cheekbones
+      value: 159
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChestGirth
+      value: 108
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChinLength
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.MouthWidth
+      value: 149
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseLength
+      value: 145
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WaistGirth
+      value: 114
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Muscularity
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OutfitStyle
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.PelvisWidth
+      value: 102
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SpineSlouch
+      value: 133
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.StanceWidth
+      value: 114
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SubmeshMask
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmAbduction
+      value: 141
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmThickness
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ButtocksSize
+      value: 169
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegThickness
+      value: 159
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OverallScale
+      value: 115
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BellyFullness
+      value: 175
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSpacing
+      value: 97
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ClothingColor
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FaceWearIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckThickness
+      value: 116
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ShoulderWidth
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SkinToneIndex
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HairColorIndex
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OvershirtIndex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WristThickness
+      value: 117
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.8541017
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.5267122
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.8910065
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.4539906
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_Name
+      value: V03_NPC_07
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0029411
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0029411
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0029411
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: NPCName
+      value: Proto_03_Azureport_Resident_7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: WalkSpeed
+      value: 2.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].x
+      value: -4.8541017
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].z
+      value: -3.5267122
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].x
+      value: 2.0374851
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].z
+      value: -7.7361913
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].x
+      value: 5.9994717
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].z
+      value: -0.079641774
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+--- !u!1001 &1809542746
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeColor.b
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeColor.g
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeColor.r
+      value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.b
+      value: 0.79
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.g
+      value: 0.76
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: HairTint.r
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.b
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.g
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: SkinTint.r
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EarSize
+      value: 151
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeSize
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeTilt
+      value: 118
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.JawWidth
+      value: 111
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmLength
+      value: 142
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.FootScale
+      value: 115
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HeadScale
+      value: 127
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegLength
+      value: 116
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseWidth
+      value: 106
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.b
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.g
+      value: 0.67
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: ClothingTint.r
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BodyWeight
+      value: 103
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastLift
+      value: 123
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSize
+      value: 137
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BrowHeight
+      value: 138
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Cheekbones
+      value: 126
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChestGirth
+      value: 127
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ChinLength
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.MouthWidth
+      value: 107
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckLength
+      value: 127
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NoseLength
+      value: 94
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WaistGirth
+      value: 132
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.Muscularity
+      value: 91
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OutfitStyle
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.PelvisWidth
+      value: 144
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SpineSlouch
+      value: 147
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.StanceWidth
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SubmeshMask
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: EyeTintStrength
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmAbduction
+      value: 135
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ArmThickness
+      value: 153
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ButtocksSize
+      value: 108
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.LegThickness
+      value: 106
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.OverallScale
+      value: 116
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BellyFullness
+      value: 82
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.BreastSpacing
+      value: 101
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ClothingColor
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.EyeColorIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.NeckThickness
+      value: 129
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.ShoulderWidth
+      value: 141
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.SkinToneIndex
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.HairColorIndex
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 246290649225348911, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: DNA.WristThickness
+      value: 118
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.8541021
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.706339
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.15643445
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.98768836
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557262189065152273, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5805264170220906718, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_Name
+      value: V03_NPC_04
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0047059
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0047059
+      objectReference: {fileID: 0}
+    - target: {fileID: 6717589015030217928, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0047059
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: NPCName
+      value: Proto_03_Azureport_Resident_4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: WalkSpeed
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].x
+      value: -1.8541021
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[0].z
+      value: 5.706339
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].x
+      value: -7.9871726
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[1].z
+      value: 0.4528535
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].x
+      value: -1.9296842
+      objectReference: {fileID: 0}
+    - target: {fileID: 8677516881950545267, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
+      propertyPath: PatrolWaypoints.Array.data[2].z
+      value: -5.6812253
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9fccef888a4690b4db8da0c3a32042c3, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 2144773809}
-  - {fileID: 2137254598}
-  - {fileID: 1641580223}
-  - {fileID: 1926790256}
-  - {fileID: 390262519}
-  - {fileID: 1359607178}
-  - {fileID: 1462273900}
-  - {fileID: 2021900168}
-  - {fileID: 409722056}
-  - {fileID: 1759371088}
-  - {fileID: 2077924311}
-  - {fileID: 168644789}
-  - {fileID: 1355022427}
-  - {fileID: 2108540707}
-  - {fileID: 1359221839}
-  - {fileID: 186265919}
+  - {fileID: 1407293243}
+  - {fileID: 1065119591}
+  - {fileID: 668237650}
+  - {fileID: 1192642725}
+  - {fileID: 1287915175}
+  - {fileID: 68392040}
+  - {fileID: 881497361}
+  - {fileID: 1177140740}
+  - {fileID: 1123114456}
+  - {fileID: 1809542746}
+  - {fileID: 1363436194}
+  - {fileID: 136421301}
+  - {fileID: 1642663252}
+  - {fileID: 1342090083}
+  - {fileID: 796842067}
+  - {fileID: 949630835}

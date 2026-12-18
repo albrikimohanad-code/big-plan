@@ -125,6 +125,7 @@ namespace WorldFoundation
         Quaternion initRotHead = Quaternion.identity;
         Quaternion initRotPelvis = Quaternion.identity;
         bool hasInitRotations = false;
+        bool hasAttemptedBoneCache = false;
 
         // Cached BlendShape Indices (1:1 contract with MPFB2 Blender Shape Keys; zero string lookups in ApplyDNA)
         enum BlendShapeSlot
@@ -347,6 +348,7 @@ namespace WorldFoundation
         /// </summary>
         public void CacheBoneReferences()
         {
+            hasAttemptedBoneCache = true;
             if (ModelRoot == null)
             {
                 var found = transform.Find("ModelRoot") ?? transform.Find("Visual");
@@ -1123,7 +1125,7 @@ namespace WorldFoundation
                 if (!CharacterAnimator.enabled) CharacterAnimator.enabled = true;
                 return;
             }
-            if (BoneLThigh == null) CacheBoneReferences();
+            if (!hasAttemptedBoneCache && BoneLThigh == null) CacheBoneReferences();
             ResetBonesToRestPose();
         }
 

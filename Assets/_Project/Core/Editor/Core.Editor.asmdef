@@ -1,0 +1,23 @@
+{
+    "name": "Core.Editor",
+    "rootNamespace": "Core.Editor",
+    "references": [
+        "Core.Simulation",
+        "Core.Data",
+        "Core.Presentation",
+        "Unity.AI.Navigation",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

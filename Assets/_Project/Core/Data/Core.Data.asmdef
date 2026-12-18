@@ -1,0 +1,16 @@
+{
+    "name": "Core.Data",
+    "rootNamespace": "Core.Data",
+    "references": [
+        "Core.Simulation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

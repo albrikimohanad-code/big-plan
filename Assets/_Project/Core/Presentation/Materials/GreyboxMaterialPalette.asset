@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 450375f63f1f32248a1eb63602e06ac8, type: 3}
+  m_Name: GreyboxMaterialPalette
+  m_EditorClassIdentifier: Core.Data::Core.Data.GreyboxMaterialPalette
+  WallCutout: {fileID: 2100000, guid: fbb8225b128148244b5dd4fb20eb3a65, type: 2}
+  Floor: {fileID: 2100000, guid: e5df23d0b58380c4ea52049f631ea9ae, type: 2}
+  Player: {fileID: 2100000, guid: 695dfc391d9cf0947b41168439c341d8, type: 2}
+  Companion: {fileID: 2100000, guid: d1e63f896d1db05469e9e4661330d0e6, type: 2}
+  GuardUnaware: {fileID: 2100000, guid: 0bb64867b45e0874fa6bfb59b6dc81d2, type: 2}
+  GuardSuspicious: {fileID: 2100000, guid: 6da38e98cfa32254a9a43871944ff3ed, type: 2}
+  GuardAlert: {fileID: 2100000, guid: 2a06e23d9702cdc4e9dfedffb4371470, type: 2}
+  GuardLockdown: {fileID: 2100000, guid: e7ca67ee3899ff44bbb0204e95a3123c, type: 2}
+  GuardArmored: {fileID: 2100000, guid: 5846888e90780e041b19725f2ebc48b1, type: 2}
+  Civilian: {fileID: 2100000, guid: 3dd195e2ff4688945af1ff7a35f5b79e, type: 2}
+  Unconscious: {fileID: 2100000, guid: 84adced30b4609447aae2219603f983d, type: 2}
+  ConeNear: {fileID: 2100000, guid: 825f641c8c5604b4c85883004101ac42, type: 2}
+  ConeFar: {fileID: 2100000, guid: 3b2fa435107d6634582f37780f755da6, type: 2}
+  LanternOn: {fileID: 2100000, guid: 41ff0039e49073741aa80544dab9d4fe, type: 2}
+  LanternOff: {fileID: 2100000, guid: c204c0460a2542443b89a280930c8a5b, type: 2}
+  ShadowZone: {fileID: 2100000, guid: dd88d421de55cbb43b40ed4cf7279a9c, type: 2}
+  NoiseMaskZone: {fileID: 2100000, guid: c11f0619e9bf3ce41be9679932403345, type: 2}
+  HidingSpot: {fileID: 2100000, guid: f823cf1873c735a4296a3fdc657ebf12, type: 2}
+  CoverVolume: {fileID: 2100000, guid: 43c34d51b6893bf429d577072cfa3de3, type: 2}
+  CrowdZone: {fileID: 2100000, guid: 31d06274ac961da40b62db78a2d7db88, type: 2}
+  PreviewGreen: {fileID: 2100000, guid: 6db89a3335a3b4b41bc068e011d57ba7, type: 2}
+  PreviewYellow: {fileID: 2100000, guid: e911d59ff1620434dbbf6a46911203ed, type: 2}
+  PreviewRed: {fileID: 2100000, guid: 84947debaaa9eae49a7366b2ef6a5e76, type: 2}

@@ -42,7 +42,7 @@ namespace Core.Presentation
         public PartyController Party;
         public CharacterViewPool Pool;
         public SoundField Sound;
-        public InvestigationOverlayStub Investigation;
+        public SocialWebController Investigation;
 
         private UniversalActionId _selectedAction = UniversalActionId.SimpleTakedown;
         private CharacterViewRig _draggedRig;
@@ -113,8 +113,8 @@ namespace Core.Presentation
             if (Sound == null) Sound = GetComponentInParent<SoundField>();
             if (Sound == null) Sound = SoundField.Instance;
 
-            if (Investigation == null) Investigation = GetComponent<InvestigationOverlayStub>();
-            if (Investigation == null) Investigation = GetComponentInParent<InvestigationOverlayStub>();
+            if (Investigation == null) Investigation = GetComponent<SocialWebController>();
+            if (Investigation == null) Investigation = GetComponentInParent<SocialWebController>();
         }
 
         public void SelectAction(UniversalActionId id)

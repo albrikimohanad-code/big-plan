@@ -141,6 +141,92 @@ namespace Core.Simulation
             RawBytes = ComputeRawBytes(nc, lc, cc, ec, sc, pc, chronCap);
         }
 
+        public void EnsureCapacity(int nc, int lc, int cc, int ec, int sc, int pc, int chronCap)
+        {
+            if (Nodes == null || Nodes.Length < nc) Nodes = new WorldNodeRecord[nc];
+            if (Links == null || Links.Length < lc) Links = new WorldLink[lc];
+            if (Characters == null || Characters.Length < cc) Characters = new CharacterRecord[cc];
+            if (PlayerRelations == null || PlayerRelations.Length < cc) PlayerRelations = new PlayerRelationRecord[cc];
+            if (Goals == null || Goals.Length < cc) Goals = new BlockedGoal[cc];
+            int rc = cc * SimWorld.RumorSlots;
+            int mc = cc * SimWorld.MemorySlots;
+            if (Rumors == null || Rumors.Length < rc) Rumors = new TransientRumor[rc];
+            if (Memories == null || Memories.Length < mc) Memories = new PermanentMemory[mc];
+            if (Edges == null || Edges.Length < ec) Edges = new RelationshipEdge[ec];
+            if (EdgeStart == null || EdgeStart.Length < cc + 1) EdgeStart = new int[cc + 1];
+            if (SecuritySlots == null || SecuritySlots.Length < sc) SecuritySlots = new SecuritySlotState[sc];
+            if (Packets == null || Packets.Length < pc) Packets = new InfoPacket[pc];
+            if (ChronicleEntries == null || ChronicleEntries.Length < chronCap) ChronicleEntries = new ChronicleEntry[chronCap];
+        }
+
+        public void RestoreInto(SimWorld into)
+        {
+            if (into == null)
+            {
+                throw new ArgumentNullException("into");
+            }
+
+            int nc = NodeCount;
+            int lc = LinkCount;
+            int cc = CharacterCount;
+            int ec = EdgeCount;
+            int sc = SecuritySlotCount;
+            int pc = Packets != null ? Packets.Length : 0;
+            int rc = cc * SimWorld.RumorSlots;
+            int mc = cc * SimWorld.MemorySlots;
+
+            into.EnsureCapacity(nc, lc, cc, ec);
+            if (into.SecuritySlots.Length < sc)
+            {
+                into.SecuritySlots = new SecuritySlotState[sc];
+            }
+            if (into.Packets.Length < pc)
+            {
+                into.Packets = new InfoPacket[pc];
+            }
+
+            if (nc > 0) Array.Copy(Nodes, 0, into.Nodes, 0, nc);
+            if (lc > 0) Array.Copy(Links, 0, into.Links, 0, lc);
+            if (cc > 0)
+            {
+                Array.Copy(Characters, 0, into.Characters, 0, cc);
+                Array.Copy(PlayerRelations, 0, into.PlayerRelations, 0, cc);
+                Array.Copy(Goals, 0, into.Goals, 0, cc);
+                Array.Copy(Rumors, 0, into.Rumors, 0, rc);
+                Array.Copy(Memories, 0, into.Memories, 0, mc);
+            }
+            if (ec > 0) Array.Copy(Edges, 0, into.Edges, 0, ec);
+            if (cc >= 0) Array.Copy(EdgeStart, 0, into.EdgeStart, 0, cc + 1);
+            if (sc > 0) Array.Copy(SecuritySlots, 0, into.SecuritySlots, 0, sc);
+            if (pc > 0) Array.Copy(Packets, 0, into.Packets, 0, pc);
+
+            if (into.Chronicle == null)
+            {
+                into.Chronicle = new WorldChronicle(ChronicleCapacity);
+            }
+            else if (into.Chronicle.Entries == null || into.Chronicle.Entries.Length < ChronicleCapacity)
+            {
+                into.Chronicle.Entries = new ChronicleEntry[ChronicleCapacity];
+            }
+
+            into.Chronicle.EraId = ChronicleEraId;
+            into.Chronicle.Head = ChronicleHead;
+            into.Chronicle.Count = ChronicleCount;
+            into.Chronicle.EndingId = ChronicleEndingId;
+            if (ChronicleCapacity > 0 && ChronicleEntries != null)
+            {
+                Array.Copy(ChronicleEntries, 0, into.Chronicle.Entries, 0, ChronicleCapacity);
+            }
+
+            into.Rng = Rng;
+            into.Clock = Clock;
+            into.NodeCount = nc;
+            into.LinkCount = lc;
+            into.CharacterCount = cc;
+            into.EdgeCount = ec;
+            into.PacketHead = PacketHead;
+        }
+
         private static int ComputeRawBytes(int nc, int lc, int cc, int ec, int sc, int pc, int chronCap)
         {
             // Outer header (8) + payload header (81) + FNV trailer (8)

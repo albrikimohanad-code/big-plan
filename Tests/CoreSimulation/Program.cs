@@ -23,6 +23,7 @@ namespace Core.Simulation.Tests
             SchedulerParityTests.Register(registry);
             HeadlessValidatorTests.Register(registry);
             ZeroGcTests.Register(registry);
+            SnapshotAndDefeatTests.Register(registry);
 
             int passed = 0;
             int failed = 0;

@@ -5,6 +5,12 @@ using System.Threading.Tasks;
 
 namespace Core.Simulation
 {
+    public struct SnapshotLoadResult
+    {
+        public bool Success;
+        public string Error;
+    }
+
     public static class SnapshotStore
     {
         public static void WriteAtomic(string path, SnapshotBuffer b)
@@ -73,6 +79,50 @@ namespace Core.Simulation
                 error = "Failed to open snapshot: " + ex.Message;
                 return false;
             }
+        }
+
+        public static bool TryLoadBuffer(string path, SnapshotBuffer into, out string error)
+        {
+            error = null;
+            if (string.IsNullOrEmpty(path))
+            {
+                error = "Path is null or empty.";
+                return false;
+            }
+            if (into == null)
+            {
+                error = "Target SnapshotBuffer is null.";
+                return false;
+            }
+            if (!File.Exists(path))
+            {
+                error = "Snapshot file not found: " + path;
+                return false;
+            }
+
+            try
+            {
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (BinaryReader br = new BinaryReader(fs, Encoding.UTF8, false))
+                {
+                    return SnapshotCodec.TryRead(br, into, out error);
+                }
+            }
+            catch (Exception ex)
+            {
+                error = "Failed to open snapshot: " + ex.Message;
+                return false;
+            }
+        }
+
+        public static Task<SnapshotLoadResult> LoadBufferAsync(string path, SnapshotBuffer into)
+        {
+            return Task.Run(() =>
+            {
+                string err;
+                bool ok = TryLoadBuffer(path, into, out err);
+                return new SnapshotLoadResult { Success = ok, Error = err };
+            });
         }
 
         public static byte[] ToBytes(SnapshotBuffer b)

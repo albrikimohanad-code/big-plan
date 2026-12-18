@@ -470,6 +470,263 @@ namespace Core.Simulation
             }
         }
 
+        public static bool TryRead(BinaryReader r, SnapshotBuffer into, out string error)
+        {
+            error = null;
+            if (r == null)
+            {
+                error = "BinaryReader is null.";
+                return false;
+            }
+            if (into == null)
+            {
+                error = "Target SnapshotBuffer is null.";
+                return false;
+            }
+
+            try
+            {
+                uint magic = r.ReadUInt32();
+                if (magic != Magic)
+                {
+                    error = "Bad snapshot magic: 0x" + magic.ToString("X8");
+                    return false;
+                }
+
+                ushort version = r.ReadUInt16();
+                if (version != Version)
+                {
+                    error = "Unsupported snapshot version: " + version;
+                    return false;
+                }
+
+                ushort flags = r.ReadUInt16();
+
+                using (GZipStream gz = new GZipStream(r.BaseStream, CompressionMode.Decompress, true))
+                {
+                    FnvReadStream hashStream = new FnvReadStream(gz);
+                    using (BinaryReader pr = new BinaryReader(hashStream, Encoding.UTF8, true))
+                    {
+                        long headerTick = pr.ReadInt64();
+                        RngState rng;
+                        rng.WorldSeed = pr.ReadUInt64();
+                        rng.Stream = pr.ReadUInt64();
+
+                        SimClock clock;
+                        clock.Tick = pr.ReadInt64();
+                        clock.JumpTarget = pr.ReadInt64();
+                        clock.Accum = pr.ReadDouble();
+                        clock.Scale = pr.ReadSingle();
+                        clock.Jump = (JumpReason)pr.ReadByte();
+
+                        int nodeCount = pr.ReadInt32();
+                        int linkCount = pr.ReadInt32();
+                        int charCount = pr.ReadInt32();
+                        int edgeCount = pr.ReadInt32();
+                        int packetHead = pr.ReadInt32();
+                        int secSlotCount = pr.ReadInt32();
+                        int packetCap = pr.ReadInt32();
+
+                        if (nodeCount < 0 || linkCount < 0 || charCount < 0 || edgeCount < 0 ||
+                            secSlotCount < 0 || packetCap < 0 || nodeCount > 1024 || charCount > 1000000)
+                        {
+                            error = "Snapshot header counts out of valid range.";
+                            return false;
+                        }
+
+                        if (clock.Tick != headerTick)
+                        {
+                            error = "Snapshot tick header mismatch.";
+                            return false;
+                        }
+
+                        into.EnsureCapacity(nodeCount, linkCount, charCount, edgeCount, secSlotCount, packetCap, 0);
+
+                        for (int i = 0; i < nodeCount; i++)
+                        {
+                            into.Nodes[i] = ReadNode(pr);
+                        }
+
+                        for (int i = 0; i < linkCount; i++)
+                        {
+                            WorldLink l;
+                            l.A = pr.ReadInt16();
+                            l.B = pr.ReadInt16();
+                            l.TravelMinutes = pr.ReadUInt16();
+                            l.Danger = pr.ReadByte();
+                            l.Flags = pr.ReadByte();
+                            into.Links[i] = l;
+                        }
+
+                        for (int i = 0; i < charCount; i++)
+                        {
+                            into.Characters[i] = ReadCharacter(pr);
+                        }
+
+                        for (int i = 0; i < charCount; i++)
+                        {
+                            into.PlayerRelations[i] = ReadPlayerRelation(pr);
+                        }
+
+                        for (int i = 0; i < charCount; i++)
+                        {
+                            BlockedGoal g;
+                            g.GoalDefId = pr.ReadInt32();
+                            g.Blocker = pr.ReadByte();
+                            g.Status = pr.ReadByte();
+                            g.TargetId = pr.ReadInt16();
+                            g.FundsNeeded = pr.ReadInt32();
+                            g.DeadlineTick = pr.ReadInt64();
+                            g.Progress = pr.ReadSingle();
+                            into.Goals[i] = g;
+                        }
+
+                        int rumorCount = charCount * SimWorld.RumorSlots;
+                        for (int i = 0; i < rumorCount; i++)
+                        {
+                            TransientRumor rm;
+                            rm.PacketIndex = pr.ReadInt32();
+                            rm.SubjectId = pr.ReadInt32();
+                            rm.Confidence = pr.ReadSingle();
+                            rm.HeardTick = pr.ReadInt64();
+                            rm.EventType = pr.ReadByte();
+                            rm.Hops = pr.ReadByte();
+                            rm.Pad = pr.ReadInt16();
+                            into.Rumors[i] = rm;
+                        }
+
+                        int memCount = charCount * SimWorld.MemorySlots;
+                        for (int i = 0; i < memCount; i++)
+                        {
+                            PermanentMemory pm;
+                            pm.EventId = pr.ReadInt32();
+                            pm.SubjectId = pr.ReadInt32();
+                            pm.Kind = pr.ReadInt16();
+                            pm.Valence = pr.ReadInt16();
+                            pm.Tick = pr.ReadInt32();
+                            into.Memories[i] = pm;
+                        }
+
+                        for (int i = 0; i < edgeCount; i++)
+                        {
+                            RelationshipEdge e;
+                            e.SourceId = pr.ReadInt32();
+                            e.TargetId = pr.ReadInt32();
+                            e.Type = pr.ReadByte();
+                            e.Pad = pr.ReadSByte();
+                            e.Weight = pr.ReadInt16();
+                            into.Edges[i] = e;
+                        }
+
+                        int edgeStartLen = charCount + 1;
+                        for (int i = 0; i < edgeStartLen; i++)
+                        {
+                            into.EdgeStart[i] = pr.ReadInt32();
+                        }
+
+                        for (int i = 0; i < secSlotCount; i++)
+                        {
+                            SecuritySlotState s;
+                            s.Node = pr.ReadInt16();
+                            s.SlotIndex = pr.ReadByte();
+                            s.Counters = pr.ReadByte();
+                            s.State = pr.ReadByte();
+                            s.Pad = pr.ReadByte();
+                            s.ReinforcementChar = pr.ReadInt32();
+                            s.ActivatedTick = pr.ReadInt64();
+                            into.SecuritySlots[i] = s;
+                        }
+
+                        for (int i = 0; i < packetCap; i++)
+                        {
+                            InfoPacket p;
+                            p.ActorId = pr.ReadInt32();
+                            p.AttributedActorId = pr.ReadInt32();
+                            p.VictimId = pr.ReadInt32();
+                            p.Node = pr.ReadInt16();
+                            p.EventType = pr.ReadByte();
+                            p.Hops = pr.ReadByte();
+                            p.Severity = pr.ReadSingle();
+                            p.Alpha = pr.ReadSingle();
+                            p.Confidence = pr.ReadSingle();
+                            p.Action = ReadVec4(pr);
+                            p.OriginTick = pr.ReadInt64();
+                            into.Packets[i] = p;
+                        }
+
+                        int chronEraId = pr.ReadInt32();
+                        int chronHead = pr.ReadInt32();
+                        int chronCount = pr.ReadInt32();
+                        byte chronEndingId = pr.ReadByte();
+                        int chronCap = pr.ReadInt32();
+                        if (chronCap < 0 || chronCap > 100000)
+                        {
+                            error = "Snapshot chronicle capacity out of range.";
+                            return false;
+                        }
+
+                        if (into.ChronicleEntries == null || into.ChronicleEntries.Length < chronCap)
+                        {
+                            into.ChronicleEntries = new ChronicleEntry[chronCap];
+                        }
+
+                        for (int i = 0; i < chronCap; i++)
+                        {
+                            ChronicleEntry ce;
+                            ce.Tick = pr.ReadInt64();
+                            ce.Kind = pr.ReadByte();
+                            ce.Pad = pr.ReadByte();
+                            ce.Node = pr.ReadInt16();
+                            ce.SubjectId = pr.ReadInt32();
+                            ce.Value = pr.ReadInt32();
+                            into.ChronicleEntries[i] = ce;
+                        }
+
+                        ulong expectedHash = ReadUInt64LittleEndian(gz);
+                        ulong actualHash = hashStream.Hash;
+                        if (actualHash != expectedHash)
+                        {
+                            error = "Snapshot checksum mismatch: expected 0x" + expectedHash.ToString("X16")
+                                + ", got 0x" + actualHash.ToString("X16");
+                            return false;
+                        }
+
+                        into.Flags = flags;
+                        into.Rng = rng;
+                        into.Clock = clock;
+                        into.NodeCount = nodeCount;
+                        into.LinkCount = linkCount;
+                        into.CharacterCount = charCount;
+                        into.EdgeCount = edgeCount;
+                        into.PacketHead = packetHead;
+                        into.SecuritySlotCount = secSlotCount;
+                        into.ChronicleEraId = chronEraId;
+                        into.ChronicleHead = chronHead;
+                        into.ChronicleCount = chronCount;
+                        into.ChronicleEndingId = chronEndingId;
+                        into.ChronicleCapacity = chronCap;
+                    }
+                }
+
+                return true;
+            }
+            catch (EndOfStreamException ex)
+            {
+                error = "Truncated snapshot stream: " + ex.Message;
+                return false;
+            }
+            catch (InvalidDataException ex)
+            {
+                error = "Corrupt gzip snapshot data: " + ex.Message;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                error = "Snapshot read error: " + ex.Message;
+                return false;
+            }
+        }
+
         private static void WriteVec4(BinaryWriter w, in Vec4f v)
         {
             w.Write(v.X);

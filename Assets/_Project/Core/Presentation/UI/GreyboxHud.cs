@@ -12,6 +12,8 @@ namespace Core.Presentation
     public sealed class GreyboxHud : MonoBehaviour
     {
         private const float RefreshIntervalSec = 0.25f;
+        private const float ToastDurationSec = 4.0f;
+        private const int EventPollBatch = 16;
 
         [Header("References (Auto-wired in Awake if null)")]
         public SimBridge Bridge;
@@ -21,7 +23,11 @@ namespace Core.Presentation
         public UniversalActionExecutor ActionExecutor;
         public TacticalPlanner Planner;
         public SoundField Sound;
+        public SaveLoadController SaveLoad;
         public Text HudText;
+        public Text StatusBannerText;
+        public Button SaveButton;
+        public Button LoadButton;
 
         private readonly System.Text.StringBuilder _sb = new System.Text.StringBuilder(512);
         private float _refreshTimer;
@@ -40,6 +46,14 @@ namespace Core.Presentation
         private int _lastDownedMask = -1;
         private int _lastBleedSec = -1;
         private int _lastOrderMask = -1;
+        private bool _lastInJump;
+        private bool _lastSaveBusy;
+
+        private readonly PresentationEvent[] _eventBuf = new PresentationEvent[EventPollBatch];
+        private int _lastBusTotal;
+        private string _toastMessage = string.Empty;
+        private float _toastTimer;
+        private string _lastBannerText;
 
         private static readonly string[] ActionLabels = new string[UniversalActionExecutor.ActionCount]
         {
@@ -79,6 +93,14 @@ namespace Core.Presentation
             if (Sound == null) Sound = GetComponentInParent<SoundField>();
             if (Sound == null) Sound = SoundField.Instance;
 
+            if (SaveLoad == null) SaveLoad = GetComponent<SaveLoadController>();
+            if (SaveLoad == null) SaveLoad = GetComponentInParent<SaveLoadController>();
+
+            if (Bridge != null && Bridge.Bus != null)
+            {
+                _lastBusTotal = Bridge.Bus.TotalPublished;
+            }
+
             EnsureHudUi();
         }
 
@@ -88,9 +110,31 @@ namespace Core.Presentation
             if (Bridge == null) Bridge = SimBridge.Instance;
             if (Sound == null) Sound = SoundField.Instance;
 
+            PollPresentationEvents();
+
+            if (_toastTimer > 0f)
+            {
+                _toastTimer -= Time.unscaledDeltaTime;
+                if (_toastTimer <= 0f)
+                {
+                    _toastTimer = 0f;
+                    _toastMessage = string.Empty;
+                }
+            }
+
+            bool isBusy = SaveLoad != null && SaveLoad.IsBusy;
+            if (isBusy != _lastSaveBusy)
+            {
+                _lastSaveBusy = isBusy;
+                if (SaveButton != null) SaveButton.interactable = !isBusy;
+                if (LoadButton != null) LoadButton.interactable = !isBusy;
+            }
+
             _refreshTimer -= Time.unscaledDeltaTime;
             if (_refreshTimer > 0f) return;
             _refreshTimer = RefreshIntervalSec;
+
+            UpdateStatusBanner();
 
             InputMode mode = Input != null ? Input.Mode : InputMode.GameplayDirect;
             int timePct = Bridge != null ? Mathf.RoundToInt(Bridge.TimeScale * 100f) : 100;
@@ -273,6 +317,96 @@ namespace Core.Presentation
             HudText.text = _sb.ToString();
         }
 
+        public void OnSaveClicked()
+        {
+            if (SaveLoad == null || SaveLoad.IsBusy) return;
+            SaveLoad.RequestSaveAsync();
+            ShowToast("Saving snapshot...");
+        }
+
+        public void OnLoadClicked()
+        {
+            if (SaveLoad == null || SaveLoad.IsBusy) return;
+            SaveLoad.RequestLoadAsync();
+            ShowToast("Loading snapshot...");
+        }
+
+        private void ShowToast(string msg)
+        {
+            _toastMessage = msg ?? string.Empty;
+            _toastTimer = ToastDurationSec;
+            UpdateStatusBanner();
+        }
+
+        private void PollPresentationEvents()
+        {
+            if (Bridge == null || Bridge.Bus == null) return;
+            int total = Bridge.Bus.TotalPublished;
+            if (total == _lastBusTotal) return;
+
+            int delta = total - _lastBusTotal;
+            if (delta > EventPollBatch) delta = EventPollBatch;
+            _lastBusTotal = total;
+
+            int n = Bridge.Bus.CopyRecent(_eventBuf, delta);
+            for (int i = 0; i < n; i++)
+            {
+                PresentationEventKind kind = _eventBuf[i].Kind;
+                if (kind == PresentationEventKind.SaveCompleted)
+                {
+                    ShowToast("Save complete.");
+                }
+                else if (kind == PresentationEventKind.LoadCompleted)
+                {
+                    ShowToast("Load complete.");
+                }
+                else if (kind == PresentationEventKind.SaveLoadFailed)
+                {
+                    string err = SaveLoad != null ? SaveLoad.LastError : null;
+                    ShowToast(string.IsNullOrEmpty(err) ? "Save/Load failed." : err);
+                }
+                else if (kind == PresentationEventKind.DefeatJumpCompleted)
+                {
+                    ShowToast("Recovery jump complete.");
+                }
+                else if (kind == PresentationEventKind.BreachAdapted)
+                {
+                    ShowToast("Security adapted.");
+                }
+            }
+        }
+
+        private void UpdateStatusBanner()
+        {
+            if (StatusBannerText == null) return;
+            bool inJump = Bridge != null && Bridge.IsInJump;
+            string next;
+            if (inJump)
+            {
+                next = "RECOVERING — advancing simulation...";
+            }
+            else if (_toastTimer > 0f && !string.IsNullOrEmpty(_toastMessage))
+            {
+                next = _toastMessage;
+            }
+            else if (SaveLoad != null && SaveLoad.IsBusy)
+            {
+                next = "DISK I/O IN PROGRESS...";
+            }
+            else
+            {
+                next = string.Empty;
+            }
+
+            if (inJump != _lastInJump || !string.Equals(next, _lastBannerText, System.StringComparison.Ordinal))
+            {
+                _lastInJump = inJump;
+                _lastBannerText = next;
+                StatusBannerText.text = next;
+                StatusBannerText.gameObject.SetActive(next.Length > 0);
+            }
+        }
+
         private void EnsureHudUi()
         {
             if (HudText != null) return;
@@ -288,7 +422,14 @@ namespace Core.Presentation
                 CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1280f, 720f);
+                canvasGo.AddComponent<GraphicRaycaster>();
             }
+            else if (canvas.GetComponent<GraphicRaycaster>() == null)
+            {
+                canvas.gameObject.AddComponent<GraphicRaycaster>();
+            }
+
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             GameObject panelGo = new GameObject("HudPanel");
             panelGo.transform.SetParent(canvas.transform, false);
@@ -304,7 +445,7 @@ namespace Core.Presentation
             GameObject textGo = new GameObject("HudText");
             textGo.transform.SetParent(panelGo.transform, false);
             Text txt = textGo.AddComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            txt.font = font;
             txt.fontSize = 14;
             txt.color = new Color(0.94f, 0.96f, 0.98f, 1f);
             txt.alignment = TextAnchor.UpperLeft;
@@ -318,6 +459,78 @@ namespace Core.Presentation
             trt.offsetMax = Vector2.zero;
 
             HudText = txt;
+
+            // Save / Load buttons (top-right corner).
+            if (SaveButton == null)
+            {
+                SaveButton = CreateActionButton(canvas.transform, "SaveBtn", "SAVE", font, new Vector2(0.84f, 0.93f), new Vector2(0.91f, 0.985f), new Color(0.16f, 0.36f, 0.24f, 0.92f));
+                SaveButton.onClick.AddListener(OnSaveClicked);
+            }
+            if (LoadButton == null)
+            {
+                LoadButton = CreateActionButton(canvas.transform, "LoadBtn", "LOAD", font, new Vector2(0.92f, 0.93f), new Vector2(0.99f, 0.985f), new Color(0.18f, 0.28f, 0.44f, 0.92f));
+                LoadButton.onClick.AddListener(OnLoadClicked);
+            }
+
+            // Recovery / Save status toast banner (top-right below buttons).
+            if (StatusBannerText == null)
+            {
+                GameObject bannerGo = new GameObject("StatusBannerText");
+                bannerGo.transform.SetParent(canvas.transform, false);
+                Text btxt = bannerGo.AddComponent<Text>();
+                btxt.font = font;
+                btxt.fontSize = 13;
+                btxt.color = new Color(0.98f, 0.86f, 0.42f, 1f);
+                btxt.alignment = TextAnchor.MiddleRight;
+                btxt.raycastTarget = false;
+                RectTransform brt = bannerGo.GetComponent<RectTransform>();
+                brt.anchorMin = new Vector2(0.70f, 0.86f);
+                brt.anchorMax = new Vector2(0.99f, 0.92f);
+                brt.offsetMin = Vector2.zero;
+                brt.offsetMax = Vector2.zero;
+                bannerGo.SetActive(false);
+                StatusBannerText = btxt;
+            }
+        }
+
+        private static Button CreateActionButton(
+            Transform parent,
+            string name,
+            string label,
+            Font font,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Color color)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            Image bg = go.AddComponent<Image>();
+            bg.color = color;
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            Button btn = go.AddComponent<Button>();
+            btn.targetGraphic = bg;
+
+            GameObject txtGo = new GameObject("Text");
+            txtGo.transform.SetParent(go.transform, false);
+            Text txt = txtGo.AddComponent<Text>();
+            txt.font = font;
+            txt.fontSize = 12;
+            txt.color = new Color(0.95f, 0.97f, 1f, 1f);
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.text = label;
+            txt.raycastTarget = false;
+            RectTransform trt = txtGo.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+
+            return btn;
         }
     }
 }

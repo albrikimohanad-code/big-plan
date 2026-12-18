@@ -204,6 +204,84 @@ namespace Core.Simulation
             w.Clock.RequestJump(mins, JumpReason.Defeat);
         }
 
+        public static int RequestDefeatJumpHours(SimScheduler s, int node, in BreachReport r, int hours)
+        {
+            SimWorld w = s.World;
+            EnemyAdaptation.OnPlayerDefeated(w, node, in r);
+            BarrierSystems.RecordChronicle(w, w.Clock.Tick, ChronicleKind.PlayerDefeat, (short)node, r.ByCharacterId, r.Kind);
+
+            if (hours < 12)
+            {
+                hours = 12;
+            }
+            else if (hours > 24)
+            {
+                hours = 24;
+            }
+            int mins = hours * 60;
+            w.Clock.RequestJump(mins, JumpReason.Defeat);
+            return hours;
+        }
+
+        /// <summary>
+        /// Deterministic off-screen escape-vs-capture roll for living field companions on player defeat.
+        /// Living companions never die off-screen; escaped companions remain Alive and captured ones transition to Captured.
+        /// </summary>
+        public static void ResolveCompanionDefeatRolls(
+            SimScheduler s,
+            float alertPressure,
+            int[] companionIndices,
+            int companionCount,
+            out int escapedCount,
+            out int capturedCount)
+        {
+            escapedCount = 0;
+            capturedCount = 0;
+            if (s == null || s.World == null || companionIndices == null || companionCount <= 0)
+            {
+                return;
+            }
+
+            SimWorld w = s.World;
+            float clampedAlert = SimMath.Clamp(alertPressure, 0f, 100f);
+            int count = companionCount;
+            if (count > companionIndices.Length)
+            {
+                count = companionIndices.Length;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                int c = companionIndices[i];
+                if (c < 0 || c >= w.CharacterCount)
+                {
+                    continue;
+                }
+
+                ref CharacterRecord ch = ref w.Characters[c];
+                if (ch.Life == (byte)LifeState.Dead || ch.Life == (byte)LifeState.Captured || ch.Life == (byte)LifeState.Missing)
+                {
+                    continue;
+                }
+
+                // Living or Dying companion: never kill off-screen.
+                float injuryPenalty = ch.Life == (byte)LifeState.Dying ? 0.25f : 0f;
+                float escapeProb = SimMath.Clamp01(0.75f - 0.005f * clampedAlert - 0.002f * ch.Fear - injuryPenalty);
+                float roll = DetRng.Unit(w.Rng.WorldSeed, ch.CharacterId, w.Clock.Tick + i, DetRng.ChDefeat);
+
+                if (roll < escapeProb)
+                {
+                    ch.Life = (byte)LifeState.Alive;
+                    escapedCount++;
+                }
+                else
+                {
+                    ch.Life = (byte)LifeState.Captured;
+                    capturedCount++;
+                }
+            }
+        }
+
         public static void BeginTravel(SimScheduler s, int toNode)
         {
             int fromNode = s.ActiveNode;

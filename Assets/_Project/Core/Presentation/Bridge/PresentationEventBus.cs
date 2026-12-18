@@ -34,7 +34,12 @@ namespace Core.Presentation
         OrderQueued = 12,
         OrdersExecuted = 13,
         PlayerDefeated = 14,
-        InputModeChanged = 15
+        InputModeChanged = 15,
+        DefeatJumpCompleted = 16,
+        SaveCompleted = 17,
+        LoadCompleted = 18,
+        SaveLoadFailed = 19,
+        BreachAdapted = 20
     }
 
     public struct PresentationEvent

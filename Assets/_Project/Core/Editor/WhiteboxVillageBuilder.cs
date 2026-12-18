@@ -1,6 +1,8 @@
+using System;
 using System.IO;
 using Core.Data;
 using Core.Presentation;
+using Core.Simulation;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -22,7 +24,7 @@ namespace Core.Editor
         public const string PalettePath = MaterialsDir + "/GreyboxMaterialPalette.asset";
         public const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
 
-        public const int TotalExpectedActiveNpcs = 43; // 1 Player + 2 Companions + 6 Guards + 34 Civilians (>=40)
+        public const int TotalExpectedActiveNpcs = 48; // 1 Player + 2 Companions + 6 Guards + 39 Civilians (40..65)
 
         [MenuItem("Tools/Core/Build Whitebox Village 01")]
         public static void BuildMenu()
@@ -217,7 +219,30 @@ namespace Core.Editor
                 cz.CivilianCheckRadius = 3.5f;
             }
 
+            // 3b. Phase 3 Recovery Anchors (4) & Security Adaptation Slot Markers (6)
+            GameObject p3Root = new GameObject("Phase3Anchors");
+            GameObject anchorsRoot = new GameObject("RecoveryAnchors");
+            anchorsRoot.transform.SetParent(p3Root.transform, false);
+
+            RecoveryAnchor[] recoveryAnchors = new RecoveryAnchor[4];
+            recoveryAnchors[0] = CreateRecoveryAnchor(anchorsRoot.transform, "Anchor_SafeHaven", RecoveryKind.SafeHaven, "Safe Haven", new Vector3(-23f, 0f, -23f), 45f, palette.Companion);
+            recoveryAnchors[1] = CreateRecoveryAnchor(anchorsRoot.transform, "Anchor_Hospital", RecoveryKind.Hospital, "Village Clinic", new Vector3(23f, 0f, -23f), -45f, palette.Player);
+            recoveryAnchors[2] = CreateRecoveryAnchor(anchorsRoot.transform, "Anchor_FriendHouse", RecoveryKind.FriendHouse, "Friendly House", new Vector3(-23f, 0f, 19f), 120f, palette.PreviewGreen);
+            recoveryAnchors[3] = CreateRecoveryAnchor(anchorsRoot.transform, "Anchor_GangDetention", RecoveryKind.GangDetention, "Gang Detention", new Vector3(23f, 0f, 22f), -135f, palette.GuardLockdown);
+
+            GameObject secRoot = new GameObject("SecuritySlots");
+            secRoot.transform.SetParent(p3Root.transform, false);
+
+            SecuritySlotMarker[] securityMarkers = new SecuritySlotMarker[6];
+            securityMarkers[0] = CreateBarricadeSlot(secRoot.transform, "SecSlot_Barricade_WestLane", BreachKind.Night, 0, "West Lane Barricade", new Vector3(-11f, 0f, -15f), 0f, new Vector3(2.8f, 1.4f, 0.7f), palette.CoverVolume);
+            securityMarkers[1] = CreateBarricadeSlot(secRoot.transform, "SecSlot_Barricade_NorthGate", BreachKind.Lockpick, 1, "North Gate Barricade", new Vector3(0f, 0f, 25f), 0f, new Vector3(3.0f, 1.4f, 0.7f), palette.CoverVolume);
+            securityMarkers[2] = CreateBarricadeSlot(secRoot.transform, "SecSlot_Barricade_EastLane", BreachKind.Crowd, 2, "East Lane Barricade", new Vector3(18f, 0f, -5f), 90f, new Vector3(2.8f, 1.4f, 0.7f), palette.CoverVolume);
+            securityMarkers[3] = CreateExtraLanternSlot(secRoot.transform, "SecSlot_Lantern_Sewer", BreachKind.Sewer, 0, "Sewer Extra Lantern", new Vector3(-18f, 0f, 12f), palette.WallCutout, palette.LanternOn);
+            securityMarkers[4] = CreateExtraLanternSlot(secRoot.transform, "SecSlot_Lantern_Rooftop", BreachKind.Rooftop, 1, "Rooftop Extra Lantern", new Vector3(4f, 0f, 13.5f), palette.WallCutout, palette.LanternOn);
+            securityMarkers[5] = CreateArmoredSlot(secRoot.transform, "SecSlot_Armored_Manor", BreachKind.Disguise, 0, "Manor Armored Post", new Vector3(-4f, 0f, 19f), palette.GuardArmored);
+
             // 4. Bake NavMesh BEFORE acquiring agents so Warp / sample checks succeed cleanly.
+            //    Barricade NavMeshObstacles are disabled at rest & carve only when activated.
             surface.BuildNavMesh();
 
             // 5. CoreSystems singleton host (frozen Worker 1 + Worker 2 + Worker 3 components)
@@ -249,16 +274,44 @@ namespace Core.Editor
             WallCutoutController cutout = systemsGo.AddComponent<WallCutoutController>();
             cutout.SetTargetCamera(cam);
 
-            // Attach Worker 3 frozen MonoBehaviour names (auto-wire siblings in Awake()).
+            // Attach Phase 2/3 MonoBehaviours (W3 SocialWeb* wired by exact type name so W2/W3 compile independently).
             systemsGo.AddComponent<PlayerMotor>();
-            systemsGo.AddComponent<PartyController>();
+            PartyController party = systemsGo.AddComponent<PartyController>();
             systemsGo.AddComponent<UniversalActionExecutor>();
             systemsGo.AddComponent<TacticalPlanner>();
             systemsGo.AddComponent<TacticalPreviewRenderer>();
             systemsGo.AddComponent<GreyboxHud>();
-            systemsGo.AddComponent<InvestigationOverlayStub>();
 
-            // 6. Populate >=40 pooled characters from the 96-slot pool (1 Player + 2 Companions + 6 Guards + 34 Civilians = 43)
+            SaveLoadController saveLoad = systemsGo.AddComponent<SaveLoadController>();
+            saveLoad.Bridge = bridge;
+
+            VillageLiveSyncController liveSync = systemsGo.AddComponent<VillageLiveSyncController>();
+            liveSync.Bridge = bridge;
+            liveSync.Pool = pool;
+            liveSync.PathBudget = pathBudget;
+            liveSync.MainCam = cam;
+            liveSync.Palette = palette;
+            liveSync.TargetResidentCount = TotalExpectedActiveNpcs;
+
+            SecurityAdaptationController secAdapt = systemsGo.AddComponent<SecurityAdaptationController>();
+            secAdapt.Bridge = bridge;
+            secAdapt.Slots = securityMarkers;
+
+            PlayerDefeatController defeat = systemsGo.AddComponent<PlayerDefeatController>();
+            defeat.Bridge = bridge;
+            defeat.Party = party;
+            defeat.Sound = soundField;
+            defeat.SaveLoad = saveLoad;
+            defeat.LiveSync = liveSync;
+            defeat.SecurityAdaptation = secAdapt;
+            defeat.Anchors = recoveryAnchors;
+
+            TryAddComponentByName(systemsGo, "Core.Presentation.SocialWebPools, Core.Presentation");
+            TryAddComponentByName(systemsGo, "Core.Presentation.SocialWebGraphView, Core.Presentation");
+            TryAddComponentByName(systemsGo, "Core.Presentation.SocialWebInspectorPanel, Core.Presentation");
+            TryAddComponentByName(systemsGo, "Core.Presentation.SocialWebController, Core.Presentation");
+
+            // 6. Populate 48 pooled characters from the 96-slot pool (1 Player + 2 Companions + 6 Guards + 39 Civilians = 48)
             int nextCharIdx = 0;
 
             CharacterViewRig playerRig = pool.Acquire(CharacterRole.Player, nextCharIdx, 1000 + nextCharIdx, new Vector3(0f, 0f, -18f), Quaternion.identity, false, true);
@@ -320,7 +373,7 @@ namespace Core.Editor
                 nextCharIdx++;
             }
 
-            // 34 Civilians (>= 40 total active rigs in pool of 96), including clusters inside both CrowdZones
+            // 39 Civilians (48 total active rigs in pool of 96), including clusters inside both CrowdZones
             // CrowdZone 0 center: (0, -12), CrowdZone 1 center: (14, 1)
             Vector3[] civSpawns = new Vector3[]
             {
@@ -339,10 +392,11 @@ namespace Core.Editor
                 new Vector3(-4.0f, 0f, 2.0f), new Vector3(4.0f, 0f, 3.0f), new Vector3(0.0f, 0f, -2.0f),
                 new Vector3(22.0f, 0f, -4.0f), new Vector3(23.0f, 0f, 6.0f), new Vector3(19.0f, 0f, -10.0f),
                 new Vector3(11.0f, 0f, -19.0f),
-                // North manor & outer yards (7)
+                // North manor & outer yards (12)
                 new Vector3(-13.0f, 0f, 16.0f), new Vector3(-11.0f, 0f, 21.0f), new Vector3(-15.0f, 0f, 23.0f),
                 new Vector3(12.0f, 0f, 17.0f), new Vector3(16.0f, 0f, 21.0f), new Vector3(-4.0f, 0f, -22.0f),
-                new Vector3(5.0f, 0f, -22.0f)
+                new Vector3(5.0f, 0f, -22.0f), new Vector3(-16.0f, 0f, -18.0f), new Vector3(15.0f, 0f, -18.0f),
+                new Vector3(-24.0f, 0f, 11.0f), new Vector3(24.0f, 0f, 12.0f), new Vector3(2.0f, 0f, 7.0f)
             };
 
             for (int c = 0; c < civSpawns.Length; c++)
@@ -359,6 +413,8 @@ namespace Core.Editor
                 }
                 nextCharIdx++;
             }
+
+            liveSync.RebuildSlotMap();
 
             // 7. Save scene
             bool saved = EditorSceneManager.SaveScene(scene, ScenePath);
@@ -384,6 +440,8 @@ namespace Core.Editor
                 + ", activeRigs=" + pool.ActiveCount
                 + ", lanterns=" + lanternPositions.Length
                 + ", guards=" + guardSpawns.Length
+                + ", recoveryAnchors=" + recoveryAnchors.Length
+                + ", securitySlots=" + securityMarkers.Length
                 + ", nodeGridParity=" + (parityOk ? "PASS" : "FAIL")
                 + " (" + parityReport + ")");
 
@@ -507,7 +565,7 @@ namespace Core.Editor
             if (!withCollider)
             {
                 Collider col = go.GetComponent<Collider>();
-                if (col != null) Object.DestroyImmediate(col);
+                if (col != null) UnityEngine.Object.DestroyImmediate(col);
             }
 
             return go;
@@ -522,6 +580,128 @@ namespace Core.Editor
                 mr.receiveShadows = false;
             }
             return go;
+        }
+
+        private static RecoveryAnchor CreateRecoveryAnchor(Transform parent, string name, RecoveryKind kind, string label, Vector3 pos, float yaw, Material markerMat)
+        {
+            GameObject go = new GameObject(name);
+            go.isStatic = false;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            RecoveryAnchor anchor = go.AddComponent<RecoveryAnchor>();
+            anchor.Kind = kind;
+            anchor.Label = label;
+            anchor.IsUnlocked = true;
+            anchor.SpawnYaw = yaw;
+
+            CreateFloorMarker("Pad", go.transform, pos + new Vector3(0f, 0.03f, 0f), new Vector3(3.2f, 0.04f, 3.2f), markerMat);
+            return anchor;
+        }
+
+        private static SecuritySlotMarker CreateBarricadeSlot(Transform parent, string name, BreachKind breachKind, short zoneId, string label, Vector3 pos, float yaw, Vector3 size, Material mat)
+        {
+            GameObject go = new GameObject(name);
+            go.isStatic = false;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            GameObject visual = CreatePrimitiveBox("BarricadeMesh", go.transform, Vector3.zero, size, mat, true);
+            visual.transform.localPosition = new Vector3(0f, size.y * 0.5f, 0f);
+            visual.transform.localRotation = Quaternion.identity;
+            visual.SetActive(false);
+
+            NavMeshObstacle obs = go.AddComponent<NavMeshObstacle>();
+            obs.shape = NavMeshObstacleShape.Box;
+            obs.center = new Vector3(0f, size.y * 0.5f, 0f);
+            obs.size = size;
+            obs.carving = true;
+            obs.carveOnlyStationary = true;
+            obs.enabled = false;
+
+            SecuritySlotMarker marker = go.AddComponent<SecuritySlotMarker>();
+            marker.BreachKind = breachKind;
+            marker.ZoneId = zoneId;
+            marker.SlotKind = SecuritySlotKind.Barricade;
+            marker.Label = label;
+            marker.VisualRoot = visual;
+            marker.Obstacle = obs;
+            marker.EnforceInvariants();
+            return marker;
+        }
+
+        private static SecuritySlotMarker CreateExtraLanternSlot(Transform parent, string name, BreachKind breachKind, short zoneId, string label, Vector3 pos, Material postMat, Material bulbMat)
+        {
+            GameObject go = new GameObject(name);
+            go.isStatic = false;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+
+            GameObject visual = new GameObject("LanternVisual");
+            visual.isStatic = false;
+            visual.transform.SetParent(go.transform, false);
+
+            GameObject post = CreatePrimitiveBox("Post", visual.transform, Vector3.zero, new Vector3(0.22f, 2.2f, 0.22f), postMat, false);
+            post.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+
+            GameObject bulb = CreatePrimitiveBox("Bulb", visual.transform, Vector3.zero, new Vector3(0.36f, 0.36f, 0.36f), bulbMat, false);
+            bulb.transform.localPosition = new Vector3(0f, 2.35f, 0f);
+
+            GameObject lightGo = new GameObject("PointLight");
+            lightGo.isStatic = false;
+            lightGo.transform.SetParent(go.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 2.5f, 0f);
+            Light pt = lightGo.AddComponent<Light>();
+            pt.type = LightType.Point;
+            pt.shadows = LightShadows.None;
+            pt.range = 8.5f;
+            pt.intensity = 3.8f;
+            pt.color = new Color(1.0f, 0.72f, 0.35f, 1f);
+            pt.enabled = false;
+
+            visual.SetActive(false);
+
+            SecuritySlotMarker marker = go.AddComponent<SecuritySlotMarker>();
+            marker.BreachKind = breachKind;
+            marker.ZoneId = zoneId;
+            marker.SlotKind = SecuritySlotKind.ExtraLantern;
+            marker.Label = label;
+            marker.VisualRoot = visual;
+            marker.ExtraLight = pt;
+            marker.EnforceInvariants();
+            return marker;
+        }
+
+        private static SecuritySlotMarker CreateArmoredSlot(Transform parent, string name, BreachKind breachKind, short zoneId, string label, Vector3 pos, Material mat)
+        {
+            GameObject go = new GameObject(name);
+            go.isStatic = false;
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+
+            GameObject visual = CreatePrimitiveBox("ArmoredPostMarker", go.transform, Vector3.zero, new Vector3(0.9f, 1.8f, 0.9f), mat, false);
+            visual.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            visual.SetActive(false);
+
+            SecuritySlotMarker marker = go.AddComponent<SecuritySlotMarker>();
+            marker.BreachKind = breachKind;
+            marker.ZoneId = zoneId;
+            marker.SlotKind = SecuritySlotKind.ArmoredReinforcement;
+            marker.Label = label;
+            marker.VisualRoot = visual;
+            marker.EnforceInvariants();
+            return marker;
+        }
+
+        private static void TryAddComponentByName(GameObject host, string assemblyQualifiedName)
+        {
+            Type t = Type.GetType(assemblyQualifiedName);
+            if (t != null && host.GetComponent(t) == null)
+            {
+                host.AddComponent(t);
+            }
         }
 
         private static void EnsureFolder(string assetPath)

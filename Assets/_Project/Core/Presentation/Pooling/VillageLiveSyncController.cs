@@ -1,0 +1,506 @@
+using Core.Data;
+using Core.Simulation;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Core.Presentation
+{
+    /// <summary>
+    /// One-way live sync from SimBridge into the prewarmed CharacterViewPool (Capacity = 96)
+    /// for 40-65 active Village 1 characters (default 48).
+    /// - Fixed int[96] slot lookup tables (zero allocations).
+    /// - On-screen rigs refresh every 0.15s; off-screen rigs slice at 1.5s (&lt;= 30 chars/frame).
+    /// - Movement repaths route strictly through NavPathBudget (MaxPerFrame = 3).
+    /// </summary>
+    public sealed class VillageLiveSyncController : MonoBehaviour
+    {
+        public const int MinResidents = 40;
+        public const int MaxResidents = 65;
+        public const int DefaultTargetResidents = 48;
+        public const float OnScreenRefreshInterval = 0.15f;
+        public const float OffScreenRefreshInterval = 1.5f;
+        public const int MaxOffScreenPerFrame = 30;
+        public const float GridHalfExtent = 32f;
+        public const float PlayableClamp = 25.5f;
+
+        [Header("References (Auto-wired in Awake if null)")]
+        public SimBridge Bridge;
+        public CharacterViewPool Pool;
+        public NavPathBudget PathBudget;
+        public Camera MainCam;
+        public GreyboxMaterialPalette Palette;
+
+        [Header("Population Window")]
+        [Range(MinResidents, MaxResidents)]
+        public int TargetResidentCount = DefaultTargetResidents;
+
+        private readonly int[] _charToPoolSlot = new int[CharacterViewPool.Capacity];
+        private readonly int[] _poolSlotToChar = new int[CharacterViewPool.Capacity];
+        private readonly float[] _nextOnScreenTime = new float[CharacterViewPool.Capacity];
+        private readonly float[] _nextOffScreenTime = new float[CharacterViewPool.Capacity];
+        private readonly ushort[] _lastCellX = new ushort[CharacterViewPool.Capacity];
+        private readonly ushort[] _lastCellZ = new ushort[CharacterViewPool.Capacity];
+        private readonly bool[] _hasSyncedCell = new bool[CharacterViewPool.Capacity];
+        private readonly PresentationEvent[] _eventScratch = new PresentationEvent[32];
+
+        private int _syncedCount;
+        private int _offscreenCursor;
+        private int _lastOnScreenUpdated;
+        private int _lastOffScreenUpdated;
+        private int _lastPublishedSeen;
+        private bool _tablesInitialized;
+        private bool _slotMapBuilt;
+
+        public int SyncedCount
+        {
+            get { return _syncedCount; }
+        }
+
+        public int LastOnScreenUpdated
+        {
+            get { return _lastOnScreenUpdated; }
+        }
+
+        public int LastOffScreenUpdated
+        {
+            get { return _lastOffScreenUpdated; }
+        }
+
+        public int ClampedTargetCount
+        {
+            get
+            {
+                int count = TargetResidentCount;
+                if (count < MinResidents) count = MinResidents;
+                else if (count > MaxResidents) count = MaxResidents;
+                return count;
+            }
+        }
+
+        private void Awake()
+        {
+            if (Bridge == null) Bridge = GetComponent<SimBridge>();
+            if (Bridge == null) Bridge = GetComponentInParent<SimBridge>();
+            if (Bridge == null) Bridge = SimBridge.Instance;
+
+            if (Pool == null) Pool = GetComponent<CharacterViewPool>();
+            if (Pool == null) Pool = GetComponentInParent<CharacterViewPool>();
+
+            if (PathBudget == null) PathBudget = GetComponent<NavPathBudget>();
+            if (PathBudget == null) PathBudget = GetComponentInParent<NavPathBudget>();
+
+            if (MainCam == null) MainCam = Camera.main;
+
+            if (Palette == null && Pool != null) Palette = Pool.Palette;
+            if (Palette == null && Bridge != null) Palette = Bridge.MaterialPalette;
+
+            ClearTables();
+        }
+
+        private void Start()
+        {
+            if (Bridge == null) Bridge = SimBridge.Instance;
+            if (Bridge != null)
+            {
+                _lastPublishedSeen = Bridge.Bus.TotalPublished;
+            }
+            RebuildSlotMap();
+            ForceFullSync();
+        }
+
+        public void ClearTables()
+        {
+            for (int i = 0; i < CharacterViewPool.Capacity; i++)
+            {
+                _charToPoolSlot[i] = -1;
+                _poolSlotToChar[i] = -1;
+                _nextOnScreenTime[i] = 0f;
+                _nextOffScreenTime[i] = 0f;
+                _lastCellX[i] = 0;
+                _lastCellZ[i] = 0;
+                _hasSyncedCell[i] = false;
+            }
+            _syncedCount = 0;
+            _offscreenCursor = 0;
+            _tablesInitialized = true;
+            _slotMapBuilt = false;
+        }
+
+        public int GetPoolSlotForChar(int charIdx)
+        {
+            if (!_tablesInitialized || charIdx < 0 || charIdx >= CharacterViewPool.Capacity)
+            {
+                return -1;
+            }
+            return _charToPoolSlot[charIdx];
+        }
+
+        public int GetCharForPoolSlot(int poolSlot)
+        {
+            if (!_tablesInitialized || poolSlot < 0 || poolSlot >= CharacterViewPool.Capacity)
+            {
+                return -1;
+            }
+            return _poolSlotToChar[poolSlot];
+        }
+
+        public void RebuildSlotMap()
+        {
+            if (!_tablesInitialized)
+            {
+                ClearTables();
+            }
+            else
+            {
+                for (int i = 0; i < CharacterViewPool.Capacity; i++)
+                {
+                    _charToPoolSlot[i] = -1;
+                    _poolSlotToChar[i] = -1;
+                    _hasSyncedCell[i] = false;
+                }
+                _syncedCount = 0;
+            }
+
+            if (Pool == null)
+            {
+                _slotMapBuilt = false;
+                return;
+            }
+
+            Pool.PrewarmIfNeeded();
+
+            int mapped = 0;
+            for (int s = 0; s < CharacterViewPool.Capacity; s++)
+            {
+                CharacterViewRig rig = Pool.GetRig(s);
+                if (rig == null || !rig.IsActive)
+                {
+                    continue;
+                }
+
+                int c = rig.CharIdx;
+                if (c >= 0 && c < CharacterViewPool.Capacity && _charToPoolSlot[c] < 0)
+                {
+                    _charToPoolSlot[c] = s;
+                    _poolSlotToChar[s] = c;
+                    mapped++;
+                }
+            }
+
+            // Fill remaining unmapped residents up to ClampedTargetCount (bounded by SimBridge.CharacterCount).
+            int target = ClampedTargetCount;
+            if (Bridge != null && Bridge.IsInitialized)
+            {
+                int simCount = Bridge.CharacterCount;
+                if (simCount > 0 && simCount < target)
+                {
+                    target = simCount;
+                }
+            }
+
+            int nextChar = 0;
+            while (mapped < target && nextChar < target && Pool.FreeCount > 0)
+            {
+                if (_charToPoolSlot[nextChar] >= 0)
+                {
+                    nextChar++;
+                    continue;
+                }
+
+                Vector3 spawnPos = ComputeFallbackPosition(nextChar);
+                if (NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+                {
+                    spawnPos = hit.position;
+                }
+
+                CharacterViewRig acquired = Pool.Acquire(
+                    CharacterRole.Civilian,
+                    nextChar,
+                    3000 + nextChar,
+                    spawnPos,
+                    Quaternion.identity,
+                    false,
+                    true);
+
+                if (acquired == null)
+                {
+                    break;
+                }
+
+                int slot = acquired.PoolIndex;
+                if (slot >= 0 && slot < CharacterViewPool.Capacity)
+                {
+                    _charToPoolSlot[nextChar] = slot;
+                    _poolSlotToChar[slot] = nextChar;
+                    mapped++;
+                }
+                nextChar++;
+            }
+
+            _syncedCount = mapped;
+            _slotMapBuilt = true;
+        }
+
+        public void ForceFullSync()
+        {
+            if (Bridge == null) Bridge = SimBridge.Instance;
+            if (Bridge == null || !Bridge.IsInitialized || Pool == null)
+            {
+                return;
+            }
+
+            if (!_slotMapBuilt)
+            {
+                RebuildSlotMap();
+            }
+
+            int simCount = Bridge.CharacterCount;
+            int updated = 0;
+            for (int s = 0; s < CharacterViewPool.Capacity; s++)
+            {
+                int c = _poolSlotToChar[s];
+                if (c < 0 || c >= simCount)
+                {
+                    continue;
+                }
+                CharacterViewRig rig = Pool.GetRig(s);
+                if (rig == null || !rig.IsActive)
+                {
+                    continue;
+                }
+                SyncSingleRig(s, c, rig, false);
+                updated++;
+            }
+
+            _lastOnScreenUpdated = updated;
+            _lastOffScreenUpdated = 0;
+        }
+
+        private void Update()
+        {
+            if (Bridge == null) Bridge = SimBridge.Instance;
+            if (Bridge == null || !Bridge.IsInitialized || Pool == null)
+            {
+                return;
+            }
+
+            if (!_slotMapBuilt)
+            {
+                RebuildSlotMap();
+            }
+
+            PollBusEvents();
+
+            float now = Time.unscaledTime;
+            int simCount = Bridge.CharacterCount;
+            Camera cam = MainCam;
+            if (cam == null)
+            {
+                cam = Camera.main;
+                MainCam = cam;
+            }
+
+            int onScreenUpdated = 0;
+            for (int s = 0; s < CharacterViewPool.Capacity; s++)
+            {
+                int c = _poolSlotToChar[s];
+                if (c < 0 || c >= simCount)
+                {
+                    continue;
+                }
+                CharacterViewRig rig = Pool.GetRig(s);
+                if (rig == null || !rig.IsActive)
+                {
+                    continue;
+                }
+
+                if (IsOnScreen(cam, rig.transform.position))
+                {
+                    if (now >= _nextOnScreenTime[s])
+                    {
+                        _nextOnScreenTime[s] = now + OnScreenRefreshInterval;
+                        SyncSingleRig(s, c, rig, true);
+                        onScreenUpdated++;
+                    }
+                }
+            }
+
+            int offScreenUpdated = 0;
+            int checkedCount = 0;
+            while (checkedCount < CharacterViewPool.Capacity && offScreenUpdated < MaxOffScreenPerFrame)
+            {
+                int s = _offscreenCursor;
+                _offscreenCursor++;
+                if (_offscreenCursor >= CharacterViewPool.Capacity)
+                {
+                    _offscreenCursor = 0;
+                }
+                checkedCount++;
+
+                int c = _poolSlotToChar[s];
+                if (c < 0 || c >= simCount)
+                {
+                    continue;
+                }
+                CharacterViewRig rig = Pool.GetRig(s);
+                if (rig == null || !rig.IsActive)
+                {
+                    continue;
+                }
+
+                if (!IsOnScreen(cam, rig.transform.position) && now >= _nextOffScreenTime[s])
+                {
+                    _nextOffScreenTime[s] = now + OffScreenRefreshInterval;
+                    SyncSingleRig(s, c, rig, true);
+                    offScreenUpdated++;
+                }
+            }
+
+            _lastOnScreenUpdated = onScreenUpdated;
+            _lastOffScreenUpdated = offScreenUpdated;
+        }
+
+        private void PollBusEvents()
+        {
+            PresentationEventBus bus = Bridge.Bus;
+            int total = bus.TotalPublished;
+            int delta = total - _lastPublishedSeen;
+            if (delta <= 0)
+            {
+                return;
+            }
+
+            int toCopy = delta > _eventScratch.Length ? _eventScratch.Length : delta;
+            int copied = bus.CopyRecent(_eventScratch, toCopy);
+            _lastPublishedSeen = total;
+
+            bool needsFullSync = false;
+            for (int i = 0; i < copied; i++)
+            {
+                PresentationEventKind kind = _eventScratch[i].Kind;
+                if (kind == PresentationEventKind.LoadCompleted || kind == PresentationEventKind.DefeatJumpCompleted)
+                {
+                    needsFullSync = true;
+                }
+            }
+
+            if (needsFullSync)
+            {
+                ForceFullSync();
+            }
+        }
+
+        private void SyncSingleRig(int poolSlot, int charIdx, CharacterViewRig rig, bool allowPathEnqueue)
+        {
+            ref readonly CharacterRecord ch = ref Bridge.GetCharacter(charIdx);
+            if (ch.CharacterId < 0)
+            {
+                return;
+            }
+
+            LifeState life = (LifeState)ch.Life;
+            bool isPartyControlled = rig.Role == CharacterRole.Player || rig.Role == CharacterRole.Companion;
+
+            switch (life)
+            {
+                case LifeState.Dead:
+                    rig.IsBound = false;
+                    rig.IsDying = false;
+                    if (rig.IsHidden) rig.SetHidden(false);
+                    if (!rig.IsUnconscious) rig.SetPostureVisual(false, true);
+                    break;
+
+                case LifeState.Dying:
+                    rig.IsBound = false;
+                    rig.IsDying = true;
+                    if (rig.IsHidden) rig.SetHidden(false);
+                    if (!rig.IsUnconscious) rig.SetPostureVisual(false, true);
+                    break;
+
+                case LifeState.Captured:
+                    rig.IsBound = true;
+                    rig.IsDying = false;
+                    rig.IsUnconscious = false;
+                    if (rig.IsHidden) rig.SetHidden(false);
+                    rig.SetPostureVisual(false, false);
+                    break;
+
+                case LifeState.Missing:
+                    if (!rig.IsHidden) rig.SetHidden(true);
+                    break;
+
+                default: // Alive
+                    if (rig.IsBound) rig.IsBound = false;
+                    if (rig.IsHidden) rig.SetHidden(false);
+                    // Preserve active PartyController downed/crouch visuals for player/companions when live.
+                    if (!isPartyControlled)
+                    {
+                        if (rig.IsDying || rig.IsUnconscious)
+                        {
+                            rig.IsDying = false;
+                            rig.SetPostureVisual(false, false);
+                        }
+                    }
+                    break;
+            }
+
+            // One-way sim position sync strictly for non-party, living, non-bound civilians when cell changes.
+            if (allowPathEnqueue &&
+                rig.Role == CharacterRole.Civilian &&
+                life == LifeState.Alive &&
+                !rig.IsConversing &&
+                rig.NavAgent != null &&
+                rig.NavAgent.isActiveAndEnabled &&
+                rig.NavAgent.isOnNavMesh)
+            {
+                bool changed = !_hasSyncedCell[poolSlot] || _lastCellX[poolSlot] != ch.CellX || _lastCellZ[poolSlot] != ch.CellZ;
+                if (changed)
+                {
+                    _hasSyncedCell[poolSlot] = true;
+                    _lastCellX[poolSlot] = ch.CellX;
+                    _lastCellZ[poolSlot] = ch.CellZ;
+
+                    Vector3 targetPos = CellToWorld(ch.CellX, ch.CellZ);
+                    Vector3 diff = targetPos - rig.transform.position;
+                    diff.y = 0f;
+                    if (diff.sqrMagnitude >= 2.25f)
+                    {
+                        if (PathBudget != null)
+                        {
+                            PathBudget.Enqueue(rig.NavAgent, targetPos);
+                        }
+                    }
+                }
+            }
+
+            GreyboxMaterialPalette palette = Palette != null ? Palette : (Pool != null ? Pool.Palette : Bridge.MaterialPalette);
+            rig.ApplyPaletteMaterial(palette);
+        }
+
+        private static bool IsOnScreen(Camera cam, Vector3 worldPos)
+        {
+            if (cam == null)
+            {
+                return true;
+            }
+            Vector3 vp = cam.WorldToViewportPoint(worldPos);
+            return vp.z > 0f && vp.x >= -0.05f && vp.x <= 1.05f && vp.y >= -0.05f && vp.y <= 1.05f;
+        }
+
+        private static Vector3 CellToWorld(ushort cellX, ushort cellZ)
+        {
+            float wx = Mathf.Clamp(-GridHalfExtent + (cellX + 0.5f), -PlayableClamp, PlayableClamp);
+            float wz = Mathf.Clamp(-GridHalfExtent + (cellZ + 0.5f), -PlayableClamp, PlayableClamp);
+            return new Vector3(wx, 0f, wz);
+        }
+
+        private static Vector3 ComputeFallbackPosition(int charIdx)
+        {
+            int col = charIdx % 8;
+            int row = (charIdx / 8) % 8;
+            float x = Mathf.Clamp(-18f + col * 5.0f, -PlayableClamp, PlayableClamp);
+            float z = Mathf.Clamp(-18f + row * 5.0f, -PlayableClamp, PlayableClamp);
+            return new Vector3(x, 0f, z);
+        }
+    }
+}

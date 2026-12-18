@@ -4,6 +4,22 @@ using UnityEngine;
 
 namespace Core.Presentation
 {
+    public enum RecoveryKind : byte
+    {
+        SafeHaven = 0,
+        Hospital = 1,
+        FriendHouse = 2,
+        GangDetention = 3
+    }
+
+    public struct DefeatOutcome
+    {
+        public RecoveryKind Destination;
+        public int JumpHours;
+        public int EscapedCount;
+        public int CapturedCount;
+    }
+
     public sealed class SimBridge : MonoBehaviour
     {
         public static SimBridge Instance { get; private set; }
@@ -25,10 +41,15 @@ namespace Core.Presentation
         private SkillCatalogAsset _runtimeSkills;
 
         private CharacterRecord _emptyChar;
+        private PlayerRelationRecord _emptyRelation;
+        private BlockedGoal _emptyGoal;
         private WorldNodeRecord _emptyNode;
         private bool _initialized;
         private bool _isPlanningMode;
         private bool _isSlowMo5Pct;
+        private bool _wasInJump;
+        private JumpReason _activeJumpReason;
+        private RecoveryKind _lastDefeatDestination;
 
         public IConfigProvider ConfigProvider
         {
@@ -78,6 +99,31 @@ namespace Core.Presentation
         public int ActiveNodeIndex
         {
             get { return _scheduler != null ? _scheduler.ActiveNode : 0; }
+        }
+
+        public int CharacterCount
+        {
+            get { return _world != null ? _world.CharacterCount : 0; }
+        }
+
+        public int EdgeCount
+        {
+            get { return _world != null ? _world.EdgeCount : 0; }
+        }
+
+        public int NodeCount
+        {
+            get { return _world != null ? _world.NodeCount : 0; }
+        }
+
+        public bool IsInJump
+        {
+            get { return _world != null && _world.Clock.InJump; }
+        }
+
+        public RecoveryKind LastDefeatDestination
+        {
+            get { return _lastDefeatDestination; }
         }
 
         public float EffectiveDt(float unscaledDt)
@@ -140,11 +186,21 @@ namespace Core.Presentation
 
             _emptyChar = default(CharacterRecord);
             _emptyChar.CharacterId = -1;
+            _emptyRelation = default(PlayerRelationRecord);
+            _emptyRelation.Clue0 = -1;
+            _emptyRelation.Clue1 = -1;
+            _emptyRelation.Clue2 = -1;
+            _emptyRelation.Clue3 = -1;
+            _emptyGoal = default(BlockedGoal);
+            _emptyGoal.GoalDefId = -1;
             _emptyNode = default(WorldNodeRecord);
             _emptyNode.PersistentNodeId = -1;
 
             _isPlanningMode = false;
             _isSlowMo5Pct = false;
+            _wasInJump = false;
+            _activeJumpReason = JumpReason.None;
+            _lastDefeatDestination = RecoveryKind.SafeHaven;
             _initialized = true;
         }
 
@@ -157,7 +213,32 @@ namespace Core.Presentation
 
             if (_world.Clock.InJump)
             {
-                _scheduler.CatchUp(_world.Config.CatchUpStepsPerFrame);
+                if (!_wasInJump)
+                {
+                    _wasInJump = true;
+                    _activeJumpReason = _world.Clock.Jump;
+                }
+                bool finished = _scheduler.CatchUp(_world.Config.CatchUpStepsPerFrame);
+                if (finished && !_world.Clock.InJump)
+                {
+                    JumpReason completedReason = _activeJumpReason;
+                    _wasInJump = false;
+                    _activeJumpReason = JumpReason.None;
+                    if (completedReason == JumpReason.Defeat)
+                    {
+                        PresentationEvent evt = new PresentationEvent
+                        {
+                            Kind = PresentationEventKind.DefeatJumpCompleted,
+                            ActorCharIdx = SimCommands.PlayerActorId,
+                            TargetCharIdx = -1,
+                            AuxInt = (int)_lastDefeatDestination,
+                            Value = 0f,
+                            WorldPos = Vector3.zero,
+                            SimTick = _world.Clock.Tick
+                        };
+                        _bus.Publish(in evt);
+                    }
+                }
             }
             else
             {
@@ -333,6 +414,301 @@ namespace Core.Presentation
             }
             ref readonly CharacterRecord ch = ref _world.Characters[c];
             return TacticalModifiers.NoiseMultiplier(ch.Fear);
+        }
+
+        public DefeatOutcome CommandDefeat(
+            BreachKind kind,
+            short zone,
+            RecoveryKind dest,
+            float alertPressure = 50f,
+            int byCharacterId = -1,
+            int[] companionIndices = null,
+            int companionCount = 0)
+        {
+            InitializeIfNeeded();
+
+            int requestedHours;
+            switch (dest)
+            {
+                case RecoveryKind.Hospital:
+                    requestedHours = 18;
+                    break;
+                case RecoveryKind.GangDetention:
+                    requestedHours = 24;
+                    break;
+                default:
+                    requestedHours = 12;
+                    break;
+            }
+
+            int escaped;
+            int captured;
+            SimCommands.ResolveCompanionDefeatRolls(_scheduler, alertPressure, companionIndices, companionCount, out escaped, out captured);
+
+            BreachReport report = new BreachReport
+            {
+                Kind = (byte)kind,
+                Pad = 0,
+                Zone = zone,
+                ByCharacterId = byCharacterId,
+                Tick = _world.Clock.Tick
+            };
+            int jumpHours = SimCommands.RequestDefeatJumpHours(_scheduler, _scheduler.ActiveNode, in report, requestedHours);
+
+            _lastDefeatDestination = dest;
+            _wasInJump = _world.Clock.InJump;
+            _activeJumpReason = JumpReason.Defeat;
+
+            PresentationEvent defeatEvt = new PresentationEvent
+            {
+                Kind = PresentationEventKind.PlayerDefeated,
+                ActorCharIdx = byCharacterId,
+                TargetCharIdx = SimCommands.PlayerActorId,
+                AuxInt = (int)kind,
+                Value = zone,
+                WorldPos = Vector3.zero,
+                SimTick = _world.Clock.Tick
+            };
+            _bus.Publish(in defeatEvt);
+
+            PresentationEvent adaptEvt = new PresentationEvent
+            {
+                Kind = PresentationEventKind.BreachAdapted,
+                ActorCharIdx = (int)dest,
+                TargetCharIdx = -1,
+                AuxInt = (int)kind,
+                Value = zone,
+                WorldPos = Vector3.zero,
+                SimTick = _world.Clock.Tick
+            };
+            _bus.Publish(in adaptEvt);
+
+            return new DefeatOutcome
+            {
+                Destination = dest,
+                JumpHours = jumpHours,
+                EscapedCount = escaped,
+                CapturedCount = captured
+            };
+        }
+
+        public void CaptureSnapshot(SnapshotBuffer dst)
+        {
+            InitializeIfNeeded();
+            if (dst == null)
+            {
+                return;
+            }
+            dst.CaptureFrom(_world);
+        }
+
+        public void ApplySnapshot(SnapshotBuffer src)
+        {
+            InitializeIfNeeded();
+            if (src == null)
+            {
+                return;
+            }
+            src.RestoreInto(_world);
+            _wasInJump = _world.Clock.InJump;
+            _activeJumpReason = _world.Clock.Jump;
+            if (_scheduler != null)
+            {
+                int activeNode = _scheduler.ActiveNode;
+                if (activeNode < 0 || activeNode >= _world.NodeCount)
+                {
+                    activeNode = 0;
+                }
+                _scheduler.SetActiveNode(activeNode);
+            }
+        }
+
+        public ref readonly PlayerRelationRecord GetPlayerRelation(int c)
+        {
+            if (_world != null && c >= 0 && c < _world.CharacterCount)
+            {
+                return ref _world.PlayerRelations[c];
+            }
+            return ref _emptyRelation;
+        }
+
+        public ref readonly BlockedGoal GetGoal(int c)
+        {
+            if (_world != null && c >= 0 && c < _world.CharacterCount)
+            {
+                return ref _world.Goals[c];
+            }
+            return ref _emptyGoal;
+        }
+
+        public int CopyIncidentEdges(int c, RelationshipEdge[] dst, int maxCount)
+        {
+            if (_world == null || dst == null || maxCount <= 0 || c < 0 || c >= _world.CharacterCount)
+            {
+                return 0;
+            }
+            int begin = _world.EdgeBegin(c);
+            int end = _world.EdgeEnd(c);
+            int avail = end - begin;
+            if (avail <= 0)
+            {
+                return 0;
+            }
+            int count = avail;
+            if (count > maxCount) count = maxCount;
+            if (count > dst.Length) count = dst.Length;
+            for (int i = 0; i < count; i++)
+            {
+                dst[i] = _world.Edges[begin + i];
+            }
+            return count;
+        }
+
+        public int CopyClueIds(int c, short[] dst, int maxCount)
+        {
+            if (_world == null || dst == null || maxCount <= 0 || c < 0 || c >= _world.CharacterCount)
+            {
+                return 0;
+            }
+            ref readonly PlayerRelationRecord rel = ref _world.PlayerRelations[c];
+            int limit = maxCount < dst.Length ? maxCount : dst.Length;
+            int n = 0;
+            if (rel.Clue0 >= 0 && n < limit) dst[n++] = rel.Clue0;
+            if (rel.Clue1 >= 0 && n < limit) dst[n++] = rel.Clue1;
+            if (rel.Clue2 >= 0 && n < limit) dst[n++] = rel.Clue2;
+            if (rel.Clue3 >= 0 && n < limit) dst[n++] = rel.Clue3;
+            return n;
+        }
+
+        public int CopyRumors(int c, TransientRumor[] dst, int maxCount)
+        {
+            if (_world == null || dst == null || maxCount <= 0 || c < 0 || c >= _world.CharacterCount || _world.Rumors == null)
+            {
+                return 0;
+            }
+            int rBase = SimWorld.RumorBase(c);
+            if (rBase + SimWorld.RumorSlots > _world.Rumors.Length)
+            {
+                return 0;
+            }
+            int limit = maxCount < dst.Length ? maxCount : dst.Length;
+            int n = 0;
+            for (int s = 0; s < SimWorld.RumorSlots && n < limit; s++)
+            {
+                TransientRumor tr = _world.Rumors[rBase + s];
+                if (tr.Confidence > 0f)
+                {
+                    dst[n++] = tr;
+                }
+            }
+            return n;
+        }
+
+        public bool TryGetPacket(int packetIdx, out InfoPacket pkt)
+        {
+            if (_world != null && _world.Packets != null && packetIdx >= 0 && packetIdx < _world.Packets.Length)
+            {
+                pkt = _world.Packets[packetIdx];
+                return true;
+            }
+            pkt = default(InfoPacket);
+            return false;
+        }
+
+        public int CopyMemories(int c, PermanentMemory[] dst, int maxCount)
+        {
+            if (_world == null || dst == null || maxCount <= 0 || c < 0 || c >= _world.CharacterCount || _world.Memories == null)
+            {
+                return 0;
+            }
+            int mBase = SimWorld.MemoryBase(c);
+            if (mBase + SimWorld.MemorySlots > _world.Memories.Length)
+            {
+                return 0;
+            }
+            int limit = maxCount < dst.Length ? maxCount : dst.Length;
+            int n = 0;
+            for (int s = 0; s < SimWorld.MemorySlots && n < limit; s++)
+            {
+                PermanentMemory pm = _world.Memories[mBase + s];
+                if (pm.EventId != 0 || pm.Tick != 0)
+                {
+                    dst[n++] = pm;
+                }
+            }
+            return n;
+        }
+
+        public int CopyBlockedGoals(int[] charIndicesDst, int maxCount)
+        {
+            if (_world == null || charIndicesDst == null || maxCount <= 0)
+            {
+                return 0;
+            }
+            int limit = maxCount < charIndicesDst.Length ? maxCount : charIndicesDst.Length;
+            int n = 0;
+            int cc = _world.CharacterCount;
+            for (int c = 0; c < cc && n < limit; c++)
+            {
+                if (_world.Characters[c].Life == (byte)LifeState.Dead)
+                {
+                    continue;
+                }
+                ref readonly BlockedGoal g = ref _world.Goals[c];
+                if (g.GoalDefId >= 0 && g.Blocker != (byte)BlockerType.None)
+                {
+                    charIndicesDst[n++] = c;
+                }
+            }
+            return n;
+        }
+
+        public int CopyCompromisedClues(int[] charIndicesDst, short[] clueIdsDst, int maxCount)
+        {
+            if (_world == null || charIndicesDst == null || clueIdsDst == null || maxCount <= 0)
+            {
+                return 0;
+            }
+            int limit = maxCount;
+            if (limit > charIndicesDst.Length) limit = charIndicesDst.Length;
+            if (limit > clueIdsDst.Length) limit = clueIdsDst.Length;
+
+            int n = 0;
+            int cc = _world.CharacterCount;
+            for (int c = 0; c < cc && n < limit; c++)
+            {
+                ref readonly PlayerRelationRecord rel = ref _world.PlayerRelations[c];
+                if (rel.Clue0 >= 0 && n < limit) { charIndicesDst[n] = c; clueIdsDst[n] = rel.Clue0; n++; }
+                if (rel.Clue1 >= 0 && n < limit) { charIndicesDst[n] = c; clueIdsDst[n] = rel.Clue1; n++; }
+                if (rel.Clue2 >= 0 && n < limit) { charIndicesDst[n] = c; clueIdsDst[n] = rel.Clue2; n++; }
+                if (rel.Clue3 >= 0 && n < limit) { charIndicesDst[n] = c; clueIdsDst[n] = rel.Clue3; n++; }
+            }
+            return n;
+        }
+
+        public bool HasFriendHouseAvailable(float minSFriend = 60f)
+        {
+            if (_world == null)
+            {
+                return false;
+            }
+            int cc = _world.CharacterCount;
+            for (int c = 0; c < cc; c++)
+            {
+                ref readonly CharacterRecord ch = ref _world.Characters[c];
+                if (ch.Life != (byte)LifeState.Alive)
+                {
+                    continue;
+                }
+                ref readonly PlayerRelationRecord rel = ref _world.PlayerRelations[c];
+                if (rel.Bond != (byte)BondState.Compromised &&
+                    rel.Bond != (byte)BondState.Hostile &&
+                    rel.LastSFriend >= minSFriend)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public bool IsKillLocked(int actor, int target)

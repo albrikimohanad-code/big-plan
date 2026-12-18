@@ -1,8 +1,29 @@
+using System;
 using Core.Simulation;
 using UnityEngine;
 
 namespace Core.Data
 {
+    [Serializable]
+    public struct RecoveryAnchorSeed
+    {
+        public byte Kind;
+        public Vector3 Position;
+        public float Yaw;
+        public string Label;
+    }
+
+    [Serializable]
+    public struct SecuritySlotSeed
+    {
+        public BreachKind BreachKind;
+        public short ZoneId;
+        public byte SlotKind;
+        public Vector3 Position;
+        public float Yaw;
+        public string Label;
+    }
+
     [CreateAssetMenu(fileName = "VillageWhiteboxAsset", menuName = "Core/Data/Village Whitebox Asset")]
     public sealed class VillageWhiteboxAsset : ScriptableObject
     {
@@ -28,6 +49,10 @@ namespace Core.Data
         public int GuardCount = 6;
         public int ArmoredGuardCount = 2;
         public int CivilianCount = 12;
+
+        [Header("Phase 3 Anchors & Security Adaptation Seeds")]
+        public RecoveryAnchorSeed[] RecoveryAnchors = Array.Empty<RecoveryAnchorSeed>();
+        public SecuritySlotSeed[] SecuritySlots = Array.Empty<SecuritySlotSeed>();
 
         public NodeSeed ToNodeSeed()
         {

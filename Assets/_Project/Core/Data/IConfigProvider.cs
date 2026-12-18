@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Core.Data
 {
     public interface IConfigProvider
     {
+        bool IsReady { get; }
+        Task WarmupAsync();
         SimConfigAsset SimConfig { get; }
         VillageWhiteboxAsset Village { get; }
         SkillCatalogAsset Skills { get; }
@@ -44,6 +47,16 @@ namespace Core.Data
                     }
                 }
             }
+        }
+
+        public bool IsReady
+        {
+            get { return true; }
+        }
+
+        public Task WarmupAsync()
+        {
+            return Task.CompletedTask;
         }
 
         public SimConfigAsset SimConfig

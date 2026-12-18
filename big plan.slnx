@@ -4,6 +4,6 @@
   <Project Path="Core.Simulation.csproj" />
   <Project Path="WorldFoundation.Runtime.csproj" />
   <Project Path="Core.Presentation.csproj" />
-  <Project Path="Core.Data.csproj" />
   <Project Path="Core.Editor.csproj" />
+  <Project Path="Core.Data.csproj" />
 </Solution>

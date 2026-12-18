@@ -51,7 +51,7 @@ Snapshot from live `swarm(action:'models', all:true)` on `2026-12-18` (always re
 
 ## 3. Live Quota-Aware Rules
 
-1. **Pre-spawn check:** Call `swarm(action:'models', all:true)` and read `quotas.<model>.quota_remaining` and `quota_resets` before adding any heavy worker.
+1. **Pre-spawn check:** Call `swarm(action:'models', all:true)` and read `quotas.<model>.quota_remaining` and `quota_resets` before adding any heavy worker. **Warning (verified 2026-12-18):** `swarm(action:'models')` can lag or over-report remaining quota for the Claude partner pool (e.g., displaying `100%` when the App's 5-hour bar is already `50%` used). Treat Claude quota conservatively, verify in the App's `Models & Usage` UI before spawning Claude workers, and prefer `gemini-4-neon-high` for audits when Claude headroom is uncertain.
 2. **One-shot gate for expensive models:** Restrict `claude-opus-5-5-*`, `claude-sonnet-5-5-*`, and `gemini-4-carbon-*` strictly to **one-shot design or review** on compact briefs (**≤120 lines**). Never assign them iterative edit/compile/test loops or long board chats.
 3. **In-place failover (never kill + re-add):** If a worker hits quota exhaustion, capacity limits, or a low-quota warning, switch it while `waiting` to `gemini-helium-high` to preserve its conversation history and state why:
    ```text

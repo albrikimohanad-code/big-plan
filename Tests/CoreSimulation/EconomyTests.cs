@@ -10,6 +10,8 @@ namespace Core.Simulation.Tests
             r.Add("Economy.GrainToBreadProductionAndTrade", GrainToBreadChain);
             r.Add("Economy.PlayerExemptionFromAutoTaxAndWage", PlayerExemption);
             r.Add("Economy.SimZonesSpacingNoOverlap", SimZonesSpacing);
+            r.Add("Economy.CaravanEscrowAndDelivery", CaravanEscrowTest);
+            r.Add("Economy.SaltSpoilageCap", SaltSpoilageTest);
         }
 
         private static void MoneyConservation30Days()
@@ -103,6 +105,40 @@ namespace Core.Simulation.Tests
                     Check.True(distSq >= minDistSq, "SimZones " + a + " and " + b + " too close: distSq=" + distSq);
                 }
             }
+        }
+
+        private static void CaravanEscrowTest()
+        {
+            SimWorld w = SchedulerParityTests.BuildWorld6Nodes(5150UL, 65);
+            Check.True(w.CaravanCount > 0, "World must initialize caravans");
+            long expected = w.MoneySupply;
+            var s = new SimScheduler(w);
+            int sawInTransit = 0;
+            for (int h = 0; h < 24; h++)
+            {
+                w.Clock.RequestJump(60, JumpReason.Rest);
+                while (!s.CatchUp(int.MaxValue)) { }
+                Check.Eq(EconomyRules.SumTotalMoney(w), expected, "Escrow money drifted at hour " + (h + 1));
+                for (int i = 0; i < w.CaravanCount; i++)
+                {
+                    if (w.Caravans[i].State == (byte)CaravanState.InTransit) sawInTransit++;
+                }
+            }
+            Check.True(sawInTransit > 0, "At least one caravan must dispatch within 24 hours");
+        }
+
+        private static void SaltSpoilageTest()
+        {
+            SimWorld w = SchedulerParityTests.BuildWorld6Nodes(6161UL, 65);
+            int target = EconomyRules.TargetStock(65, (int)GoodId.Grain);
+            w.Nodes[0].StockGrain = (ushort)(target * 5);
+            w.Nodes[0].StockSalt = 0;
+            w.OutsideReserve = 0; // Isolate local spoilage from external import
+            w.Nodes[0].Till = 0;
+            w.Nodes[0].Treasury = 0;
+            var econ = new EconomySystem();
+            econ.Day(w);
+            Check.True(w.Nodes[0].StockGrain <= target * 2, "Without Salt, Grain must spoil down to 2*T cap");
         }
     }
 }

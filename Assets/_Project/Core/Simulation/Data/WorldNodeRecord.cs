@@ -51,12 +51,16 @@ namespace Core.Simulation
         public ushort StockTools;
         public ushort StockRemedy;
         public ushort StockMeal;
+        public ushort StockTimber;
+        public ushort StockSalt;
         public byte PriceGrain;
         public byte PriceBread;
         public byte PriceOre;
         public byte PriceTools;
         public byte PriceRemedy;
         public byte PriceMeal;
+        public byte PriceTimber;
+        public byte PriceSalt;
         public byte TaxPct;
         public byte UnpaidDays;
     }

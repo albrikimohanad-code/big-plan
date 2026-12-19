@@ -7,7 +7,7 @@ namespace Core.Simulation
     public static class EconomyRules
     {
         public const int ProfessionCount = 11;
-        public const int GoodCount = 6;
+        public const int GoodCount = 8;
 
         public const int StartCoinsPerResident = 30;
         public const int StartCoinsReserve = 10;
@@ -37,9 +37,9 @@ namespace Core.Simulation
         };
 
         // Sell prices S_g (Market -> Buyer). Buy price B_g = S_g - max(1, S_g/8).
-        public static readonly byte[] BaseSellPrice = new byte[GoodCount] { 12, 10, 10, 40, 20, 16 };
-        public static readonly byte[] MinSellPrice = new byte[GoodCount] { 6, 5, 5, 20, 10, 8 };
-        public static readonly byte[] MaxSellPrice = new byte[GoodCount] { 30, 30, 30, 120, 60, 40 };
+        public static readonly byte[] BaseSellPrice = new byte[GoodCount] { 12, 10, 10, 40, 20, 16, 14, 16 };
+        public static readonly byte[] MinSellPrice = new byte[GoodCount] { 6, 5, 5, 20, 10, 8, 7, 8 };
+        public static readonly byte[] MaxSellPrice = new byte[GoodCount] { 30, 30, 30, 120, 60, 40, 36, 40 };
 
         // Daily target stock T_g in tenths per alive resident (so T_g = (alive * TargetTenths[g] + 9) / 10).
         public static readonly byte[] TargetTenthsPerAlive = new byte[GoodCount]
@@ -49,8 +49,18 @@ namespace Core.Simulation
             3,  // Ore:    0.3 * alive
             1,  // Tools:  0.1 * alive
             1,  // Remedy: 0.1 * alive
-            5   // Meal:   0.5 * alive
+            5,  // Meal:   0.5 * alive
+            2,  // Timber: 0.2 * alive
+            2   // Salt:   0.2 * alive
         };
+
+        public static int GetProductionMultiplier(int nodeIdx, int goodIdx)
+        {
+            if (nodeIdx == 0 && goodIdx == (int)GoodId.Grain) return 2; // V1 Frontier breadbasket
+            if (nodeIdx == 2 && (goodIdx == (int)GoodId.Ore || goodIdx == (int)GoodId.Tools)) return 2; // V3 Iron Mine
+            if (nodeIdx == 4 && goodIdx == (int)GoodId.Remedy) return 2; // V5 Timber Valley clinic
+            return 1;
+        }
 
         public static int BuyPrice(int sellPrice)
         {
@@ -107,6 +117,13 @@ namespace Core.Simulation
                     sum += w.Characters[c].Coins;
                 }
             }
+            if (w.Caravans != null)
+            {
+                for (int i = 0; i < w.CaravanCount; i++)
+                {
+                    sum += w.Caravans[i].EscrowCoins;
+                }
+            }
             return sum;
         }
 
@@ -120,6 +137,8 @@ namespace Core.Simulation
                 case 3: return n.StockTools;
                 case 4: return n.StockRemedy;
                 case 5: return n.StockMeal;
+                case 6: return n.StockTimber;
+                case 7: return n.StockSalt;
                 default: return 0;
             }
         }
@@ -137,6 +156,8 @@ namespace Core.Simulation
                 case 3: n.StockTools = u; break;
                 case 4: n.StockRemedy = u; break;
                 case 5: n.StockMeal = u; break;
+                case 6: n.StockTimber = u; break;
+                case 7: n.StockSalt = u; break;
             }
         }
 
@@ -151,6 +172,8 @@ namespace Core.Simulation
                 case 3: p = n.PriceTools; break;
                 case 4: p = n.PriceRemedy; break;
                 case 5: p = n.PriceMeal; break;
+                case 6: p = n.PriceTimber; break;
+                case 7: p = n.PriceSalt; break;
                 default: p = 10; break;
             }
             return p < 1 ? BaseSellPrice[g] : p;
@@ -169,6 +192,8 @@ namespace Core.Simulation
                 case 3: n.PriceTools = b; break;
                 case 4: n.PriceRemedy = b; break;
                 case 5: n.PriceMeal = b; break;
+                case 6: n.PriceTimber = b; break;
+                case 7: n.PriceSalt = b; break;
             }
         }
     }

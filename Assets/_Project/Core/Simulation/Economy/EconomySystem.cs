@@ -54,14 +54,18 @@ namespace Core.Simulation
                 if (alive <= 0) continue;
 
                 // 1. Production order: Farmer, Miner, Laborer, Healer, Outlaw, Baker, Smith, Innkeeper.
-                ProducePrimary(w, ref node, ProfessionId.Farmer, (int)GoodId.Grain, 1);
-                ProducePrimary(w, ref node, ProfessionId.Miner, (int)GoodId.Ore, 1);
-                ProduceLaborers(w, ref node);
-                ProduceHealers(w, ref node);
+                ProducePrimary(w, ref node, n, ProfessionId.Farmer, (int)GoodId.Grain, 1);
+                ProducePrimary(w, ref node, n, ProfessionId.Miner, (int)GoodId.Ore, 1);
+                ProduceLaborers(w, ref node, n);
+                ProduceHealers(w, ref node, n);
                 ProduceOutlaws(w, ref node);
-                TransformGood(w, ref node, ProfessionId.Baker, (int)GoodId.Grain, 3, (int)GoodId.Bread, 6);
-                TransformGood(w, ref node, ProfessionId.Smith, (int)GoodId.Ore, 2, (int)GoodId.Tools, 1);
-                TransformGood(w, ref node, ProfessionId.Innkeeper, (int)GoodId.Bread, 2, (int)GoodId.Meal, 2);
+                TransformGood(w, ref node, n, ProfessionId.Baker, (int)GoodId.Grain, 3, (int)GoodId.Bread, 6);
+                TransformGood(w, ref node, n, ProfessionId.Smith, (int)GoodId.Ore, 2, (int)GoodId.Tools, 1);
+                TransformGood(w, ref node, n, ProfessionId.Innkeeper, (int)GoodId.Bread, 2, (int)GoodId.Meal, 2);
+
+                // Specialty village goods: V5 Timber Valley produces Timber, V6 Salt Oasis produces Salt.
+                if (n == 4 && node.StockTimber < 40) node.StockTimber++;
+                if (n == 5 && node.StockSalt < 40) node.StockSalt++;
 
                 // 2. Purchases: hungry villagers buy Meal (at Tavern) or Bread; tool users replace worn Tools.
                 ProcessHourlyPurchases(w, ref node);
@@ -132,6 +136,7 @@ namespace Core.Simulation
                     if (tCount > 0)
                     {
                         int pool = (node.Till - tillTarget) / 2;
+                        if (n == 1) pool = (node.Till - tillTarget) * 3 / 4; // V2 River Port trader hub bonus
                         int share = pool / tCount;
                         if (share > 0)
                         {
@@ -171,6 +176,11 @@ namespace Core.Simulation
                     EconomyRules.SetPrice(ref node, g, price);
 
                     int cap = target * 4;
+                    // Perishable spoilage doubles (cap halves) without Salt!
+                    if ((g == (int)GoodId.Grain || g == (int)GoodId.Bread || g == (int)GoodId.Meal) && node.StockSalt == 0)
+                    {
+                        cap = target * 2;
+                    }
                     if (stock > cap) EconomyRules.SetStock(ref node, g, cap);
                 }
 
@@ -231,10 +241,11 @@ namespace Core.Simulation
             return _profChars[(int)prof * MaxCharsPerNode + i];
         }
 
-        private void ProducePrimary(SimWorld w, ref WorldNodeRecord node, ProfessionId prof, int goodIdx, int baseRate)
+        private void ProducePrimary(SimWorld w, ref WorldNodeRecord node, int nodeIdx, ProfessionId prof, int goodIdx, int baseRate)
         {
             int count = _profCounts[(int)prof];
             int buyPrice = EconomyRules.BuyPrice(EconomyRules.GetPrice(in node, goodIdx));
+            int mult = EconomyRules.GetProductionMultiplier(nodeIdx, goodIdx);
             for (int i = 0; i < count; i++)
             {
                 int c = GetProfChar(prof, i);
@@ -244,7 +255,7 @@ namespace Core.Simulation
                 if (blocks <= 0) continue;
                 ch.WorkMin = (ushort)(ch.WorkMin % 30);
 
-                int rate = baseRate;
+                int rate = baseRate * mult;
                 if (ch.ToolDur > 0)
                 {
                     rate *= 2;
@@ -257,7 +268,7 @@ namespace Core.Simulation
             }
         }
 
-        private void ProduceLaborers(SimWorld w, ref WorldNodeRecord node)
+        private void ProduceLaborers(SimWorld w, ref WorldNodeRecord node, int nodeIdx)
         {
             int count = _profCounts[(int)ProfessionId.Laborer];
             for (int i = 0; i < count; i++)
@@ -270,14 +281,16 @@ namespace Core.Simulation
                 ch.WorkMin = (ushort)(ch.WorkMin % 60);
                 int goodIdx = (ch.JobSite == (byte)SimZones.ZoneMine) ? (int)GoodId.Ore : (int)GoodId.Grain;
                 int buyPrice = EconomyRules.BuyPrice(EconomyRules.GetPrice(in node, goodIdx));
-                SellToTill(ref node, ref ch, goodIdx, blocks, buyPrice);
+                int qty = blocks * EconomyRules.GetProductionMultiplier(nodeIdx, goodIdx);
+                SellToTill(ref node, ref ch, goodIdx, qty, buyPrice);
             }
         }
 
-        private void ProduceHealers(SimWorld w, ref WorldNodeRecord node)
+        private void ProduceHealers(SimWorld w, ref WorldNodeRecord node, int nodeIdx)
         {
             int count = _profCounts[(int)ProfessionId.Healer];
             int buyPrice = EconomyRules.BuyPrice(EconomyRules.GetPrice(in node, (int)GoodId.Remedy));
+            int mult = EconomyRules.GetProductionMultiplier(nodeIdx, (int)GoodId.Remedy);
             for (int i = 0; i < count; i++)
             {
                 int c = GetProfChar(ProfessionId.Healer, i);
@@ -286,7 +299,7 @@ namespace Core.Simulation
                 int blocks = ch.WorkMin / 60;
                 if (blocks <= 0) continue;
                 ch.WorkMin = (ushort)(ch.WorkMin % 60);
-                SellToTill(ref node, ref ch, (int)GoodId.Remedy, blocks, buyPrice);
+                SellToTill(ref node, ref ch, (int)GoodId.Remedy, blocks * mult, buyPrice);
             }
         }
 
@@ -310,11 +323,12 @@ namespace Core.Simulation
             }
         }
 
-        private void TransformGood(SimWorld w, ref WorldNodeRecord node, ProfessionId prof, int inGood, int inPerBatch, int outGood, int outPerBatch)
+        private void TransformGood(SimWorld w, ref WorldNodeRecord node, int nodeIdx, ProfessionId prof, int inGood, int inPerBatch, int outGood, int outPerBatch)
         {
             int count = _profCounts[(int)prof];
             int inPrice = EconomyRules.GetPrice(in node, inGood);
             int outBuy = EconomyRules.BuyPrice(EconomyRules.GetPrice(in node, outGood));
+            int mult = EconomyRules.GetProductionMultiplier(nodeIdx, outGood);
             for (int i = 0; i < count; i++)
             {
                 int c = GetProfChar(prof, i);
@@ -331,7 +345,7 @@ namespace Core.Simulation
                     if (inStock < inPerBatch || ch.Coins < inputCost) break;
                     TransferCharToTill(ref ch, ref node, inputCost);
                     EconomyRules.SetStock(ref node, inGood, inStock - inPerBatch);
-                    SellToTill(ref node, ref ch, outGood, outPerBatch, outBuy);
+                    SellToTill(ref node, ref ch, outGood, outPerBatch * mult, outBuy);
                 }
             }
         }

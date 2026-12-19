@@ -7,6 +7,8 @@ namespace Core.Simulation
         Ore = 2,
         Tools = 3,
         Remedy = 4,
-        Meal = 5
+        Meal = 5,
+        Timber = 6,
+        Salt = 7
     }
 }

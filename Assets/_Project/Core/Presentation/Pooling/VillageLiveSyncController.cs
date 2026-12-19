@@ -112,6 +112,10 @@ namespace Core.Presentation
             {
                 gameObject.AddComponent<VillageLifePresenter>();
             }
+            if (GetComponent<CaravanPresenter>() == null)
+            {
+                gameObject.AddComponent<CaravanPresenter>();
+            }
 
             RefreshWorldBoundsFromNavMesh();
             CacheZoneAnchors();

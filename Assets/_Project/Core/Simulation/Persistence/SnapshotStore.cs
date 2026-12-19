@@ -156,6 +156,7 @@ namespace Core.Simulation
             MixI32(ref h, w.CharacterCount);
             MixI32(ref h, w.EdgeCount);
             MixI32(ref h, w.PacketHead);
+            MixI32(ref h, w.CaravanCount);
             MixI32(ref h, w.OutsideReserve);
             MixI32(ref h, w.MoneySupply);
 
@@ -198,14 +199,34 @@ namespace Core.Simulation
                 MixU16(ref h, n.StockTools);
                 MixU16(ref h, n.StockRemedy);
                 MixU16(ref h, n.StockMeal);
+                MixU16(ref h, n.StockTimber);
+                MixU16(ref h, n.StockSalt);
                 MixU8(ref h, n.PriceGrain);
                 MixU8(ref h, n.PriceBread);
                 MixU8(ref h, n.PriceOre);
                 MixU8(ref h, n.PriceTools);
                 MixU8(ref h, n.PriceRemedy);
                 MixU8(ref h, n.PriceMeal);
+                MixU8(ref h, n.PriceTimber);
+                MixU8(ref h, n.PriceSalt);
                 MixU8(ref h, n.TaxPct);
                 MixU8(ref h, n.UnpaidDays);
+            }
+
+            for (int i = 0; i < w.CaravanCount; i++)
+            {
+                ref CaravanRecord cv = ref w.Caravans[i];
+                MixI32(ref h, cv.CaravanId);
+                MixU8(ref h, cv.LinkIdx);
+                MixU8(ref h, cv.OriginNode);
+                MixU8(ref h, cv.DestNode);
+                MixU8(ref h, cv.GoodId);
+                MixU8(ref h, cv.State);
+                MixU8(ref h, cv.Flags);
+                MixU16(ref h, cv.Qty);
+                MixI32(ref h, cv.EscrowCoins);
+                MixI64(ref h, cv.DepartTick);
+                MixI64(ref h, cv.ArriveTick);
             }
 
             for (int i = 0; i < w.LinkCount; i++)

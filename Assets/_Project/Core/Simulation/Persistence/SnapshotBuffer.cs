@@ -15,6 +15,7 @@ namespace Core.Simulation
         public int[] EdgeStart;
         public SecuritySlotState[] SecuritySlots;
         public InfoPacket[] Packets;
+        public CaravanRecord[] Caravans;
         public ChronicleEntry[] ChronicleEntries;
 
         public int NodeCount;
@@ -22,6 +23,7 @@ namespace Core.Simulation
         public int CharacterCount;
         public int EdgeCount;
         public int PacketHead;
+        public int CaravanCount;
         public int OutsideReserve;
         public int MoneySupply;
         public int SecuritySlotCount;
@@ -55,6 +57,7 @@ namespace Core.Simulation
             EdgeStart = new int[sizedFrom.EdgeStart.Length];
             SecuritySlots = new SecuritySlotState[sizedFrom.SecuritySlots.Length];
             Packets = new InfoPacket[sizedFrom.Packets.Length];
+            Caravans = new CaravanRecord[CaravanSystem.MaxCaravans];
             int chronCap = sizedFrom.Chronicle != null && sizedFrom.Chronicle.Entries != null
                 ? sizedFrom.Chronicle.Entries.Length
                 : SimWorld.ChronicleCapacity;
@@ -92,6 +95,8 @@ namespace Core.Simulation
             if (EdgeStart.Length < cc + 1) EdgeStart = new int[cc + 1];
             if (SecuritySlots.Length < sc) SecuritySlots = new SecuritySlotState[sc];
             if (Packets.Length < pc) Packets = new InfoPacket[pc];
+            int cvc = w.CaravanCount;
+            if (Caravans == null || Caravans.Length < cvc) Caravans = new CaravanRecord[cvc > CaravanSystem.MaxCaravans ? cvc : CaravanSystem.MaxCaravans];
             if (ChronicleEntries.Length < chronCap) ChronicleEntries = new ChronicleEntry[chronCap];
 
             NodeCount = nc;
@@ -99,9 +104,14 @@ namespace Core.Simulation
             CharacterCount = cc;
             EdgeCount = ec;
             PacketHead = w.PacketHead;
+            CaravanCount = cvc;
             OutsideReserve = w.OutsideReserve;
             MoneySupply = w.MoneySupply;
             SecuritySlotCount = sc;
+            if (cvc > 0 && w.Caravans != null)
+            {
+                Array.Copy(w.Caravans, 0, Caravans, 0, cvc);
+            }
             ChronicleCapacity = chronCap;
             Flags = 0;
 
@@ -229,6 +239,15 @@ namespace Core.Simulation
             into.CharacterCount = cc;
             into.EdgeCount = ec;
             into.PacketHead = PacketHead;
+            into.CaravanCount = CaravanCount;
+            if (into.Caravans == null || into.Caravans.Length < CaravanCount)
+            {
+                into.Caravans = new CaravanRecord[CaravanCount > CaravanSystem.MaxCaravans ? CaravanCount : CaravanSystem.MaxCaravans];
+            }
+            if (CaravanCount > 0 && Caravans != null)
+            {
+                Array.Copy(Caravans, 0, into.Caravans, 0, CaravanCount);
+            }
             into.OutsideReserve = OutsideReserve;
             into.MoneySupply = MoneySupply;
         }

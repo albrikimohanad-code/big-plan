@@ -25,6 +25,7 @@ namespace Core.Simulation
         public int[] EdgeStart;
         public SecuritySlotState[] SecuritySlots;
         public InfoPacket[] Packets;
+        public CaravanRecord[] Caravans;
         public WorldChronicle Chronicle;
 
         public int NodeCount;
@@ -32,6 +33,7 @@ namespace Core.Simulation
         public int CharacterCount;
         public int EdgeCount;
         public int PacketHead;
+        public int CaravanCount;
         public int OutsideReserve;
         public int MoneySupply;
 
@@ -178,6 +180,7 @@ namespace Core.Simulation
                 w.AssignFamiliesAndHomeCells(i);
                 EconomyInit.InitializeNode(w, i);
             }
+            CaravanSystem.Init(w);
             EconomyInit.LockMoneySupply(w);
             return w;
         }
@@ -254,6 +257,7 @@ namespace Core.Simulation
             RebuildEdgeIndex();
             AssignFamiliesAndHomeCells(nodeIdx);
             EconomyInit.InitializeNode(this, nodeIdx);
+            CaravanSystem.Init(this);
             EconomyInit.LockMoneySupply(this);
             return nodeIdx;
         }

@@ -21,6 +21,8 @@ namespace Core.Simulation
             node.PriceTools = EconomyRules.BaseSellPrice[3];
             node.PriceRemedy = EconomyRules.BaseSellPrice[4];
             node.PriceMeal = EconomyRules.BaseSellPrice[5];
+            node.PriceTimber = EconomyRules.BaseSellPrice[6];
+            node.PriceSalt = EconomyRules.BaseSellPrice[7];
             node.TaxPct = EconomyRules.DefaultTaxPct;
             node.UnpaidDays = 0;
 

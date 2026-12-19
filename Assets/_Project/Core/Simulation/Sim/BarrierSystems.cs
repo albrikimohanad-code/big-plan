@@ -51,6 +51,7 @@ namespace Core.Simulation
 
             RumorPropagation.HourStep(w);
             _economy.Hour(w);
+            CaravanSystem.Hour(w);
         }
 
         public void Day(SimWorld w, EventQueue q)

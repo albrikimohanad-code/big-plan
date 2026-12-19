@@ -322,6 +322,7 @@ namespace Core.Presentation
                    .Append(" Gr:").Append(nr.StockGrain).Append(" Br:").Append(nr.StockBread)
                    .Append(" Or:").Append(nr.StockOre).Append(" Tl:").Append(nr.StockTools)
                    .Append(" Rm:").Append(nr.StockRemedy).Append(" Ml:").Append(nr.StockMeal)
+                   .Append(" Tm:").Append(nr.StockTimber).Append(" Sl:").Append(nr.StockSalt)
                    .Append(" P5:").Append(Mathf.RoundToInt(nr.P5));
                 _sb.Append(" | Comp:").Append(compromisedCount);
                 _sb.Append(" | Goals:").Append(blockedGoalCount);

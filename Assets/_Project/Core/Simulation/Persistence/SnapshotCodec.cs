@@ -8,7 +8,7 @@ namespace Core.Simulation
     public static class SnapshotCodec
     {
         public const uint Magic = 0x4D495343U;
-        public const ushort Version = 2;
+        public const ushort Version = 3;
 
         internal const ulong FnvOffsetBasis = 14695981039346656037UL;
         internal const ulong FnvPrime = 1099511628211UL;
@@ -47,6 +47,7 @@ namespace Core.Simulation
                     pw.Write(b.PacketHead);
                     pw.Write(b.OutsideReserve);
                     pw.Write(b.MoneySupply);
+                    pw.Write(b.CaravanCount);
                     pw.Write(b.SecuritySlotCount);
                     int packetCap = b.Packets != null ? b.Packets.Length : 0;
                     pw.Write(packetCap);
@@ -150,6 +151,23 @@ namespace Core.Simulation
                         pw.Write(s.ActivatedTick);
                     }
 
+                    // Caravans
+                    for (int i = 0; i < b.CaravanCount; i++)
+                    {
+                        CaravanRecord cv = b.Caravans[i];
+                        pw.Write(cv.CaravanId);
+                        pw.Write(cv.LinkIdx);
+                        pw.Write(cv.OriginNode);
+                        pw.Write(cv.DestNode);
+                        pw.Write(cv.GoodId);
+                        pw.Write(cv.State);
+                        pw.Write(cv.Flags);
+                        pw.Write(cv.Qty);
+                        pw.Write(cv.EscrowCoins);
+                        pw.Write(cv.DepartTick);
+                        pw.Write(cv.ArriveTick);
+                    }
+
                     // Packets
                     for (int i = 0; i < packetCap; i++)
                     {
@@ -249,6 +267,7 @@ namespace Core.Simulation
                         int packetHead = pr.ReadInt32();
                         int outsideReserve = pr.ReadInt32();
                         int moneySupply = pr.ReadInt32();
+                        int caravanCount = pr.ReadInt32();
                         int secSlotCount = pr.ReadInt32();
                         int packetCap = pr.ReadInt32();
 
@@ -380,6 +399,28 @@ namespace Core.Simulation
                             into.SecuritySlots[i] = s;
                         }
 
+                        // Caravans
+                        if (into.Caravans == null || into.Caravans.Length < caravanCount)
+                        {
+                            into.Caravans = new CaravanRecord[caravanCount > CaravanSystem.MaxCaravans ? caravanCount : CaravanSystem.MaxCaravans];
+                        }
+                        for (int i = 0; i < caravanCount; i++)
+                        {
+                            CaravanRecord cv;
+                            cv.CaravanId = pr.ReadInt32();
+                            cv.LinkIdx = pr.ReadByte();
+                            cv.OriginNode = pr.ReadByte();
+                            cv.DestNode = pr.ReadByte();
+                            cv.GoodId = pr.ReadByte();
+                            cv.State = pr.ReadByte();
+                            cv.Flags = pr.ReadByte();
+                            cv.Qty = pr.ReadUInt16();
+                            cv.EscrowCoins = pr.ReadInt32();
+                            cv.DepartTick = pr.ReadInt64();
+                            cv.ArriveTick = pr.ReadInt64();
+                            into.Caravans[i] = cv;
+                        }
+
                         // Packets
                         for (int i = 0; i < packetCap; i++)
                         {
@@ -452,6 +493,7 @@ namespace Core.Simulation
                         into.CharacterCount = charCount;
                         into.EdgeCount = edgeCount;
                         into.PacketHead = packetHead;
+                        into.CaravanCount = caravanCount;
                         into.OutsideReserve = outsideReserve;
                         into.MoneySupply = moneySupply;
                     }
@@ -532,6 +574,7 @@ namespace Core.Simulation
                         int packetHead = pr.ReadInt32();
                         int outsideReserve = pr.ReadInt32();
                         int moneySupply = pr.ReadInt32();
+                        int caravanCount = pr.ReadInt32();
                         int secSlotCount = pr.ReadInt32();
                         int packetCap = pr.ReadInt32();
 
@@ -645,6 +688,27 @@ namespace Core.Simulation
                             into.SecuritySlots[i] = s;
                         }
 
+                        if (into.Caravans == null || into.Caravans.Length < caravanCount)
+                        {
+                            into.Caravans = new CaravanRecord[caravanCount > CaravanSystem.MaxCaravans ? caravanCount : CaravanSystem.MaxCaravans];
+                        }
+                        for (int i = 0; i < caravanCount; i++)
+                        {
+                            CaravanRecord cv;
+                            cv.CaravanId = pr.ReadInt32();
+                            cv.LinkIdx = pr.ReadByte();
+                            cv.OriginNode = pr.ReadByte();
+                            cv.DestNode = pr.ReadByte();
+                            cv.GoodId = pr.ReadByte();
+                            cv.State = pr.ReadByte();
+                            cv.Flags = pr.ReadByte();
+                            cv.Qty = pr.ReadUInt16();
+                            cv.EscrowCoins = pr.ReadInt32();
+                            cv.DepartTick = pr.ReadInt64();
+                            cv.ArriveTick = pr.ReadInt64();
+                            into.Caravans[i] = cv;
+                        }
+
                         for (int i = 0; i < packetCap; i++)
                         {
                             InfoPacket p;
@@ -707,6 +771,7 @@ namespace Core.Simulation
                         into.CharacterCount = charCount;
                         into.EdgeCount = edgeCount;
                         into.PacketHead = packetHead;
+                        into.CaravanCount = caravanCount;
                         into.OutsideReserve = outsideReserve;
                         into.MoneySupply = moneySupply;
                         into.SecuritySlotCount = secSlotCount;
@@ -813,12 +878,16 @@ namespace Core.Simulation
             w.Write(n.StockTools);
             w.Write(n.StockRemedy);
             w.Write(n.StockMeal);
+            w.Write(n.StockTimber);
+            w.Write(n.StockSalt);
             w.Write(n.PriceGrain);
             w.Write(n.PriceBread);
             w.Write(n.PriceOre);
             w.Write(n.PriceTools);
             w.Write(n.PriceRemedy);
             w.Write(n.PriceMeal);
+            w.Write(n.PriceTimber);
+            w.Write(n.PriceSalt);
             w.Write(n.TaxPct);
             w.Write(n.UnpaidDays);
         }
@@ -862,12 +931,16 @@ namespace Core.Simulation
             n.StockTools = r.ReadUInt16();
             n.StockRemedy = r.ReadUInt16();
             n.StockMeal = r.ReadUInt16();
+            n.StockTimber = r.ReadUInt16();
+            n.StockSalt = r.ReadUInt16();
             n.PriceGrain = r.ReadByte();
             n.PriceBread = r.ReadByte();
             n.PriceOre = r.ReadByte();
             n.PriceTools = r.ReadByte();
             n.PriceRemedy = r.ReadByte();
             n.PriceMeal = r.ReadByte();
+            n.PriceTimber = r.ReadByte();
+            n.PriceSalt = r.ReadByte();
             n.TaxPct = r.ReadByte();
             n.UnpaidDays = r.ReadByte();
             return n;

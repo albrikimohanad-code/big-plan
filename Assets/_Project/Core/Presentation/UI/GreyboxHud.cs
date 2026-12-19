@@ -310,6 +310,13 @@ namespace Core.Presentation
             if (shadow) _sb.Append(" [SHADOW -40%]");
             if (crowd) _sb.Append(" [CROWD BLEND]");
             if (drag) _sb.Append(" [DRAG 0.55x]");
+            if (ActionExecutor != null)
+            {
+                _sb.Append("  |  ");
+                _sb.Append(ActionExecutor.PlayerCoins);
+                _sb.Append("g  Sup:");
+                _sb.Append(ActionExecutor.SupplyCount);
+            }
             _sb.Append('\n');
 
             _sb.Append("GUARDS  U:");

@@ -1068,6 +1068,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SkillSpecialist",
+                    "type": "Button",
+                    "id": "9f8c7b6a-5d4e-4321-8765-a1b2c3d4e5f6",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "CycleAction",
                     "type": "Button",
                     "id": "b290ce8f-9867-4101-bb05-c347ab5bb607",
@@ -1322,6 +1331,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Skill3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a1b2c3d4-e5f6-4789-8012-3456789abcde",
+                    "path": "<Keyboard>/4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "SkillSpecialist",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -35,6 +35,7 @@ namespace Core.Presentation
         private InputAction _gpSkill1;
         private InputAction _gpSkill2;
         private InputAction _gpSkill3;
+        private InputAction _gpSkillSpecialist;
         private InputAction _gpCycleAction;
         private InputAction _gpSwitchCharacter;
         private InputAction _gpToggleTactical;
@@ -81,6 +82,7 @@ namespace Core.Presentation
         public bool Skill1Pressed { get { return WasPressedThisFrame(_gpSkill1); } }
         public bool Skill2Pressed { get { return WasPressedThisFrame(_gpSkill2); } }
         public bool Skill3Pressed { get { return WasPressedThisFrame(_gpSkill3); } }
+        public bool SkillSpecialistPressed { get { return WasPressedThisFrame(_gpSkillSpecialist); } }
         public bool CycleActionPressed { get { return WasPressedThisFrame(_gpCycleAction); } }
         public bool SwitchCharacterPressed { get { return WasPressedThisFrame(_gpSwitchCharacter); } }
         public bool ToggleTacticalPressed { get { return WasPressedThisFrame(_gpToggleTactical); } }
@@ -145,6 +147,7 @@ namespace Core.Presentation
             _gpSkill1 = null;
             _gpSkill2 = null;
             _gpSkill3 = null;
+            _gpSkillSpecialist = null;
             _gpCycleAction = null;
             _gpSwitchCharacter = null;
             _gpToggleTactical = null;
@@ -187,6 +190,7 @@ namespace Core.Presentation
                 _gpSkill1 = _gameplayMap.FindAction("Skill1", false);
                 _gpSkill2 = _gameplayMap.FindAction("Skill2", false);
                 _gpSkill3 = _gameplayMap.FindAction("Skill3", false);
+                _gpSkillSpecialist = _gameplayMap.FindAction("SkillSpecialist", false);
                 _gpCycleAction = _gameplayMap.FindAction("CycleAction", false);
                 _gpSwitchCharacter = _gameplayMap.FindAction("SwitchCharacter", false);
                 _gpToggleTactical = _gameplayMap.FindAction("ToggleTactical", false);

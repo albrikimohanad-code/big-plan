@@ -65,6 +65,8 @@ namespace Core.Presentation
         private int _channelCompanionSlot = -1;
         private bool _isCrowdBlended;
         private ActionFailureReason _lastFailureReason;
+        public int PlayerCoins = 25;
+        public int SupplyCount = 2;
 
         public UniversalActionId SelectedAction
         {
@@ -178,6 +180,18 @@ namespace Core.Presentation
                 _selectedAction = UniversalActionId.VerbalDistract;
                 TryTriggerSelectedOnActivePlayer();
             }
+            else if (Input.SkillSpecialistPressed)
+            {
+                CharacterViewRig actor = Party != null ? Party.ActiveRig : null;
+                byte prof = 0;
+                if (Bridge != null && Bridge.IsInitialized && actor != null)
+                {
+                    prof = Bridge.GetCharacter(actor.CharIdx).Profession;
+                }
+                SpecialistSkillId skill = SpecialistSkillCatalog.GetPrimarySkillForProfession(prof);
+                Vector3 pos = actor != null ? actor.transform.position : (Motor != null ? Motor.ActivePosition : transform.position);
+                TryExecuteSpecialistSkill(actor, skill, pos, -1, out _lastFailureReason);
+            }
             else if (Input.InteractPressed)
             {
                 CharacterViewRig actor = Party != null ? Party.ActiveRig : null;
@@ -190,8 +204,17 @@ namespace Core.Presentation
                     }
                     else
                     {
-                        _selectedAction = ctx.Action;
-                        TryExecuteAction(actor, ctx.Action, ctx.WorldPos, -1, false, out _lastFailureReason);
+                        Vector3 checkPos = actor != null ? actor.transform.position : transform.position;
+                        ActivityZone zone = ActivityRegistry.FindNearest(checkPos, ActivityZone.DefaultInteractRange);
+                        if (zone != null && ctx.Label == zone.GetPromptLabel())
+                        {
+                            TryExecuteActivityZone(actor, zone);
+                        }
+                        else
+                        {
+                            _selectedAction = ctx.Action;
+                            TryExecuteAction(actor, ctx.Action, ctx.WorldPos, -1, false, out _lastFailureReason);
+                        }
                     }
                 }
                 else
@@ -311,6 +334,71 @@ namespace Core.Presentation
                 return true;
             }
 
+            ActivityZone activity = ActivityRegistry.FindNearest(actorPos, ActivityZone.DefaultInteractRange);
+            if (activity != null)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.ShadowOrCrowdBlend;
+                target.WorldPos = activity.transform.position;
+                target.Label = activity.GetPromptLabel();
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool TryExecuteActivityZone(CharacterViewRig actor, ActivityZone zone)
+        {
+            if (zone == null) return false;
+            int actorIdx = actor != null ? actor.CharIdx : GetActiveCharIdx();
+
+            switch (zone.Kind)
+            {
+                case ActivityKind.Work:
+                    PlayerCoins += Mathf.Max(1, zone.CoinDelta);
+                    PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, PlayerCoins, zone.transform.position);
+                    return true;
+
+                case ActivityKind.MarketBuy:
+                    int cost = Mathf.Abs(zone.CoinDelta > 0 ? zone.CoinDelta : 10);
+                    if (PlayerCoins < cost) return false;
+                    PlayerCoins -= cost;
+                    SupplyCount += Mathf.Max(1, zone.SupplyDelta > 0 ? zone.SupplyDelta : 1);
+                    PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, PlayerCoins, zone.transform.position);
+                    return true;
+
+                case ActivityKind.MarketSell:
+                    if (SupplyCount <= 0) return false;
+                    SupplyCount--;
+                    PlayerCoins += Mathf.Max(1, zone.CoinDelta > 0 ? zone.CoinDelta : 12);
+                    PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, PlayerCoins, zone.transform.position);
+                    return true;
+
+                case ActivityKind.BlackMarket:
+                    if (Investigation != null)
+                    {
+                        Investigation.RecordIntel(actorIdx, -1, zone.transform.position, Bridge != null ? Bridge.Clock.Tick : 0L);
+                    }
+                    PublishEvent(PresentationEventKind.IntelCaptured, actorIdx, -1, (int)zone.Kind, 1f, zone.transform.position);
+                    return true;
+
+                case ActivityKind.RestInn:
+                    if (Bridge != null && Bridge.IsInitialized && Bridge.Scheduler != null)
+                    {
+                        Core.Simulation.SimCommands.Rest(Bridge.Scheduler, zone.RestMinutes);
+                    }
+                    SoundField sf = Sound != null ? Sound : SoundField.Instance;
+                    if (sf != null)
+                    {
+                        for (int i = 0; i < sf.RegisteredGuardCount; i++)
+                        {
+                            GuardAwarenessController g = sf.GetGuard(i);
+                            if (g != null) g.ResetAwarenessAfterTimeJump();
+                        }
+                    }
+                    PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, zone.RestMinutes, zone.transform.position);
+                    return true;
+            }
             return false;
         }
 

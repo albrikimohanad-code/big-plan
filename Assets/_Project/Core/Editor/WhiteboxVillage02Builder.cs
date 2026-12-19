@@ -134,6 +134,18 @@ namespace Core.Editor
             CrowdZone cz = plaza.AddComponent<CrowdZone>();
             cz.Radius = 7.0f;
 
+            // Physical AlarmNode bell in Harbor Plaza (sabotageable via [F], sought by lone alerted guards).
+            GameObject bellGo = CreateBox("AlarmBell_HarborPlaza", stealthRoot.transform, new Vector3(2f, 1.3f, 2f), new Vector3(0.9f, 2.6f, 0.9f), palette.GuardAlert);
+            AlarmNode bell = bellGo.AddComponent<AlarmNode>();
+            bell.AlarmLabel = "Harbor Bell";
+
+            // Greybox ActivityZones (Work, Buy, Sell, Rest)
+            GameObject actRoot = new GameObject("ActivityZones");
+            CreateActivityZone(actRoot.transform, "Zone_Work_Dock", ActivityKind.Work, "Dock Labor", new Vector3(-16f, 0.04f, -18f), 15, 0, palette.CoverVolume);
+            CreateActivityZone(actRoot.transform, "Zone_Buy_Provisions", ActivityKind.MarketBuy, "Provisions Stall", new Vector3(14f, 0.04f, -18f), -10, 1, palette.LanternOn);
+            CreateActivityZone(actRoot.transform, "Zone_Sell_Cargo", ActivityKind.MarketSell, "Cargo Trader", new Vector3(20f, 0.04f, -6f), 14, -1, palette.Companion);
+            CreateActivityZone(actRoot.transform, "Zone_Rest_Tavern", ActivityKind.RestInn, "Harbor Tavern", new Vector3(0f, 0.04f, 22f), 0, 0, palette.HidingSpot);
+
             GameObject rapids = CreateMarker("NoiseMask_RiverRapids", stealthRoot.transform, new Vector3(0f, 0.03f, -26f), new Vector3(48f, 0.04f, 8f), palette.NoiseMaskZone);
             NoiseMaskZone nm = rapids.AddComponent<NoiseMaskZone>();
             nm.Radius = 16.0f;
@@ -256,6 +268,8 @@ namespace Core.Editor
                     GuardAwarenessController ctrl = gRig.gameObject.AddComponent<GuardAwarenessController>();
                     Vector3[] wps = new Vector3[] { guardSpawns[g], guardSpawns[g] + new Vector3(6f, 0f, 0f) };
                     ctrl.Initialize(gRig, sensor, bridge, budget, sound, palette, player != null ? player.transform : null, 1 + g, armored, wps);
+                    if (g == 1) ctrl.SetArchetype(GuardArchetype.Lookout);
+                    else if (g == 3) ctrl.SetArchetype(GuardArchetype.Officer);
                 }
             }
 
@@ -357,6 +371,18 @@ namespace Core.Editor
             RecoveryAnchor a = go.AddComponent<RecoveryAnchor>();
             a.Kind = kind;
             return a;
+        }
+
+        private static ActivityZone CreateActivityZone(Transform parent, string name, ActivityKind kind, string label, Vector3 pos, int coinDelta, int supplyDelta, Material mat)
+        {
+            GameObject go = CreateMarker(name, parent, pos, new Vector3(3.4f, 0.08f, 3.4f), mat);
+            ActivityZone z = go.AddComponent<ActivityZone>();
+            z.Kind = kind;
+            z.Label = label;
+            z.CoinDelta = coinDelta;
+            z.SupplyDelta = supplyDelta;
+            z.RestMinutes = 120;
+            return z;
         }
     }
 }

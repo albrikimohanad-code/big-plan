@@ -28,6 +28,8 @@ namespace Core.Editor
             Check(sb, ref passed, ref failed, "GuardArchetypes (Armored/Lookout/Officer)", CheckGuardArchetypes);
             Check(sb, ref passed, ref failed, "AlarmNode registry, sabotage & ring", CheckAlarmNode);
             Check(sb, ref passed, ref failed, "VisionConeSensor safe teardown guard", CheckVisionConeTeardown);
+            Check(sb, ref passed, ref failed, "ActivityZone Work/Buy/Sell economy loop", CheckActivityZones);
+            Check(sb, ref passed, ref failed, "InputSystem SkillSpecialist action bound", CheckSpecialistInputBound);
             Check(sb, ref passed, ref failed, "Zero forbidden APIs in Core/Presentation", CheckPresentationStaticGuards);
 
             string summary = "Summary: " + passed + " passed, " + failed + " failed\n" + sb;
@@ -157,6 +159,49 @@ namespace Core.Editor
             bool clearsMesh = src.Contains("ConeMeshFilter.sharedMesh = null");
             detail = "clearsSharedMeshOnDestroy=" + clearsMesh;
             return clearsMesh;
+        }
+
+        private static bool CheckActivityZones(out string detail)
+        {
+            GameObject sysGo = new GameObject("_TempP5ActSys");
+            GameObject zGo = new GameObject("_TempP5ActZone");
+            sysGo.hideFlags = HideFlags.HideAndDontSave;
+            zGo.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                UniversalActionExecutor exec = sysGo.AddComponent<UniversalActionExecutor>();
+                ActivityZone z = zGo.AddComponent<ActivityZone>();
+                z.Kind = ActivityKind.Work;
+                z.CoinDelta = 15;
+                int before = exec.PlayerCoins;
+                bool worked = exec.TryExecuteActivityZone(null, z);
+
+                z.Kind = ActivityKind.MarketBuy;
+                z.CoinDelta = -10;
+                z.SupplyDelta = 1;
+                bool bought = exec.TryExecuteActivityZone(null, z);
+
+                z.Kind = ActivityKind.MarketSell;
+                z.CoinDelta = 14;
+                bool sold = exec.TryExecuteActivityZone(null, z);
+
+                detail = "before=" + before + ", after=" + exec.PlayerCoins + ", sup=" + exec.SupplyCount + ", work=" + worked + ", buy=" + bought + ", sell=" + sold;
+                return worked && bought && sold && exec.PlayerCoins == (before + 15 - 10 + 14);
+            }
+            finally
+            {
+                Object.DestroyImmediate(zGo);
+                Object.DestroyImmediate(sysGo);
+            }
+        }
+
+        private static bool CheckSpecialistInputBound(out string detail)
+        {
+            string json = File.ReadAllText("Assets/InputSystem_Actions.inputactions");
+            bool hasAction = json.Contains("\"name\": \"SkillSpecialist\"");
+            bool hasKey4 = json.Contains("<Keyboard>/4");
+            detail = "action=" + hasAction + ", key4=" + hasKey4;
+            return hasAction && hasKey4;
         }
 
         private static bool CheckPresentationStaticGuards(out string detail)

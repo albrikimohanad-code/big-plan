@@ -13,6 +13,7 @@ namespace Core.Presentation
         public const int MaxHidingSpots = 32;
         public const int MaxCrowds = 32;
         public const int MaxLanterns = 64;
+        public const int MaxAlarms = 32;
 
         public static readonly ShadowVolume[] Shadows = new ShadowVolume[MaxShadows];
         public static int ShadowCount { get; private set; }
@@ -31,6 +32,48 @@ namespace Core.Presentation
 
         public static readonly LanternNode[] Lanterns = new LanternNode[MaxLanterns];
         public static int LanternCount { get; private set; }
+
+        public static readonly AlarmNode[] Alarms = new AlarmNode[MaxAlarms];
+        public static int AlarmCount { get; private set; }
+
+        public static void RegisterAlarm(AlarmNode a)
+        {
+            if (a == null || AlarmCount >= MaxAlarms) return;
+            for (int i = 0; i < AlarmCount; i++) if (Alarms[i] == a) return;
+            Alarms[AlarmCount++] = a;
+        }
+
+        public static void UnregisterAlarm(AlarmNode a)
+        {
+            for (int i = 0; i < AlarmCount; i++)
+            {
+                if (Alarms[i] == a)
+                {
+                    Alarms[i] = Alarms[--AlarmCount];
+                    Alarms[AlarmCount] = null;
+                    return;
+                }
+            }
+        }
+
+        public static AlarmNode FindNearestAlarm(Vector3 pos, float maxDist, bool requireUsable)
+        {
+            float bestSq = maxDist * maxDist;
+            AlarmNode best = null;
+            for (int i = 0; i < AlarmCount; i++)
+            {
+                AlarmNode a = Alarms[i];
+                if (a == null || !a.isActiveAndEnabled) continue;
+                if (requireUsable && !a.IsUsable) continue;
+                float dSq = (a.transform.position - pos).sqrMagnitude;
+                if (dSq <= bestSq)
+                {
+                    bestSq = dSq;
+                    best = a;
+                }
+            }
+            return best;
+        }
 
         public static void RegisterShadow(ShadowVolume v)
         {

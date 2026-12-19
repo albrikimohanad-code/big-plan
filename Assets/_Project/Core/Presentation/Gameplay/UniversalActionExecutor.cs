@@ -259,6 +259,16 @@ namespace Core.Presentation
                 return true;
             }
 
+            AlarmNode alarm = StealthRegistry.FindNearestAlarm(actorPos, AlarmNode.SabotageRange, true);
+            if (alarm != null)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.ToggleLantern;
+                target.WorldPos = alarm.transform.position;
+                target.Label = "[F] Disable Alarm";
+                return true;
+            }
+
             LanternNode lantern = StealthRegistry.FindNearestLantern(actorPos, LanternNode.ToggleRange);
             if (lantern != null)
             {
@@ -478,6 +488,12 @@ namespace Core.Presentation
                     return false;
 
                 case UniversalActionId.ToggleLantern:
+                    AlarmNode alarmToSabotage = StealthRegistry.FindNearestAlarm(actorPos, AlarmNode.SabotageRange, true);
+                    if (alarmToSabotage != null && alarmToSabotage.TrySabotage())
+                    {
+                        PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)action, 1f, alarmToSabotage.transform.position);
+                        return true;
+                    }
                     LanternNode lantern = StealthRegistry.FindNearestLantern(actorPos, LanternNode.ToggleRange);
                     if (lantern == null)
                     {
@@ -631,6 +647,84 @@ namespace Core.Presentation
                         return true;
                     }
                     StartChannel(action, actor, Party.GetSlotRig(dyingSlot), null, dyingSlot, 1.5f * cdMul);
+                    return true;
+
+                default:
+                    failReason = ActionFailureReason.InvalidTarget;
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Layer-2 Specialist Skill entry point (Phase 5). Zero GC; counters GuardArchetype.Armored/Lookout/Officer.
+        /// </summary>
+        public bool TryExecuteSpecialistSkill(
+            CharacterViewRig actor,
+            SpecialistSkillId skill,
+            Vector3 targetPos,
+            int targetEntityId,
+            out ActionFailureReason failReason)
+        {
+            failReason = ActionFailureReason.None;
+            if (skill == SpecialistSkillId.None)
+            {
+                failReason = ActionFailureReason.InvalidTarget;
+                return false;
+            }
+
+            SpecialistSkillDef def = SpecialistSkillCatalog.GetDef(skill);
+            Vector3 actorPos = actor != null ? actor.transform.position : (Motor != null ? Motor.ActivePosition : transform.position);
+            int actorIdx = actor != null ? actor.CharIdx : GetActiveCharIdx();
+
+            switch (skill)
+            {
+                case SpecialistSkillId.ArmorPiercingTakedown:
+                case SpecialistSkillId.RangedShot:
+                {
+                    GuardAwarenessController g = FindTargetOrNearestGuard(actorPos, def.MaxRange, targetEntityId);
+                    if (g == null || g.Rig == null || g.Rig.IsUnconscious)
+                    {
+                        failReason = ActionFailureReason.InvalidTarget;
+                        return false;
+                    }
+                    CompleteTakedown(actorIdx, g.Rig, g);
+                    if (g.Archetype == GuardArchetype.Officer && Investigation != null)
+                    {
+                        Investigation.RecordIntel(actorIdx, g.GuardCharIdx, g.transform.position, Bridge != null ? Bridge.Clock.Tick : 0L);
+                    }
+                    if (Sound != null && def.BaseNoiseRadius > 0f)
+                    {
+                        Sound.EmitNoise(g.transform.position, def.BaseNoiseRadius, actorIdx, NoiseKind.Takedown);
+                    }
+                    return true;
+                }
+
+                case SpecialistSkillId.SnareTrap:
+                    if (Sound != null)
+                    {
+                        Sound.EmitNoise(targetPos, def.BaseNoiseRadius, actorIdx, NoiseKind.PebbleOrWhistle);
+                    }
+                    PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)skill, 1f, targetPos);
+                    return true;
+
+                case SpecialistSkillId.Pickpocket:
+                {
+                    GuardAwarenessController g = FindTargetOrNearestGuard(actorPos, def.MaxRange, targetEntityId);
+                    if (g == null || g.State != GuardAlertState.Unaware)
+                    {
+                        failReason = ActionFailureReason.InvalidTarget;
+                        return false;
+                    }
+                    PublishEvent(PresentationEventKind.IntelCaptured, actorIdx, g.GuardCharIdx, (int)skill, 1f, g.transform.position);
+                    if (Investigation != null)
+                    {
+                        Investigation.RecordIntel(actorIdx, g.GuardCharIdx, g.transform.position, Bridge != null ? Bridge.Clock.Tick : 0L);
+                    }
+                    return true;
+                }
+
+                case SpecialistSkillId.DisguiseBluff:
+                    PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)skill, def.DurationSec, actorPos);
                     return true;
 
                 default:

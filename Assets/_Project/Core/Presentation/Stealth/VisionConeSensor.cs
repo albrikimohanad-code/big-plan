@@ -95,6 +95,14 @@ namespace Core.Presentation
 
         private void OnDestroy()
         {
+            if (ConeMeshRenderer != null)
+            {
+                ConeMeshRenderer.enabled = false;
+            }
+            if (ConeMeshFilter != null && ConeMeshFilter.sharedMesh == _coneMesh)
+            {
+                ConeMeshFilter.sharedMesh = null;
+            }
             if (_coneMesh != null)
             {
                 Destroy(_coneMesh);

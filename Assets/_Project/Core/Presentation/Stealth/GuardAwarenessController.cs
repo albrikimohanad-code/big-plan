@@ -5,6 +5,14 @@ using UnityEngine.AI;
 
 namespace Core.Presentation
 {
+    public enum GuardArchetype : byte
+    {
+        Regular = 0,
+        Armored = 1,
+        Lookout = 2,
+        Officer = 3
+    }
+
     /// <summary>
     /// 4-state guard awareness controller (Unaware -> Suspicious -> ActiveAlert -> Lockdown).
     /// - Enforces 2-distract partner call within 18m (resets after 90s uninterrupted Unaware).
@@ -17,6 +25,8 @@ namespace Core.Presentation
         public const float DistractResetSeconds = 90.0f;
         public const float PartnerCallRadius = 18.0f;
         public const float LockdownShoutRadius = 24.0f;
+        public const float OfficerShoutRadius = 32.0f;
+        public const float AlarmSeekRadius = 35.0f;
         public const int PartnerCallThreshold = 2;
         public const float LockdownDelaySeconds = 8.0f;
         public const float LoseSightSearchSeconds = 11.0f;
@@ -41,7 +51,9 @@ namespace Core.Presentation
         public VisionConeSensor Sensor;
         public int GuardCharIdx = -1;
         public bool IsArmored;
+        public GuardArchetype Archetype = GuardArchetype.Regular;
         public Vector3[] PatrolWaypoints;
+        private AlarmNode _seekingAlarm;
 
         [Header("Runtime State (Read-Only Debug)")]
         [SerializeField] private GuardAlertState _state = GuardAlertState.Unaware;
@@ -105,7 +117,10 @@ namespace Core.Presentation
             if (playerTarget != null) _playerRig = playerTarget.GetComponent<CharacterViewRig>();
             GuardCharIdx = guardCharIdx;
             IsArmored = isArmored;
+            Archetype = isArmored ? GuardArchetype.Armored : GuardArchetype.Regular;
             PatrolWaypoints = patrolWaypoints;
+
+            ApplyArchetypeTuning();
 
             if (Rig != null)
             {
@@ -117,6 +132,39 @@ namespace Core.Presentation
             if (_soundField != null)
             {
                 _soundField.RegisterGuard(this);
+            }
+        }
+
+        public void SetArchetype(GuardArchetype archetype)
+        {
+            Archetype = archetype;
+            if (archetype == GuardArchetype.Armored) IsArmored = true;
+            if (Rig != null) Rig.IsArmored = IsArmored;
+            ApplyArchetypeTuning();
+        }
+
+        public float EffectiveShoutRadius()
+        {
+            return Archetype == GuardArchetype.Officer ? OfficerShoutRadius : LockdownShoutRadius;
+        }
+
+        public float EffectiveFarFillSeconds()
+        {
+            return Archetype == GuardArchetype.Lookout ? 1.0f : FarFillSeconds;
+        }
+
+        private void ApplyArchetypeTuning()
+        {
+            if (Sensor == null) return;
+            if (Archetype == GuardArchetype.Lookout)
+            {
+                Sensor.FarRange = 18.0f;
+                Sensor.FarHalfAngle = 28.0f;
+            }
+            else if (Archetype == GuardArchetype.Officer)
+            {
+                Sensor.FarRange = 15.0f;
+                Sensor.FarHalfAngle = 38.0f;
             }
         }
 
@@ -210,7 +258,7 @@ namespace Core.Presentation
                 _timeSinceSawPlayer = 0f;
                 _searchSubState = SearchSubState.None;
                 if (_state == GuardAlertState.Lockdown) _lockdownTimer = 0f;
-                _suspicionMeter = Mathf.Min(1f, _suspicionMeter + dt / FarFillSeconds);
+                _suspicionMeter = Mathf.Min(1f, _suspicionMeter + dt / EffectiveFarFillSeconds());
                 if (_state == GuardAlertState.Unaware)
                 {
                     TransitionTo(GuardAlertState.Suspicious, false);
@@ -438,6 +486,7 @@ namespace Core.Presentation
             _searchSubState = SearchSubState.None;
             _searchPhaseTimer = 0f;
             _searchPointsVisited = 0;
+            _seekingAlarm = null;
 
             TransitionTo(GuardAlertState.Unaware, false);
 
@@ -598,20 +647,43 @@ namespace Core.Presentation
             if (_soundField == null) _soundField = SoundField.Instance;
             if (_soundField == null) return;
 
-            // Shout-scoped escalation: only guards inside effective voice/alarm range react (no village-wide telepathy).
-            float effectiveRadius = _soundField.ComputeEffectiveRadius(transform.position, LockdownShoutRadius, GuardCharIdx, out _);
+            float baseShout = EffectiveShoutRadius();
+            float effectiveRadius = _soundField.ComputeEffectiveRadius(transform.position, baseShout, GuardCharIdx, out _);
             float rSq = effectiveRadius * effectiveRadius;
-            _soundField.EmitNoise(transform.position, LockdownShoutRadius, GuardCharIdx, NoiseKind.Alarm);
+            _soundField.EmitNoise(transform.position, baseShout, GuardCharIdx, NoiseKind.Alarm);
 
+            int heardCount = 0;
             int n = _soundField.RegisteredGuardCount;
             for (int i = 0; i < n; i++)
             {
                 GuardAwarenessController g = _soundField.GetGuard(i);
-                if (g == null || g == this || g.State == GuardAlertState.Lockdown) continue;
+                if (g == null || g == this) continue;
                 if (g.Rig != null && (g.Rig.IsUnconscious || g.Rig.IsBound || g.Rig.IsHidden)) continue;
                 if ((g.transform.position - transform.position).sqrMagnitude <= rSq)
                 {
-                    g.ForceLockdownAt(lastKnownPos);
+                    heardCount++;
+                    if (g.State != GuardAlertState.Lockdown)
+                    {
+                        g.ForceLockdownAt(lastKnownPos);
+                    }
+                }
+            }
+
+            // If no partner was inside shout range, sprint toward the nearest usable AlarmNode within 35m.
+            if (heardCount == 0 && StealthRegistry.AlarmCount > 0)
+            {
+                AlarmNode alarm = StealthRegistry.FindNearestAlarm(transform.position, AlarmSeekRadius, true);
+                if (alarm != null)
+                {
+                    _seekingAlarm = alarm;
+                    QueueMove(alarm.transform.position);
+                    if ((alarm.transform.position - transform.position).sqrMagnitude <= AlarmNode.RingRange * AlarmNode.RingRange)
+                    {
+                        if (alarm.TryRing(_soundField, GuardCharIdx))
+                        {
+                            _seekingAlarm = null;
+                        }
+                    }
                 }
             }
         }
@@ -656,6 +728,23 @@ namespace Core.Presentation
             switch (_searchSubState)
             {
                 case SearchSubState.MoveToLastKnown:
+                    if (_seekingAlarm != null)
+                    {
+                        if (!_seekingAlarm.IsUsable)
+                        {
+                            _seekingAlarm = null;
+                        }
+                        else if ((_seekingAlarm.transform.position - transform.position).sqrMagnitude <= AlarmNode.RingRange * AlarmNode.RingRange)
+                        {
+                            _seekingAlarm.TryRing(_soundField, GuardCharIdx);
+                            _seekingAlarm = null;
+                        }
+                        else
+                        {
+                            QueueMove(_seekingAlarm.transform.position);
+                            break;
+                        }
+                    }
                     if (ArrivedAtDestination() || _searchPhaseTimer >= 4.5f)
                     {
                         if (_lastSeenMoveDir.sqrMagnitude > 0.25f)

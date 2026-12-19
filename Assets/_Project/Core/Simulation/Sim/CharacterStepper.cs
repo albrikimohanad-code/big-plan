@@ -89,6 +89,7 @@ namespace Core.Simulation
                     toDecide = cadence - 1;
                     float bestU;
                     ActionId action = UtilityBrain.Decide(in ch, in node, in cfg, seed, nextTick, out bestU);
+                    ch.CurrentAction = (byte)action;
 
                     switch (action)
                     {
@@ -176,6 +177,8 @@ namespace Core.Simulation
                 ch.Stress = stress;
                 ch.Despair = despair;
 
+                SimZones.StepMovement(ref ch, (ActionId)ch.CurrentAction, nextTick);
+
                 steps++;
                 ch.LastSimTick = nextTick;
 
@@ -248,6 +251,7 @@ namespace Core.Simulation
             {
                 float bestU;
                 action = UtilityBrain.Decide(in ch, in node, in w.Config, w.Rng.WorldSeed, nextTick, out bestU);
+                ch.CurrentAction = (byte)action;
             }
 
             byte prevLife = ch.Life;
@@ -259,6 +263,8 @@ namespace Core.Simulation
             ch.Fear = SimMath.Clamp(ch.Fear, 0f, 100f);
             ch.Stress = SimMath.Clamp(ch.Stress, 0f, 100f);
             ch.Despair = SimMath.Clamp(ch.Despair, 0f, 100f);
+
+            SimZones.StepMovement(ref ch, (ActionId)ch.CurrentAction, nextTick);
 
             int localSeq = 0;
             if (action == ActionId.StealFood)

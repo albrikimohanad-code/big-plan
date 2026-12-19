@@ -11,5 +11,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Core/Scenes/Whitebox_Village02.unity
     guid: 73fdc88a421e2a64dadd737eb2c9fcad
+  - enabled: 1
+    path: Assets/_Project/Core/Scenes/Whitebox_Village03.unity
+    guid: 5e621886e1aba0a4188f878d92129012
+  - enabled: 1
+    path: Assets/_Project/Core/Scenes/Whitebox_Village04.unity
+    guid: fb0c20143dc0e594589f498dfb8d51ce
+  - enabled: 1
+    path: Assets/_Project/Core/Scenes/Whitebox_Village05.unity
+    guid: 03afbd305876ba44b945f33a78b14b45
+  - enabled: 1
+    path: Assets/_Project/Core/Scenes/Whitebox_Village06.unity
+    guid: f829e94c8d8c788449c7b73bde22670d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

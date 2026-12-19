@@ -25,6 +25,7 @@ namespace Core.Presentation
         public SoundField Sound;
         public SaveLoadController SaveLoad;
         public VillageLifePresenter VillageLife;
+        public ChapterTracker Chapters;
         public Text HudText;
         public Text StatusBannerText;
         public Button SaveButton;
@@ -56,6 +57,13 @@ namespace Core.Presentation
         private int _lastMovingCivs = -1;
         private int _lastActiveCivs = -1;
         private int _lastSpeedMulInt = -1;
+        private int _lastActiveNode = -1;
+        private int _lastChapterIdx = -1;
+        private bool _lastClueUnlocked;
+        private int _lastStabilityPct = -1;
+        private bool _lastInVacuum;
+        private SpecialistSkillId _lastSkillId;
+        private string _lastHostilityLabel = string.Empty;
 
         private readonly PresentationEvent[] _eventBuf = new PresentationEvent[EventPollBatch];
         private int _lastBusTotal;
@@ -107,6 +115,9 @@ namespace Core.Presentation
             if (VillageLife == null) VillageLife = GetComponent<VillageLifePresenter>();
             if (VillageLife == null) VillageLife = GetComponentInParent<VillageLifePresenter>();
 
+            if (Chapters == null) Chapters = GetComponent<ChapterTracker>();
+            if (Chapters == null) Chapters = GetComponentInParent<ChapterTracker>();
+
             if (Bridge != null && Bridge.Bus != null)
             {
                 _lastBusTotal = Bridge.Bus.TotalPublished;
@@ -121,6 +132,7 @@ namespace Core.Presentation
             if (Bridge == null) Bridge = SimBridge.Instance;
             if (Sound == null) Sound = SoundField.Instance;
             if (VillageLife == null && Bridge != null) VillageLife = Bridge.GetComponent<VillageLifePresenter>();
+            if (Chapters == null && Bridge != null) Chapters = Bridge.GetComponent<ChapterTracker>();
 
             PollPresentationEvents();
 
@@ -211,12 +223,42 @@ namespace Core.Presentation
             int movingCivs = VillageLife != null ? VillageLife.MovingCivilianCount : 0;
             int activeCivs = VillageLife != null ? VillageLife.ActiveCivilianCount : 0;
 
+            int activeNode = (Bridge != null && Bridge.IsInitialized) ? Bridge.ActiveNodeIndex : 0;
+            int stabilityPct = 0;
+            bool inVacuum = false;
+            if (Bridge != null && Bridge.IsInitialized && activeNode >= 0 && activeNode < Bridge.NodeCount)
+            {
+                Bridge.GetVillageStatusSummary(activeNode, out float stab, out inVacuum, out _, out _, out _, out _);
+                stabilityPct = Mathf.RoundToInt(stab);
+            }
+
+            int chapterIdx = -1;
+            bool clueUnlocked = false;
+            if (Chapters != null)
+            {
+                chapterIdx = Chapters.CurrentChapter;
+                clueUnlocked = Chapters.IsChapterClueUnlocked(chapterIdx);
+            }
+
+            SpecialistSkillId activeSkill = SpecialistSkillId.None;
+            if (Bridge != null && Bridge.IsInitialized && Party != null)
+            {
+                CharacterViewRig actor = Party.ActiveRig;
+                if (actor != null && actor.CharIdx >= 0 && actor.CharIdx < Bridge.CharacterCount)
+                {
+                    byte prof = Bridge.GetCharacter(actor.CharIdx).Profession;
+                    activeSkill = SpecialistSkillCatalog.GetPrimarySkillForProfession(prof);
+                }
+            }
+
             if (speedMulInt != _lastSpeedMulInt)
             {
                 _lastSpeedMulInt = speedMulInt;
                 UpdateSpeedButtonLabel(speedMulInt);
             }
 
+            Vector3 playerPos = Motor != null ? Motor.ActivePosition : Vector3.zero;
+            string hostilityLabel = GuardAwarenessController.GetHostilityStatusLabel(playerPos, Bridge);
             bool dirty = mode != _lastMode
                 || timePct != _lastTimePct
                 || activeSlot != _lastSlot
@@ -233,7 +275,14 @@ namespace Core.Presentation
                 || dayNum != _lastDayNumber
                 || minOfDay != _lastMinuteOfDay
                 || movingCivs != _lastMovingCivs
-                || activeCivs != _lastActiveCivs;
+                || activeCivs != _lastActiveCivs
+                || activeNode != _lastActiveNode
+                || chapterIdx != _lastChapterIdx
+                || clueUnlocked != _lastClueUnlocked
+                || stabilityPct != _lastStabilityPct
+                || inVacuum != _lastInVacuum
+                || activeSkill != _lastSkillId
+                || hostilityLabel != _lastHostilityLabel;
 
             if (!dirty) return;
 
@@ -254,8 +303,15 @@ namespace Core.Presentation
             _lastMinuteOfDay = minOfDay;
             _lastMovingCivs = movingCivs;
             _lastActiveCivs = activeCivs;
+            _lastActiveNode = activeNode;
+            _lastChapterIdx = chapterIdx;
+            _lastClueUnlocked = clueUnlocked;
+            _lastStabilityPct = stabilityPct;
+            _lastInVacuum = inVacuum;
+            _lastSkillId = activeSkill;
+            _lastHostilityLabel = hostilityLabel;
 
-            RebuildText(mode, timePct, activeSlot, action, unaware, suspicious, alert, lockdown, crouch, shadow, crowd, drag, planning, downedMask, bleedSec, dayNum, minOfDay, movingCivs, activeCivs);
+            RebuildText(mode, timePct, activeSlot, action, unaware, suspicious, alert, lockdown, crouch, shadow, crowd, drag, planning, downedMask, bleedSec, dayNum, minOfDay, movingCivs, activeCivs, activeNode, stabilityPct, inVacuum, chapterIdx, clueUnlocked, activeSkill);
         }
 
         private void RebuildText(
@@ -277,7 +333,13 @@ namespace Core.Presentation
             int dayNum,
             int minOfDay,
             int movingCivs,
-            int activeCivs)
+            int activeCivs,
+            int activeNode,
+            int stabilityPct,
+            bool inVacuum,
+            int chapterIdx,
+            bool clueUnlocked,
+            SpecialistSkillId activeSkill)
         {
             _sb.Length = 0;
             _sb.Append("MODE: ");
@@ -301,6 +363,25 @@ namespace Core.Presentation
             _sb.Append(Bridge != null ? Bridge.CurrentDayPhase : "Night");
             _sb.Append("]\n");
 
+            _sb.Append(StoryChapterCatalog.GetVillageName(activeNode));
+            if (Bridge != null && Bridge.IsInitialized)
+            {
+                _sb.Append("  |  Stab:");
+                _sb.Append(stabilityPct);
+                _sb.Append('%');
+                if (inVacuum) _sb.Append(" [VACUUM]");
+            }
+            if (chapterIdx >= 0)
+            {
+                _sb.Append("  |  Ch.");
+                _sb.Append(chapterIdx + 1);
+                _sb.Append(" Clue:");
+                _sb.Append(clueUnlocked ? "YES" : "NO");
+            }
+            _sb.Append("  |  [4] ");
+            _sb.Append(GetShortSkillName(activeSkill));
+            _sb.Append('\n');
+
             _sb.Append("PARTY SLOT: ");
             _sb.Append(activeSlot);
             _sb.Append("  |  ACTION: ");
@@ -310,6 +391,12 @@ namespace Core.Presentation
             if (shadow) _sb.Append(" [SHADOW -40%]");
             if (crowd) _sb.Append(" [CROWD BLEND]");
             if (drag) _sb.Append(" [DRAG 0.55x]");
+            if (!string.IsNullOrEmpty(_lastHostilityLabel))
+            {
+                _sb.Append(" [");
+                _sb.Append(_lastHostilityLabel);
+                _sb.Append(']');
+            }
             if (ActionExecutor != null)
             {
                 _sb.Append("  |  ");
@@ -376,6 +463,19 @@ namespace Core.Presentation
             HudText.text = _sb.ToString();
         }
 
+        private static string GetShortSkillName(SpecialistSkillId id)
+        {
+            switch (id)
+            {
+                case SpecialistSkillId.ArmorPiercingTakedown: return "AP-Takedown";
+                case SpecialistSkillId.RangedShot: return "Ranged";
+                case SpecialistSkillId.SnareTrap: return "Snare";
+                case SpecialistSkillId.Pickpocket: return "Pickpocket";
+                case SpecialistSkillId.DisguiseBluff: return "Bluff";
+                default: return "None";
+            }
+        }
+
         public void OnSaveClicked()
         {
             if (SaveLoad == null || SaveLoad.IsBusy) return;
@@ -414,7 +514,7 @@ namespace Core.Presentation
             }
         }
 
-        private void ShowToast(string msg)
+        public void ShowToast(string msg)
         {
             _toastMessage = msg ?? string.Empty;
             _toastTimer = ToastDurationSec;

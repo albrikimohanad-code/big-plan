@@ -867,6 +867,8 @@ namespace Core.Simulation
             w.Write(c.Zone);
             w.Write(c.CellX);
             w.Write(c.CellZ);
+            w.Write(c.FamilyId);
+            w.Write(c.CurrentAction);
             w.Write(c.RumorCount);
             w.Write(c.MemoryCount);
             w.Write(c.DeprivedTicks);
@@ -910,6 +912,8 @@ namespace Core.Simulation
             c.Zone = r.ReadInt16();
             c.CellX = r.ReadUInt16();
             c.CellZ = r.ReadUInt16();
+            c.FamilyId = r.ReadByte();
+            c.CurrentAction = r.ReadByte();
             c.RumorCount = r.ReadByte();
             c.MemoryCount = r.ReadByte();
             c.DeprivedTicks = r.ReadInt32();

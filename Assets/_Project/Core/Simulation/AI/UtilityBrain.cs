@@ -161,6 +161,19 @@ namespace Core.Simulation
                 float stability01 = SimMath.Clamp01(n.Stability * 0.01f);
                 float fearSq = fear01 * fear01;
 
+                int minOfDay = (int)(tick % 1440L);
+                if (minOfDay < 0) { minOfDay += 1440; }
+                bool isNight = (minOfDay >= 1320 || minOfDay < 330);   // 22:00 - 05:30
+                bool isDay = (minOfDay >= 420 && minOfDay < 960);      // 07:00 - 16:00
+                bool isEvening = (minOfDay >= 960 && minOfDay < 1320); // 16:00 - 22:00
+
+                float workTimeMod = isNight ? 0.25f : (isDay ? 1.65f : 0.70f);
+                float sleepTimeMod = isNight ? 2.60f : (isDay ? 0.45f : 0.85f);
+                float socialTimeMod = isNight ? 0.35f : (isEvening ? 1.75f : 0.90f);
+                float gossipTimeMod = isNight ? 0.30f : (isEvening ? 1.60f : 0.95f);
+                float goalTimeMod = isNight ? 0.45f : (isEvening ? 1.35f : 1.05f);
+                float mealTimeMod = (isDay || (minOfDay >= 330 && minOfDay < 420)) ? 1.15f : 1.0f;
+
                 // 0: Idle
                 u = 10f * (0.5f + 0.5f * (1f - fear01)) * gFearBase;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 0) * 0.04f - 0.02f); }
@@ -170,19 +183,19 @@ namespace Core.Simulation
                 // 1: Work
                 float pMod = 1f + 0.25f * c.Ethics.Y;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 35f * ((1f - 0.5f * hunger01) * (1f - 0.5f * thirst01) * (0.4f + 0.6f * stability01)) * pMod * gFearBase;
+                u = 35f * ((1f - 0.5f * hunger01) * (1f - 0.5f * thirst01) * (0.4f + 0.6f * stability01)) * pMod * gFearBase * workTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 1) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Work; }
 
                 // 2: Eat
-                u = 85f * ((0.05f + 0.95f * hungerSq) * (0.4f + 0.6f * supply01)) * gFearSurv;
+                u = 85f * ((0.05f + 0.95f * hungerSq) * (0.4f + 0.6f * supply01)) * gFearSurv * mealTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 2) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Eat; }
 
                 // 3: Drink
-                u = 90f * (0.05f + 0.95f * thirstSq) * gFearSurv;
+                u = 90f * (0.05f + 0.95f * thirstSq) * gFearSurv * mealTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 3) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Drink; }
@@ -190,7 +203,7 @@ namespace Core.Simulation
                 // 4: Forage
                 pMod = 1f + 0.1f * c.Ethics.W;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 70f * (0.05f + 0.95f * MathF.Max(hunger01, thirst01)) * pMod * gFearSurv;
+                u = 70f * (0.05f + 0.95f * MathF.Max(hunger01, thirst01)) * pMod * gFearSurv * mealTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 4) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Forage; }
@@ -210,7 +223,7 @@ namespace Core.Simulation
                 if (u > bestU) { bestU = u; bestAction = ActionId.StealFood; }
 
                 // 6: Sleep
-                u = 32f * (0.2f + 0.8f * stress01) * gFearBase;
+                u = 32f * (0.2f + 0.8f * stress01) * gFearBase * sleepTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 6) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Sleep; }
@@ -218,7 +231,7 @@ namespace Core.Simulation
                 // 7: Socialize
                 pMod = 1f + 0.3f * c.Ethics.W + 0.2f * c.Ethics.X;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 30f * ((1f - 0.5f * fear01) * (0.5f + 0.5f * stability01)) * pMod * gFearBase;
+                u = 30f * ((1f - 0.5f * fear01) * (0.5f + 0.5f * stability01)) * pMod * gFearBase * socialTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 7) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Socialize; }
@@ -226,7 +239,7 @@ namespace Core.Simulation
                 // 8: Gossip
                 pMod = 1f - 0.25f * c.Ethics.Z;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 24f * (0.3f + 0.7f * (1f - fear01)) * pMod * gFearBase;
+                u = 24f * (0.3f + 0.7f * (1f - fear01)) * pMod * gFearBase * gossipTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 8) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Gossip; }
@@ -242,7 +255,7 @@ namespace Core.Simulation
                 // 10: PursueGoal
                 pMod = 1f + 0.15f * c.Ethics.Z;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 34f * (0.5f + 0.5f * (1f - stress01)) * pMod * gFearBase;
+                u = 34f * (0.5f + 0.5f * (1f - stress01)) * pMod * gFearBase * goalTimeMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 10) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.PursueGoal; }

@@ -52,6 +52,28 @@ namespace Core.Presentation
             return true;
         }
 
+        public void ExportState(out int ch, out int clueMask)
+        {
+            ch = _currentChapter;
+            int mask = 0;
+            for (int i = 0; i < _clueUnlockPathMask.Length; i++)
+            {
+                mask |= (_clueUnlockPathMask[i] & 0x7) << (i * 4);
+            }
+            clueMask = mask;
+        }
+
+        public void ImportState(int ch, int clueMask)
+        {
+            _currentChapter = Mathf.Clamp(ch, 0, StoryChapterCatalog.ChapterCount - 1);
+            for (int i = 0; i < _clueUnlockPathMask.Length; i++)
+            {
+                byte mask = (byte)((clueMask >> (i * 4)) & 0x7);
+                _clueUnlockPathMask[i] = mask;
+                _chapterClueUnlocked[i] = mask != 0;
+            }
+        }
+
         public StoryChapterDef GetActiveChapterDef()
         {
             return StoryChapterCatalog.GetChapter(_currentChapter);

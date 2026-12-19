@@ -84,13 +84,35 @@ namespace Core.Presentation
             ActivityRegistry.Unregister(this);
         }
 
-        public string GetPromptLabel()
+        public int ComputeEffectiveCoinDelta(float econMul)
         {
+            float mul = econMul > 0.01f ? econMul : 1f;
             switch (Kind)
             {
-                case ActivityKind.Work: return "[F] Work (+" + CoinDelta + "g)";
-                case ActivityKind.MarketBuy: return "[F] Buy Supply (-" + Mathf.Abs(CoinDelta) + "g)";
-                case ActivityKind.MarketSell: return "[F] Sell Goods (+" + CoinDelta + "g)";
+                case ActivityKind.Work:
+                    return Mathf.Max(1, Mathf.RoundToInt((CoinDelta != 0 ? Mathf.Abs(CoinDelta) : 15) * mul));
+                case ActivityKind.MarketBuy:
+                    return -Mathf.Max(1, Mathf.RoundToInt((CoinDelta != 0 ? Mathf.Abs(CoinDelta) : 10) * mul));
+                case ActivityKind.MarketSell:
+                    return Mathf.Max(1, Mathf.RoundToInt((CoinDelta != 0 ? Mathf.Abs(CoinDelta) : 14) * mul));
+                default:
+                    return 0;
+            }
+        }
+
+        public string GetPromptLabel()
+        {
+            return GetPromptLabel(1f);
+        }
+
+        public string GetPromptLabel(float econMul)
+        {
+            int delta = ComputeEffectiveCoinDelta(econMul);
+            switch (Kind)
+            {
+                case ActivityKind.Work: return "[F] Work (+" + delta + "g)";
+                case ActivityKind.MarketBuy: return "[F] Buy Supply (-" + Mathf.Abs(delta) + "g)";
+                case ActivityKind.MarketSell: return "[F] Sell Goods (+" + delta + "g)";
                 case ActivityKind.BlackMarket: return "[F] Black Market";
                 case ActivityKind.RestInn: return "[F] Rest (" + (RestMinutes / 60) + "h)";
                 default: return "[F] Interact";

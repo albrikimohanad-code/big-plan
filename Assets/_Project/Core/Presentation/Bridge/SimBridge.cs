@@ -79,6 +79,8 @@ namespace Core.Presentation
             get { return _bus; }
         }
 
+        public const int DefaultPlayerCoins = 25;
+        public const int DefaultSupplyCount = 2;
         public const ushort DefaultInterVillageTravelMinutes = 180;
         private int _crossVillageRumorCount;
 
@@ -86,6 +88,18 @@ namespace Core.Presentation
         private static SnapshotBuffer _pendingTravelSnapshot;
         private static int _pendingTravelNode = -1;
         private static int _pendingCrossRumors;
+        private static int _pendingPlayerCoins = DefaultPlayerCoins;
+        private static int _pendingSupplyCount = DefaultSupplyCount;
+        private static int _pendingCurrentChapter;
+        private static int _pendingClueUnlockMask;
+        private static bool _hasPendingPlayerState;
+
+        // Restored per-instance copy so Awake/Start consumers can read saved state after ClearPendingTravelTransfer().
+        private int _savedPlayerCoins = DefaultPlayerCoins;
+        private int _savedSupplyCount = DefaultSupplyCount;
+        private int _savedCurrentChapter;
+        private int _savedClueUnlockMask;
+        private bool _hasSavedPlayerState;
 
         public static bool HasPendingTravelTransfer
         {
@@ -97,6 +111,77 @@ namespace Core.Presentation
             _pendingTravelSnapshot = null;
             _pendingTravelNode = -1;
             _pendingCrossRumors = 0;
+            _pendingPlayerCoins = DefaultPlayerCoins;
+            _pendingSupplyCount = DefaultSupplyCount;
+            _pendingCurrentChapter = 0;
+            _pendingClueUnlockMask = 0;
+            _hasPendingPlayerState = false;
+        }
+
+        public bool HasSavedPlayerState
+        {
+            get { return _hasSavedPlayerState; }
+        }
+
+        public int SavedPlayerCoins
+        {
+            get { return _savedPlayerCoins; }
+        }
+
+        public int SavedSupplyCount
+        {
+            get { return _savedSupplyCount; }
+        }
+
+        public int SavedCurrentChapter
+        {
+            get { return _savedCurrentChapter; }
+        }
+
+        public int SavedClueUnlockMask
+        {
+            get { return _savedClueUnlockMask; }
+        }
+
+        public int GetPendingOrSavedCoins()
+        {
+            if (_hasPendingPlayerState) return _pendingPlayerCoins;
+            if (_hasSavedPlayerState) return _savedPlayerCoins;
+            return DefaultPlayerCoins;
+        }
+
+        public int GetPendingOrSavedSupplies()
+        {
+            if (_hasPendingPlayerState) return _pendingSupplyCount;
+            if (_hasSavedPlayerState) return _savedSupplyCount;
+            return DefaultSupplyCount;
+        }
+
+        public void GetPendingOrSavedChapter(out int chapter, out int clueMask)
+        {
+            if (_hasPendingPlayerState)
+            {
+                chapter = _pendingCurrentChapter;
+                clueMask = _pendingClueUnlockMask;
+                return;
+            }
+            if (_hasSavedPlayerState)
+            {
+                chapter = _savedCurrentChapter;
+                clueMask = _savedClueUnlockMask;
+                return;
+            }
+            chapter = 0;
+            clueMask = 0;
+        }
+
+        public void SavePlayerMetaState(int coins, int supplies, int chapter, int clueMask)
+        {
+            _savedPlayerCoins = coins;
+            _savedSupplyCount = supplies;
+            _savedCurrentChapter = chapter;
+            _savedClueUnlockMask = clueMask;
+            _hasSavedPlayerState = true;
         }
 
         public int CrossVillageRumorCount
@@ -334,7 +419,21 @@ namespace Core.Presentation
                 }
                 _scheduler.SetActiveNode(targetNode);
                 _crossVillageRumorCount = _pendingCrossRumors;
+                if (_hasPendingPlayerState)
+                {
+                    _savedPlayerCoins = _pendingPlayerCoins;
+                    _savedSupplyCount = _pendingSupplyCount;
+                    _savedCurrentChapter = _pendingCurrentChapter;
+                    _savedClueUnlockMask = _pendingClueUnlockMask;
+                    _hasSavedPlayerState = true;
+                }
                 ClearPendingTravelTransfer();
+            }
+            else if (_world.Clock.Tick == 0L)
+            {
+                // Fresh campaign starts at 06:30 Dawn (safe daylight with living villagers waking up).
+                _world.Clock.RequestJump(390, JumpReason.None);
+                _scheduler.CatchUp(int.MaxValue);
             }
 
             _emptyChar = default(CharacterRecord);
@@ -396,6 +495,20 @@ namespace Core.Presentation
                         PresentationEvent evt = new PresentationEvent
                         {
                             Kind = PresentationEventKind.TravelCompleted,
+                            ActorCharIdx = SimCommands.PlayerActorId,
+                            TargetCharIdx = _scheduler.ActiveNode,
+                            AuxInt = _scheduler.ActiveNode,
+                            Value = 0f,
+                            WorldPos = Vector3.zero,
+                            SimTick = _world.Clock.Tick
+                        };
+                        _bus.Publish(in evt);
+                    }
+                    else if (completedReason == JumpReason.Rest)
+                    {
+                        PresentationEvent evt = new PresentationEvent
+                        {
+                            Kind = PresentationEventKind.RestCompleted,
                             ActorCharIdx = SimCommands.PlayerActorId,
                             TargetCharIdx = _scheduler.ActiveNode,
                             AuxInt = _scheduler.ActiveNode,
@@ -881,6 +994,15 @@ namespace Core.Presentation
 
         public bool StageTravelTransfer(int targetNodeIdx)
         {
+            int coins = _hasSavedPlayerState ? _savedPlayerCoins : DefaultPlayerCoins;
+            int supplies = _hasSavedPlayerState ? _savedSupplyCount : DefaultSupplyCount;
+            int chapter = _hasSavedPlayerState ? _savedCurrentChapter : 0;
+            int clueMask = _hasSavedPlayerState ? _savedClueUnlockMask : 0;
+            return StageTravelTransfer(targetNodeIdx, coins, supplies, chapter, clueMask);
+        }
+
+        public bool StageTravelTransfer(int targetNodeIdx, int playerCoins, int supplyCount, int currentChapter, int clueUnlockMask)
+        {
             InitializeIfNeeded();
             if (_world == null) return false;
             if (targetNodeIdx < 0 || targetNodeIdx >= _world.NodeCount) return false;
@@ -892,6 +1014,16 @@ namespace Core.Presentation
             _pendingTravelSnapshot.CaptureFrom(_world);
             _pendingTravelNode = targetNodeIdx;
             _pendingCrossRumors = _crossVillageRumorCount;
+            _pendingPlayerCoins = playerCoins;
+            _pendingSupplyCount = supplyCount;
+            _pendingCurrentChapter = currentChapter;
+            _pendingClueUnlockMask = clueUnlockMask;
+            _hasPendingPlayerState = true;
+            _savedPlayerCoins = playerCoins;
+            _savedSupplyCount = supplyCount;
+            _savedCurrentChapter = currentChapter;
+            _savedClueUnlockMask = clueUnlockMask;
+            _hasSavedPlayerState = true;
             return true;
         }
 
@@ -1111,6 +1243,308 @@ namespace Core.Presentation
                 return false;
             }
             return TacticalModifiers.IsKillLocked(_world, actor, target);
+        }
+
+        public float GetVillageEconomyMultiplier(int nodeIdx)
+        {
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount)
+            {
+                return 1f;
+            }
+            ref readonly WorldNodeRecord n = ref _world.Nodes[nodeIdx];
+            float supplyFactor = Mathf.Clamp((n.P2 - 65f) / 100f, -0.25f, 0.25f);
+            float stabilityFactor = Mathf.Clamp((n.Stability - 60f) / 200f, -0.15f, 0.20f);
+            float trustFactor = Mathf.Clamp(n.RepTrust / 250f, -0.20f, 0.20f);
+            float fearFactor = Mathf.Clamp(n.RepFear / 250f, 0f, 0.15f);
+            return Mathf.Clamp(1f + supplyFactor + stabilityFactor + trustFactor + fearFactor, 0.6f, 1.6f);
+        }
+
+        public void GetVillageStatusSummary(
+            int nodeIdx,
+            out float stability,
+            out bool inVacuum,
+            out int vacuumHours,
+            out int compromisedCount,
+            out int blockedGoalCount,
+            out int chronicleCount)
+        {
+            stability = 0f;
+            inVacuum = false;
+            vacuumHours = 0;
+            compromisedCount = 0;
+            blockedGoalCount = 0;
+            chronicleCount = 0;
+
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount)
+            {
+                return;
+            }
+
+            ref readonly WorldNodeRecord node = ref _world.Nodes[nodeIdx];
+            stability = node.Stability;
+            inVacuum = node.VacuumMinutes > 0;
+            vacuumHours = inVacuum ? (node.VacuumMinutes + 59) / 60 : 0;
+            chronicleCount = _world.Chronicle != null ? _world.Chronicle.Count : 0;
+
+            GetNodeCharacterRange(nodeIdx, out int start, out int end);
+            for (int c = start; c < end; c++)
+            {
+                ref readonly PlayerRelationRecord rel = ref _world.PlayerRelations[c];
+                if (rel.Bond == (byte)BondState.Compromised ||
+                    rel.Clue0 >= 0 || rel.Clue1 >= 0 || rel.Clue2 >= 0 || rel.Clue3 >= 0)
+                {
+                    compromisedCount++;
+                }
+
+                if (_world.Characters[c].Life == (byte)LifeState.Dead)
+                {
+                    continue;
+                }
+
+                ref readonly BlockedGoal g = ref _world.Goals[c];
+                if (g.GoalDefId >= 0 && g.Blocker != (byte)BlockerType.None && g.Status != (byte)GoalStatus.Done)
+                {
+                    blockedGoalCount++;
+                }
+            }
+        }
+
+        public bool TryFulfillBlockedGoal(int charIdx, int coinsAvailable, out int costCoins)
+        {
+            costCoins = 0;
+            if (_world == null || charIdx < 0 || charIdx >= _world.CharacterCount)
+            {
+                return false;
+            }
+
+            ref readonly CharacterRecord ch = ref _world.Characters[charIdx];
+            if (ch.Life == (byte)LifeState.Dead)
+            {
+                return false;
+            }
+
+            ref BlockedGoal g = ref _world.Goals[charIdx];
+            if (g.GoalDefId < 0 || g.Blocker == (byte)BlockerType.None || g.Status == (byte)GoalStatus.Done)
+            {
+                return false;
+            }
+
+            costCoins = g.FundsNeeded > 0 ? g.FundsNeeded : 10;
+            if (coinsAvailable < costCoins)
+            {
+                return false;
+            }
+
+            g.GoalDefId = -1;
+            g.Blocker = (byte)BlockerType.None;
+            g.Status = (byte)GoalStatus.Done;
+            g.FundsNeeded = 0;
+            g.Progress = 100f;
+
+            int ownerNode = ActiveNodeIndex;
+            for (int n = 0; n < _world.NodeCount; n++)
+            {
+                int ns = _world.Nodes[n].CharBlockStart;
+                if (ns >= 0 && charIdx >= ns && charIdx < ns + SimWorld.SlotsPerPlayableNode)
+                {
+                    ownerNode = n;
+                    break;
+                }
+            }
+
+            ref PlayerRelationRecord rel = ref _world.PlayerRelations[charIdx];
+            rel.TDeep = SimMath.Clamp(rel.TDeep + 18f, -100f, 100f);
+            rel.IInit = SimMath.Clamp(rel.IInit + 10f, -100f, 100f);
+            rel.LastInteractionTick = _world.Clock.Tick;
+
+            float repTrust = 0f;
+            if (ownerNode >= 0 && ownerNode < _world.NodeCount)
+            {
+                _world.Nodes[ownerNode].RepTrust = SimMath.Clamp(_world.Nodes[ownerNode].RepTrust + 6f, -100f, 100f);
+                repTrust = _world.Nodes[ownerNode].RepTrust;
+            }
+
+            rel.Bond = (byte)FriendshipModel.EvaluateBond(in ch, ref rel, repTrust, in _world.Config);
+
+            PresentationEvent evt = new PresentationEvent
+            {
+                Kind = PresentationEventKind.ActionCompleted,
+                ActorCharIdx = SimCommands.PlayerActorId,
+                TargetCharIdx = charIdx,
+                AuxInt = costCoins,
+                Value = rel.LastSFriend,
+                WorldPos = Vector3.zero,
+                SimTick = _world.Clock.Tick
+            };
+            _bus.Publish(in evt);
+            return true;
+        }
+
+        public void RestToMorning()
+        {
+            InitializeIfNeeded();
+            if (_world == null || _scheduler == null) return;
+            int min = _world.Clock.MinuteOfDay;
+            int target = 360; // 06:00 Dawn
+            int delta = min < target ? (target - min) : (1440 - min + target);
+            if (delta < 60) delta = 60;
+            if (delta > 720) delta = 720;
+            SimCommands.Rest(_scheduler, delta);
+        }
+
+        public int GetRoleHolderCharIdx(int nodeIdx)
+        {
+            InitializeIfNeeded();
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount) return -1;
+            ref readonly WorldNodeRecord node = ref _world.Nodes[nodeIdx];
+            if (node.LeaderId >= 0 && node.LeaderId < _world.CharacterCount)
+            {
+                ref readonly CharacterRecord ldr = ref _world.Characters[node.LeaderId];
+                if (ldr.CharacterId >= 0 && (LifeState)ldr.Life == LifeState.Alive)
+                {
+                    return node.LeaderId;
+                }
+            }
+
+            // Role-Based Casting fallback: pick highest-merit living resident as automatic heir.
+            GetNodeCharacterRange(nodeIdx, out int start, out int end);
+            int bestIdx = -1;
+            float bestScore = -9999f;
+            for (int c = start; c < end; c++)
+            {
+                ref readonly CharacterRecord ch = ref _world.Characters[c];
+                if (ch.CharacterId < 0 || (LifeState)ch.Life != LifeState.Alive) continue;
+                float score = ch.CBase + (100f - ch.Fear) * 0.25f + (ch.Profession == 0 ? 15f : 0f);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestIdx = c;
+                }
+            }
+            return bestIdx;
+        }
+
+        public int FindCompromisedWithEvidence(int nodeIdx, int minPlotProgress)
+        {
+            InitializeIfNeeded();
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount) return -1;
+            GetNodeCharacterRange(nodeIdx, out int start, out int end);
+            for (int c = start; c < end; c++)
+            {
+                if (_world.Characters[c].CharacterId < 0 || (LifeState)_world.Characters[c].Life != LifeState.Alive) continue;
+                ref readonly PlayerRelationRecord rel = ref _world.PlayerRelations[c];
+                if (rel.Bond == (byte)BondState.Compromised && rel.PlotProgress >= minPlotProgress)
+                {
+                    return c;
+                }
+            }
+            return -1;
+        }
+
+        public int FindCapturedCharacter(int nodeIdx)
+        {
+            InitializeIfNeeded();
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount) return -1;
+            GetNodeCharacterRange(nodeIdx, out int start, out int end);
+            for (int c = start; c < end; c++)
+            {
+                if (_world.Characters[c].CharacterId >= 0 && (LifeState)_world.Characters[c].Life == LifeState.Captured)
+                {
+                    return c;
+                }
+            }
+            return -1;
+        }
+
+        public bool RescueCapturedCharacter(int charIdx)
+        {
+            InitializeIfNeeded();
+            if (_world == null || charIdx < 0 || charIdx >= _world.CharacterCount) return false;
+            ref CharacterRecord ch = ref _world.Characters[charIdx];
+            if (ch.CharacterId < 0 || (LifeState)ch.Life != LifeState.Captured) return false;
+
+            ch.Life = (byte)LifeState.Alive;
+            ch.Fear = SimMath.Clamp(ch.Fear - 25f, 0f, 100f);
+            ref PlayerRelationRecord rel = ref _world.PlayerRelations[charIdx];
+            rel.TDeep = SimMath.Clamp(rel.TDeep + 25f, -100f, 100f);
+            rel.BFaith = SimMath.Clamp(rel.BFaith + 20f, 0f, 100f);
+            int owner = ActiveNodeIndex;
+            float repTrust = (owner >= 0 && owner < _world.NodeCount) ? _world.Nodes[owner].RepTrust : 0f;
+            rel.Bond = (byte)FriendshipModel.EvaluateBond(in ch, ref rel, repTrust, in _world.Config);
+            RecordChronicleEvent(20, owner, charIdx, 1);
+            return true;
+        }
+
+        public bool TryConfrontCompromised(int charIdx)
+        {
+            InitializeIfNeeded();
+            if (_world == null || charIdx < 0 || charIdx >= _world.CharacterCount) return false;
+            ref PlayerRelationRecord rel = ref _world.PlayerRelations[charIdx];
+            if (rel.Bond != (byte)BondState.Compromised) return false;
+            rel.Bond = (byte)BondState.Hostile;
+            rel.PlotProgress = 0;
+            rel.PPenalty = SimMath.Clamp(rel.PPenalty + 35f, 0f, 100f);
+            RecordChronicleEvent(21, ActiveNodeIndex, charIdx, 1);
+            return true;
+        }
+
+        public void ApplyVillageActionImpact(int nodeIdx, float dGov, float dSec, float dSup, float dHealth, float dInfo, float dUnder, float dTrust, float dFear)
+        {
+            InitializeIfNeeded();
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount) return;
+            ref WorldNodeRecord n = ref _world.Nodes[nodeIdx];
+            n.P0 = SimMath.Clamp(n.P0 + dGov, 0f, 100f);
+            n.P1 = SimMath.Clamp(n.P1 + dSec, 0f, 100f);
+            n.P2 = SimMath.Clamp(n.P2 + dSup, 0f, 100f);
+            n.P3 = SimMath.Clamp(n.P3 + dHealth, 0f, 100f);
+            n.P4 = SimMath.Clamp(n.P4 + dInfo, 0f, 100f);
+            n.P5 = SimMath.Clamp(n.P5 + dUnder, 0f, 100f);
+            n.RepTrust = SimMath.Clamp(n.RepTrust + dTrust, -100f, 100f);
+            n.RepFear = SimMath.Clamp(n.RepFear + dFear, 0f, 100f);
+            n.Stability = (n.P0 + n.P1 + n.P2 + n.P3 + n.P4 + (100f - n.P5)) / 6f;
+        }
+
+        public void RecordChronicleEvent(byte kind, int nodeIdx, int subjectId, int value)
+        {
+            InitializeIfNeeded();
+            if (_world == null || _world.Chronicle == null || _world.Chronicle.Entries == null) return;
+            WorldChronicle cr = _world.Chronicle;
+            if (cr.Entries.Length == 0) return;
+            int idx = cr.Head % cr.Entries.Length;
+            cr.Entries[idx] = new ChronicleEntry
+            {
+                Tick = _world.Clock.Tick,
+                Kind = kind,
+                Pad = 0,
+                Node = (short)nodeIdx,
+                SubjectId = subjectId,
+                Value = value
+            };
+            cr.Head = (idx + 1) % cr.Entries.Length;
+            if (cr.Count < cr.Entries.Length) cr.Count++;
+        }
+
+        public void SetEnding(byte endingId)
+        {
+            InitializeIfNeeded();
+            if (_world == null || _world.Chronicle == null) return;
+            _world.Chronicle.EndingId = endingId;
+        }
+
+        public bool GetLinkDanger(int nodeA, int nodeB, out int danger)
+        {
+            danger = 1;
+            if (_world == null || nodeA < 0 || nodeB < 0) return false;
+            for (int i = 0; i < _world.LinkCount; i++)
+            {
+                ref readonly WorldLink l = ref _world.Links[i];
+                if ((l.A == nodeA && l.B == nodeB) || (l.A == nodeB && l.B == nodeA))
+                {
+                    danger = l.Danger;
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

@@ -263,6 +263,46 @@ namespace Core.Presentation
             return true;
         }
 
+        public bool RecruitRig(CharacterViewRig rig, out int assignedSlot)
+        {
+            assignedSlot = -1;
+            if (rig == null || !rig.IsActive || rig.IsUnconscious || rig.IsDying) return false;
+            for (int i = 0; i < MaxPartySize; i++)
+            {
+                if (_slots[i] == rig)
+                {
+                    assignedSlot = i;
+                    return false; // Already in party
+                }
+            }
+
+            // Fill free companion slot first, otherwise replace slot 2 (keeping slot 0 player).
+            int target = -1;
+            for (int i = 1; i < MaxPartySize; i++)
+            {
+                if (_slots[i] == null || _isDead[i])
+                {
+                    target = i;
+                    break;
+                }
+            }
+            if (target < 0) target = MaxPartySize - 1;
+
+            CharacterViewRig previous = _slots[target];
+            if (previous != null && previous.Role == CharacterRole.Companion)
+            {
+                previous.Role = CharacterRole.Civilian;
+            }
+
+            rig.Role = CharacterRole.Companion;
+            _slots[target] = rig;
+            _isDowned[target] = false;
+            _isDead[target] = false;
+            _bleedoutRemaining[target] = 0f;
+            assignedSlot = target;
+            return true;
+        }
+
         public bool SwitchToNextAvailable()
         {
             for (int offset = 1; offset <= MaxPartySize; offset++)

@@ -226,6 +226,7 @@ namespace Core.Presentation
                 {
                     _sb.Append(" funds=").Append(g.FundsNeeded);
                 }
+                AppendGoalActionHint(_sb, (BlockerType)g.Blocker, g.FundsNeeded);
                 row.Label.text = _sb.ToString();
                 row.Root.SetActive(true);
             }
@@ -241,10 +242,15 @@ namespace Core.Presentation
 
         public void RenderTravelOverview(Text travelText, SimBridge bridge, Text statusHeader)
         {
-            RenderTravelOverview(travelText, bridge, statusHeader, 1);
+            RenderTravelOverview(travelText, bridge, statusHeader, 1, null);
         }
 
         public void RenderTravelOverview(Text travelText, SimBridge bridge, Text statusHeader, int selectedDestNode)
+        {
+            RenderTravelOverview(travelText, bridge, statusHeader, selectedDestNode, null);
+        }
+
+        public void RenderTravelOverview(Text travelText, SimBridge bridge, Text statusHeader, int selectedDestNode, ChapterTracker chapters)
         {
             if (statusHeader != null)
             {
@@ -268,6 +274,14 @@ namespace Core.Presentation
                 selectedDestNode = (active + 1) % Mathf.Max(1, nodes);
             }
 
+            if (chapters != null)
+            {
+                Core.Data.StoryChapterDef chDef = chapters.GetActiveChapterDef();
+                bool clueDone = chapters.IsChapterClueUnlocked(chapters.CurrentChapter);
+                _sb.Append("Story: ").Append(chDef.Title)
+                   .Append("  |  Clue: ").Append(clueDone ? "YES" : "NO").Append('\n');
+            }
+
             _sb.Append("Active: ").Append(Core.Data.StoryChapterCatalog.GetVillageName(active));
             _sb.Append("  |  Cross-Village Rumors: ").Append(bridge.CrossVillageRumorCount).Append('\n');
             _sb.Append("Target: ").Append(Core.Data.StoryChapterCatalog.GetVillageName(selectedDestNode)).Append("\n\n");
@@ -276,11 +290,38 @@ namespace Core.Presentation
             {
                 ref readonly WorldNodeRecord nr = ref bridge.GetNode(i);
                 int mins = (i == active) ? 0 : bridge.GetTravelMinutes(active, i);
+                bridge.GetVillageStatusSummary(
+                    i,
+                    out float stability,
+                    out bool inVacuum,
+                    out int vacuumHours,
+                    out int compromisedCount,
+                    out int blockedGoalCount,
+                    out int chronicleCount);
+                float econMul = bridge.GetVillageEconomyMultiplier(i);
+
                 _sb.Append(i == active ? "> " : (i == selectedDestNode ? "* " : "  "));
                 _sb.Append(Core.Data.StoryChapterCatalog.GetVillageName(i));
-                _sb.Append("  |  T:").Append(nr.RepTrust.ToString("0")).Append(" F:").Append(nr.RepFear.ToString("0"));
-                if (i == active) _sb.Append("  [HERE]\n");
-                else _sb.Append("  |  ").Append(mins).Append("m (").Append((mins / 60f).ToString("0.0")).Append("h)\n");
+                _sb.Append(" | T:").Append(nr.RepTrust.ToString("0")).Append(" F:").Append(nr.RepFear.ToString("0"));
+                _sb.Append(" | Stab:").Append(Mathf.RoundToInt(stability)).Append('%');
+                _sb.Append(" | Econ:x").Append(econMul.ToString("0.00"));
+                if (i == active) _sb.Append(" [HERE]\n");
+                else _sb.Append(" | ").Append(mins).Append("m (").Append((mins / 60f).ToString("0.0")).Append("h)\n");
+
+                _sb.Append("   P:").Append(Mathf.RoundToInt(nr.P0))
+                   .Append('/').Append(Mathf.RoundToInt(nr.P1))
+                   .Append('/').Append(Mathf.RoundToInt(nr.P2))
+                   .Append('/').Append(Mathf.RoundToInt(nr.P3))
+                   .Append('/').Append(Mathf.RoundToInt(nr.P4))
+                   .Append('/').Append(Mathf.RoundToInt(nr.P5));
+                _sb.Append(" | Comp:").Append(compromisedCount);
+                _sb.Append(" | Goals:").Append(blockedGoalCount);
+                _sb.Append(" | Chr:").Append(chronicleCount);
+                if (inVacuum)
+                {
+                    _sb.Append(" | VACUUM! ").Append(vacuumHours).Append('h');
+                }
+                _sb.Append('\n');
             }
 
             if (nodes >= 2)
@@ -294,6 +335,31 @@ namespace Core.Presentation
             }
 
             travelText.text = _sb.ToString();
+        }
+
+        private static void AppendGoalActionHint(StringBuilder sb, BlockerType blocker, int fundsNeeded)
+        {
+            switch (blocker)
+            {
+                case BlockerType.Funds:
+                    sb.Append(" [Solve: ").Append(fundsNeeded > 0 ? fundsNeeded : 10).Append("g]");
+                    break;
+                case BlockerType.Fear:
+                    sb.Append(" [Solve: Calm/Protect]");
+                    break;
+                case BlockerType.Intel:
+                    sb.Append(" [Solve: Eavesdrop/Clue]");
+                    break;
+                case BlockerType.Timing:
+                    sb.Append(" [Solve: Wait/Escort]");
+                    break;
+                case BlockerType.Waiting:
+                    sb.Append(" [Solve: Check Back]");
+                    break;
+                default:
+                    sb.Append(" [Solve]");
+                    break;
+            }
         }
 
         private static string LifeName(LifeState s)

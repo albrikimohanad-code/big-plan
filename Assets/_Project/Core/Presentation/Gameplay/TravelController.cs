@@ -16,10 +16,20 @@ namespace Core.Presentation
         public VillageLiveSyncController LiveSync;
         public SoundField Sound;
         public SaveLoadController SaveLoad;
+        public UniversalActionExecutor ActionExecutor;
+        public ChapterTracker Chapters;
 
         [Header("Scene Loading")]
         public bool LoadSceneOnTravel = true;
-        public string[] NodeSceneNames = new string[] { "Whitebox_Village01", "Whitebox_Village02" };
+        public string[] NodeSceneNames = new string[]
+        {
+            "Whitebox_Village01",
+            "Whitebox_Village02",
+            "Whitebox_Village03",
+            "Whitebox_Village04",
+            "Whitebox_Village05",
+            "Whitebox_Village06"
+        };
 
         private readonly PresentationEvent[] _eventScratch = new PresentationEvent[16];
         private int _lastBusTotal;
@@ -49,6 +59,14 @@ namespace Core.Presentation
             if (SaveLoad == null) SaveLoad = GetComponent<SaveLoadController>();
             if (SaveLoad == null) SaveLoad = GetComponentInParent<SaveLoadController>();
 
+            if (ActionExecutor == null) ActionExecutor = GetComponent<UniversalActionExecutor>();
+            if (ActionExecutor == null) ActionExecutor = GetComponentInParent<UniversalActionExecutor>();
+            if (ActionExecutor == null) ActionExecutor = FindSingle<UniversalActionExecutor>();
+
+            if (Chapters == null) Chapters = GetComponent<ChapterTracker>();
+            if (Chapters == null) Chapters = GetComponentInParent<ChapterTracker>();
+            if (Chapters == null) Chapters = FindSingle<ChapterTracker>();
+
             if (Bridge != null && Bridge.Bus != null)
             {
                 _lastBusTotal = Bridge.Bus.TotalPublished;
@@ -76,6 +94,36 @@ namespace Core.Presentation
 
             int mins = Bridge.GetTravelMinutes(Bridge.ActiveNodeIndex, targetNodeIdx);
             if (mins < 0) return false;
+
+            // Real road supply cost & deterministic ambush risk (anti-exploit from GDD matrix).
+            int fromNode = Bridge.ActiveNodeIndex;
+            Bridge.GetLinkDanger(fromNode, targetNodeIdx, out int danger);
+            int supplyCost = danger >= 3 ? 2 : 1;
+            SnapshotPlayerMeta(out int coins, out int supplies, out int chapter, out int clueMask);
+            if (ActionExecutor != null)
+            {
+                if (supplies >= supplyCost)
+                {
+                    ActionExecutor.TrySpendSupplies(supplyCost);
+                }
+                else
+                {
+                    ActionExecutor.TrySpendCoins(15);
+                }
+            }
+            ulong ambushRoll = DetRng.Hash(Bridge.World != null ? Bridge.World.Rng.WorldSeed : 1UL, targetNodeIdx, Bridge.Clock.Tick, 777);
+            bool ambushed = (danger >= 3 && (ambushRoll % 3UL) == 0UL);
+            if (ambushed && ActionExecutor != null)
+            {
+                ActionExecutor.TrySpendCoins(10);
+                GreyboxHud hud = FindSingle<GreyboxHud>();
+                if (hud != null) hud.ShowToast("Road ambush! Lost 10g traveling to " + Core.Data.StoryChapterCatalog.GetVillageName(targetNodeIdx));
+            }
+            else
+            {
+                GreyboxHud hud = FindSingle<GreyboxHud>();
+                if (hud != null) hud.ShowToast("Traveling (" + mins + "m, -" + supplyCost + " sup)...");
+            }
 
             if (!Bridge.CommandTravel(targetNodeIdx)) return false;
 
@@ -153,10 +201,20 @@ namespace Core.Presentation
                 }
             }
 
-            if (switchingScene && Bridge != null && Bridge.StageTravelTransfer(_destinationNode))
+            if (switchingScene && Bridge != null)
             {
-                SceneManager.LoadScene(targetScene);
-                return;
+                SnapshotPlayerMeta(out int coins, out int supplies, out int chapter, out int clueMask);
+                if (Bridge.StageTravelTransfer(_destinationNode, coins, supplies, chapter, clueMask))
+                {
+                    SceneManager.LoadScene(targetScene);
+                    return;
+                }
+            }
+
+            if (Bridge != null)
+            {
+                SnapshotPlayerMeta(out int coins, out int supplies, out int chapter, out int clueMask);
+                Bridge.SavePlayerMetaState(coins, supplies, chapter, clueMask);
             }
 
             if (LiveSync != null)
@@ -168,6 +226,34 @@ namespace Core.Presentation
             {
                 SaveLoad.RequestSaveAsync();
             }
+        }
+
+        private void SnapshotPlayerMeta(out int coins, out int supplies, out int chapter, out int clueMask)
+        {
+            if (ActionExecutor == null) ActionExecutor = GetComponent<UniversalActionExecutor>();
+            if (ActionExecutor == null) ActionExecutor = GetComponentInParent<UniversalActionExecutor>();
+            if (ActionExecutor == null) ActionExecutor = FindSingle<UniversalActionExecutor>();
+
+            if (Chapters == null) Chapters = GetComponent<ChapterTracker>();
+            if (Chapters == null) Chapters = GetComponentInParent<ChapterTracker>();
+            if (Chapters == null) Chapters = FindSingle<ChapterTracker>();
+
+            coins = ActionExecutor != null ? ActionExecutor.PlayerCoins : Bridge.GetPendingOrSavedCoins();
+            supplies = ActionExecutor != null ? ActionExecutor.SupplyCount : Bridge.GetPendingOrSavedSupplies();
+            if (Chapters != null)
+            {
+                Chapters.ExportState(out chapter, out clueMask);
+            }
+            else
+            {
+                Bridge.GetPendingOrSavedChapter(out chapter, out clueMask);
+            }
+        }
+
+        private static T FindSingle<T>() where T : Component
+        {
+            T[] all = FindObjectsByType<T>(FindObjectsInactive.Exclude);
+            return (all != null && all.Length > 0) ? all[0] : null;
         }
     }
 }

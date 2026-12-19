@@ -14,6 +14,7 @@ namespace Core.Presentation
         public const int MaxCrowds = 32;
         public const int MaxLanterns = 64;
         public const int MaxAlarms = 32;
+        public const int MaxRestricted = 16;
 
         public static readonly ShadowVolume[] Shadows = new ShadowVolume[MaxShadows];
         public static int ShadowCount { get; private set; }
@@ -35,6 +36,42 @@ namespace Core.Presentation
 
         public static readonly AlarmNode[] Alarms = new AlarmNode[MaxAlarms];
         public static int AlarmCount { get; private set; }
+
+        public static readonly RestrictedZone[] RestrictedZones = new RestrictedZone[MaxRestricted];
+        public static int RestrictedCount { get; private set; }
+
+        public static void RegisterRestricted(RestrictedZone z)
+        {
+            if (z == null || RestrictedCount >= MaxRestricted) return;
+            for (int i = 0; i < RestrictedCount; i++) if (RestrictedZones[i] == z) return;
+            RestrictedZones[RestrictedCount++] = z;
+        }
+
+        public static void UnregisterRestricted(RestrictedZone z)
+        {
+            for (int i = 0; i < RestrictedCount; i++)
+            {
+                if (RestrictedZones[i] == z)
+                {
+                    RestrictedZones[i] = RestrictedZones[--RestrictedCount];
+                    RestrictedZones[RestrictedCount] = null;
+                    return;
+                }
+            }
+        }
+
+        public static bool IsPointRestricted(Vector3 worldPos)
+        {
+            for (int i = 0; i < RestrictedCount; i++)
+            {
+                RestrictedZone z = RestrictedZones[i];
+                if (z != null && z.isActiveAndEnabled && z.ContainsPoint(worldPos))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         public static void RegisterAlarm(AlarmNode a)
         {

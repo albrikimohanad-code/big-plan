@@ -237,6 +237,8 @@ namespace Core.Simulation
                 MixI16(ref h, c.Zone);
                 MixU16(ref h, c.CellX);
                 MixU16(ref h, c.CellZ);
+                MixU8(ref h, c.FamilyId);
+                MixU8(ref h, c.CurrentAction);
                 MixU8(ref h, c.RumorCount);
                 MixU8(ref h, c.MemoryCount);
                 MixI32(ref h, c.DeprivedTicks);

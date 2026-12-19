@@ -50,7 +50,10 @@ namespace Core.Presentation
         private readonly ushort[] _lastCellX = new ushort[CharacterViewPool.Capacity];
         private readonly ushort[] _lastCellZ = new ushort[CharacterViewPool.Capacity];
         private readonly bool[] _hasSyncedCell = new bool[CharacterViewPool.Capacity];
+        private readonly Vector3[] _zoneAnchors = new Vector3[SimZones.ZoneCount];
+        private readonly bool[] _zoneHasAnchor = new bool[SimZones.ZoneCount];
         private readonly PresentationEvent[] _eventScratch = new PresentationEvent[32];
+        private bool _zoneAnchorsCached;
 
         private int _syncedCount;
         private int _activeCharStart;
@@ -111,6 +114,7 @@ namespace Core.Presentation
             }
 
             RefreshWorldBoundsFromNavMesh();
+            CacheZoneAnchors();
             ClearTables();
         }
 
@@ -253,6 +257,7 @@ namespace Core.Presentation
             int nodeCharSpan = Mathf.Min(CharacterViewPool.Capacity, nodeEnd - nodeStart);
 
             Pool.PrewarmIfNeeded();
+            CacheZoneAnchors();
 
             int mapped = 0;
             for (int s = 0; s < CharacterViewPool.Capacity; s++)
@@ -269,6 +274,18 @@ namespace Core.Presentation
                 {
                     _charToPoolSlot[local] = s;
                     _poolSlotToChar[s] = c;
+                    if (rig.Role == CharacterRole.Civilian && !rig.IsConversing && Bridge != null && Bridge.IsInitialized && c >= 0 && c < Bridge.CharacterCount)
+                    {
+                        ref readonly CharacterRecord ch = ref Bridge.GetCharacter(c);
+                        if (ch.CharacterId >= 0 && (LifeState)ch.Life == LifeState.Alive)
+                        {
+                            Vector3 warpPos = SampleCharacterWorldPos(in ch);
+                            WarpRigToPosition(rig, warpPos);
+                            _hasSyncedCell[s] = true;
+                            _lastCellX[s] = ch.CellX;
+                            _lastCellZ[s] = ch.CellZ;
+                        }
+                    }
                     mapped++;
                 }
                 else if (rig.Role == CharacterRole.Civilian)
@@ -290,11 +307,7 @@ namespace Core.Presentation
                 }
 
                 int globalCharIdx = _activeCharStart + nextLocal;
-                Vector3 spawnPos = ComputeFallbackPosition(nextLocal);
-                if (NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
-                {
-                    spawnPos = hit.position;
-                }
+                Vector3 spawnPos = ResolveCharWorldPos(globalCharIdx, nextLocal, out bool fromSimCell, out ushort cellX, out ushort cellZ);
 
                 CharacterViewRig acquired = Pool.Acquire(
                     CharacterRole.Civilian,
@@ -310,11 +323,19 @@ namespace Core.Presentation
                     break;
                 }
 
+                WarpRigToPosition(acquired, spawnPos);
+
                 int slot = acquired.PoolIndex;
                 if (slot >= 0 && slot < CharacterViewPool.Capacity)
                 {
                     _charToPoolSlot[nextLocal] = slot;
                     _poolSlotToChar[slot] = globalCharIdx;
+                    if (fromSimCell)
+                    {
+                        _hasSyncedCell[slot] = true;
+                        _lastCellX[slot] = cellX;
+                        _lastCellZ[slot] = cellZ;
+                    }
                     mapped++;
                 }
                 nextLocal++;
@@ -336,6 +357,7 @@ namespace Core.Presentation
             {
                 RebuildSlotMap();
             }
+            CacheZoneAnchors();
 
             int simCount = Bridge.CharacterCount;
             int updated = 0;
@@ -351,7 +373,7 @@ namespace Core.Presentation
                 {
                     continue;
                 }
-                SyncSingleRig(s, c, rig, false);
+                SyncSingleRig(s, c, rig, false, true);
                 updated++;
             }
 
@@ -371,6 +393,7 @@ namespace Core.Presentation
             {
                 RebuildSlotMap();
             }
+            CacheZoneAnchors();
 
             PollBusEvents();
 
@@ -402,7 +425,7 @@ namespace Core.Presentation
                     if (now >= _nextOnScreenTime[s])
                     {
                         _nextOnScreenTime[s] = now + OnScreenRefreshInterval;
-                        SyncSingleRig(s, c, rig, true);
+                        SyncSingleRig(s, c, rig, true, false);
                         onScreenUpdated++;
                     }
                 }
@@ -434,7 +457,7 @@ namespace Core.Presentation
                 if (!IsOnScreen(cam, rig.transform.position) && now >= _nextOffScreenTime[s])
                 {
                     _nextOffScreenTime[s] = now + OffScreenRefreshInterval;
-                    SyncSingleRig(s, c, rig, true);
+                    SyncSingleRig(s, c, rig, true, false);
                     offScreenUpdated++;
                 }
             }
@@ -458,12 +481,37 @@ namespace Core.Presentation
             _lastPublishedSeen = total;
 
             bool needsFullSync = false;
+            bool resetGuards = false;
             for (int i = 0; i < copied; i++)
             {
                 PresentationEventKind kind = _eventScratch[i].Kind;
-                if (kind == PresentationEventKind.LoadCompleted || kind == PresentationEventKind.DefeatJumpCompleted)
+                if (kind == PresentationEventKind.LoadCompleted ||
+                    kind == PresentationEventKind.DefeatJumpCompleted ||
+                    kind == PresentationEventKind.RestCompleted ||
+                    kind == PresentationEventKind.TravelCompleted)
                 {
                     needsFullSync = true;
+                }
+                if (kind == PresentationEventKind.RestCompleted)
+                {
+                    resetGuards = true;
+                }
+            }
+
+            if (resetGuards)
+            {
+                SoundField sf = SoundField.Instance;
+                if (sf != null)
+                {
+                    int gCount = sf.RegisteredGuardCount;
+                    for (int g = 0; g < gCount; g++)
+                    {
+                        GuardAwarenessController guard = sf.GetGuard(g);
+                        if (guard != null)
+                        {
+                            guard.ResetAwarenessAfterTimeJump();
+                        }
+                    }
                 }
             }
 
@@ -473,7 +521,7 @@ namespace Core.Presentation
             }
         }
 
-        private void SyncSingleRig(int poolSlot, int charIdx, CharacterViewRig rig, bool allowPathEnqueue)
+        private void SyncSingleRig(int poolSlot, int charIdx, CharacterViewRig rig, bool allowPathEnqueue, bool warpPosition)
         {
             ref readonly CharacterRecord ch = ref Bridge.GetCharacter(charIdx);
             if (ch.CharacterId < 0)
@@ -527,28 +575,42 @@ namespace Core.Presentation
                     break;
             }
 
-            // One-way sim position sync strictly for non-party, living, non-bound civilians when cell changes.
-            if (allowPathEnqueue &&
-                rig.Role == CharacterRole.Civilian &&
+            // Sole source of truth: sync non-party, living, non-conversing civilians directly to sim CellX/CellZ.
+            if (rig.Role == CharacterRole.Civilian &&
                 life == LifeState.Alive &&
-                !rig.IsConversing &&
-                rig.NavAgent != null &&
-                rig.NavAgent.isActiveAndEnabled &&
-                rig.NavAgent.isOnNavMesh)
+                !rig.IsConversing)
             {
-                bool changed = !_hasSyncedCell[poolSlot] || _lastCellX[poolSlot] != ch.CellX || _lastCellZ[poolSlot] != ch.CellZ;
-                if (changed)
+                if (warpPosition)
                 {
                     _hasSyncedCell[poolSlot] = true;
                     _lastCellX[poolSlot] = ch.CellX;
                     _lastCellZ[poolSlot] = ch.CellZ;
 
-                    Vector3 targetPos = CellToWorld(ch.CellX, ch.CellZ);
-                    Vector3 diff = targetPos - rig.transform.position;
-                    diff.y = 0f;
-                    if (diff.sqrMagnitude >= 2.25f)
+                    Vector3 targetPos = SampleCharacterWorldPos(in ch);
+                    WarpRigToPosition(rig, targetPos);
+                }
+                else if (allowPathEnqueue &&
+                    rig.NavAgent != null &&
+                    rig.NavAgent.isActiveAndEnabled &&
+                    rig.NavAgent.isOnNavMesh)
+                {
+                    float speed = ResolveActionSpeed((ActionId)ch.CurrentAction);
+                    if (Mathf.Abs(rig.NavAgent.speed - speed) > 0.05f)
                     {
-                        if (PathBudget != null)
+                        rig.NavAgent.speed = speed;
+                    }
+
+                    bool changed = !_hasSyncedCell[poolSlot] || _lastCellX[poolSlot] != ch.CellX || _lastCellZ[poolSlot] != ch.CellZ;
+                    if (changed)
+                    {
+                        _hasSyncedCell[poolSlot] = true;
+                        _lastCellX[poolSlot] = ch.CellX;
+                        _lastCellZ[poolSlot] = ch.CellZ;
+
+                        Vector3 targetPos = SampleCharacterWorldPos(in ch);
+                        Vector3 diff = targetPos - rig.transform.position;
+                        diff.y = 0f;
+                        if (diff.sqrMagnitude >= 0.16f && PathBudget != null)
                         {
                             PathBudget.Enqueue(rig.NavAgent, targetPos);
                         }
@@ -568,6 +630,178 @@ namespace Core.Presentation
             }
             Vector3 vp = cam.WorldToViewportPoint(worldPos);
             return vp.z > 0f && vp.x >= -0.05f && vp.x <= 1.05f && vp.y >= -0.05f && vp.y <= 1.05f;
+        }
+
+        private Vector3 ResolveCharWorldPos(int globalCharIdx, int fallbackLocal, out bool fromSimCell, out ushort cellX, out ushort cellZ)
+        {
+            if (Bridge != null && Bridge.IsInitialized && globalCharIdx >= 0 && globalCharIdx < Bridge.CharacterCount)
+            {
+                ref readonly CharacterRecord ch = ref Bridge.GetCharacter(globalCharIdx);
+                if (ch.CharacterId >= 0)
+                {
+                    fromSimCell = true;
+                    cellX = ch.CellX;
+                    cellZ = ch.CellZ;
+                    return SampleCharacterWorldPos(in ch);
+                }
+            }
+
+            fromSimCell = false;
+            cellX = 0;
+            cellZ = 0;
+            Vector3 fallback = ComputeFallbackPosition(fallbackLocal);
+            if (NavMesh.SamplePosition(fallback, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+            {
+                return hit.position;
+            }
+            return fallback;
+        }
+
+        public void CacheZoneAnchors()
+        {
+            for (int i = 0; i < SimZones.ZoneCount; i++)
+            {
+                _zoneHasAnchor[i] = false;
+                _zoneAnchors[i] = ActivePlayableCenter;
+            }
+
+            _zoneAnchors[SimZones.ZonePlaza] = ActivePlayableCenter;
+            _zoneHasAnchor[SimZones.ZonePlaza] = true;
+
+            for (int i = 0; i < FamilyHomeRegistry.HomeCount; i++)
+            {
+                FamilyHomeZone hz = FamilyHomeRegistry.Homes[i];
+                if (hz != null && hz.FamilyId >= 0 && hz.FamilyId < SimZones.FamilyCount)
+                {
+                    _zoneAnchors[hz.FamilyId] = hz.transform.position;
+                    _zoneHasAnchor[hz.FamilyId] = true;
+                }
+            }
+
+            for (int i = 0; i < ActivityRegistry.ZoneCount; i++)
+            {
+                ActivityZone az = ActivityRegistry.Zones[i];
+                if (az == null) continue;
+                int zId = -1;
+                switch (az.Kind)
+                {
+                    case ActivityKind.Work: zId = SimZones.ZoneWork; break;
+                    case ActivityKind.MarketBuy: zId = SimZones.ZoneMarketBuy; break;
+                    case ActivityKind.MarketSell: zId = SimZones.ZoneMarketSell; break;
+                    case ActivityKind.BlackMarket: zId = SimZones.ZoneBlackMarket; break;
+                    case ActivityKind.RestInn: zId = SimZones.ZoneRestInn; break;
+                }
+                if (zId >= 0 && zId < SimZones.ZoneCount)
+                {
+                    _zoneAnchors[zId] = az.transform.position;
+                    _zoneHasAnchor[zId] = true;
+                }
+            }
+
+            _zoneAnchorsCached = true;
+        }
+
+        public Vector3 SampleCharacterWorldPos(in CharacterRecord ch)
+        {
+            if (!_zoneAnchorsCached)
+            {
+                CacheZoneAnchors();
+            }
+
+            Vector3 gridPos = CellToWorld(ch.CellX, ch.CellZ);
+            int zId = ch.Zone;
+            Vector3 desired = gridPos;
+
+            if (zId >= 0 && zId < SimZones.ZoneCount && _zoneHasAnchor[zId])
+            {
+                SimZones.GetZoneCenterCell(zId, out ushort zcx, out ushort zcz);
+                int dx = ch.CellX - zcx;
+                int dz = ch.CellZ - zcz;
+                int maxDelta = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz));
+
+                if (maxDelta <= 6)
+                {
+                    Vector3 zonePos = _zoneAnchors[zId] + new Vector3(dx * 0.72f, 0f, dz * 0.72f);
+                    zonePos.y = 0f;
+                    if (maxDelta <= 2)
+                    {
+                        desired = zonePos;
+                    }
+                    else
+                    {
+                        float t = (maxDelta - 2) / 4f;
+                        desired = Vector3.Lerp(zonePos, gridPos, t);
+                    }
+                }
+            }
+
+            desired.x = Mathf.Clamp(desired.x, ActivePlayableMinX, ActivePlayableMaxX);
+            desired.z = Mathf.Clamp(desired.z, ActivePlayableMinZ, ActivePlayableMaxZ);
+            desired.y = 0f;
+
+            if (NavMesh.SamplePosition(desired, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+            {
+                return hit.position;
+            }
+            if (NavMesh.SamplePosition(desired, out hit, 6.0f, NavMesh.AllAreas))
+            {
+                return hit.position;
+            }
+            return desired;
+        }
+
+        private static float ResolveActionSpeed(ActionId action)
+        {
+            switch (action)
+            {
+                case ActionId.Flee: return 2.9f;
+                case ActionId.Hide: return 2.3f;
+                case ActionId.Patrol: return 1.8f;
+                case ActionId.Work:
+                case ActionId.Eat:
+                case ActionId.Drink:
+                case ActionId.Forage:
+                case ActionId.StealFood:
+                case ActionId.PursueGoal: return 1.75f;
+                case ActionId.Socialize:
+                case ActionId.Gossip: return 1.35f;
+                default: return 1.2f;
+            }
+        }
+
+        private static Vector3 SampleCellWorldPos(ushort cellX, ushort cellZ)
+        {
+            Vector3 pos = CellToWorld(cellX, cellZ);
+            if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+            {
+                return hit.position;
+            }
+            if (NavMesh.SamplePosition(pos, out hit, 6.0f, NavMesh.AllAreas))
+            {
+                return hit.position;
+            }
+            return pos;
+        }
+
+        private static void WarpRigToPosition(CharacterViewRig rig, Vector3 pos)
+        {
+            if (rig == null)
+            {
+                return;
+            }
+            NavMeshAgent agent = rig.NavAgent;
+            if (agent != null && agent.isActiveAndEnabled)
+            {
+                if (agent.hasPath)
+                {
+                    agent.ResetPath();
+                }
+                agent.Warp(pos);
+            }
+            else
+            {
+                rig.transform.position = pos;
+            }
         }
 
         private static Vector3 CellToWorld(ushort cellX, ushort cellZ)

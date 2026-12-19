@@ -1,4 +1,5 @@
 using Core.Data;
+using Core.Simulation;
 using UnityEngine;
 
 namespace Core.Presentation
@@ -52,6 +53,39 @@ namespace Core.Presentation
         public CharacterViewPool Pool;
         public SoundField Sound;
         public SocialWebController Investigation;
+        public ChapterTracker Chapters;
+        public CampaignGameLoop CampaignLoop;
+        public GreyboxHud Hud;
+
+        public bool TrySpendCoins(int amount)
+        {
+            if (amount <= 0) return true;
+            if (PlayerCoins < amount) return false;
+            PlayerCoins -= amount;
+            return true;
+        }
+
+        public bool TrySpendSupplies(int amount)
+        {
+            if (amount <= 0) return true;
+            if (SupplyCount < amount) return false;
+            SupplyCount -= amount;
+            return true;
+        }
+
+        private void EnsureLoopRefs()
+        {
+            if (CampaignLoop == null) CampaignLoop = GetComponent<CampaignGameLoop>();
+            if (CampaignLoop == null) CampaignLoop = GetComponentInParent<CampaignGameLoop>();
+            if (Hud == null) Hud = GetComponent<GreyboxHud>();
+            if (Hud == null) Hud = GetComponentInParent<GreyboxHud>();
+        }
+
+        private void Toast(string msg)
+        {
+            EnsureLoopRefs();
+            if (Hud != null) Hud.ShowToast(msg);
+        }
 
         private UniversalActionId _selectedAction = UniversalActionId.SimpleTakedown;
         private CharacterViewRig _draggedRig;
@@ -65,6 +99,8 @@ namespace Core.Presentation
         private int _channelCompanionSlot = -1;
         private bool _isCrowdBlended;
         private ActionFailureReason _lastFailureReason;
+        private bool _walletRestored;
+        private bool _chapterRestored;
         public int PlayerCoins = 25;
         public int SupplyCount = 2;
 
@@ -126,6 +162,55 @@ namespace Core.Presentation
 
             if (Investigation == null) Investigation = GetComponent<SocialWebController>();
             if (Investigation == null) Investigation = GetComponentInParent<SocialWebController>();
+
+            EnsureChaptersRef();
+            RestoreSavedPlayerMetaIfNeeded();
+        }
+
+        private void Start()
+        {
+            EnsureChaptersRef();
+            RestoreSavedPlayerMetaIfNeeded();
+        }
+
+        public void SetPlayerWallet(int coins, int supplies)
+        {
+            PlayerCoins = Mathf.Max(0, coins);
+            SupplyCount = Mathf.Max(0, supplies);
+            _walletRestored = true;
+        }
+
+        private void EnsureChaptersRef()
+        {
+            if (Chapters != null) return;
+            Chapters = GetComponent<ChapterTracker>();
+            if (Chapters == null) Chapters = GetComponentInParent<ChapterTracker>();
+            if (Chapters == null && Investigation != null) Chapters = Investigation.GetComponent<ChapterTracker>();
+        }
+
+        private void RestoreSavedPlayerMetaIfNeeded()
+        {
+            if (_walletRestored && _chapterRestored) return;
+            if (Bridge == null) Bridge = SimBridge.Instance;
+            if (Bridge == null || !Bridge.HasSavedPlayerState) return;
+
+            if (!_walletRestored)
+            {
+                PlayerCoins = Mathf.Max(0, Bridge.SavedPlayerCoins);
+                SupplyCount = Mathf.Max(0, Bridge.SavedSupplyCount);
+                _walletRestored = true;
+            }
+            if (!_chapterRestored && Chapters != null)
+            {
+                Chapters.ImportState(Bridge.SavedCurrentChapter, Bridge.SavedClueUnlockMask);
+                _chapterRestored = true;
+            }
+        }
+
+        private float GetActiveEconomyMultiplier()
+        {
+            if (Bridge == null || !Bridge.IsInitialized) return 1f;
+            return Bridge.GetVillageEconomyMultiplier(Bridge.ActiveNodeIndex);
         }
 
         public void SelectAction(UniversalActionId id)
@@ -205,15 +290,27 @@ namespace Core.Presentation
                     else
                     {
                         Vector3 checkPos = actor != null ? actor.transform.position : transform.position;
-                        ActivityZone zone = ActivityRegistry.FindNearest(checkPos, ActivityZone.DefaultInteractRange);
-                        if (zone != null && ctx.Label == zone.GetPromptLabel())
+                        if (actor != null && actor.IsHidden)
                         {
-                            TryExecuteActivityZone(actor, zone);
+                            actor.SetHidden(false);
+                            Toast("Exited hiding.");
+                        }
+                        else if (TryExecuteNearestPropOrSocial(actor, checkPos, ctx.Label))
+                        {
+                            // Handled by VillageInteractable / RoleHolder / Civilian social loop.
                         }
                         else
                         {
-                            _selectedAction = ctx.Action;
-                            TryExecuteAction(actor, ctx.Action, ctx.WorldPos, -1, false, out _lastFailureReason);
+                            ActivityZone zone = ActivityRegistry.FindNearest(checkPos, ActivityZone.DefaultInteractRange);
+                            if (zone != null && ctx.Label == zone.GetPromptLabel(GetActiveEconomyMultiplier()))
+                            {
+                                TryExecuteActivityZone(actor, zone);
+                            }
+                            else
+                            {
+                                _selectedAction = ctx.Action;
+                                TryExecuteAction(actor, ctx.Action, ctx.WorldPos, -1, false, out _lastFailureReason);
+                            }
                         }
                     }
                 }
@@ -231,6 +328,15 @@ namespace Core.Presentation
         {
             target = default(ContextualPromptTarget);
             Vector3 actorPos = actor != null ? actor.transform.position : (Motor != null ? Motor.ActivePosition : transform.position);
+
+            if (actor != null && actor.IsHidden)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.ShadowOrCrowdBlend;
+                target.WorldPos = actorPos;
+                target.Label = "[F] Exit Hide";
+                return true;
+            }
 
             if (_draggedRig != null)
             {
@@ -269,7 +375,14 @@ namespace Core.Presentation
             {
                 target.Valid = true;
                 target.WorldPos = body.transform.position;
-                if (!body.IsBound && _selectedAction == UniversalActionId.BindAndGag)
+                EnsureLoopRefs();
+                bool isTargetBody = CampaignLoop != null && body.CharIdx == CampaignLoop.CurrentRoleHolderCharIdx;
+                if (isTargetBody)
+                {
+                    target.Action = UniversalActionId.Eavesdrop;
+                    target.Label = "[F] Search Body (Clue)";
+                }
+                else if (!body.IsBound && _selectedAction == UniversalActionId.BindAndGag)
                 {
                     target.Action = UniversalActionId.BindAndGag;
                     target.Label = "[F] Bind & Gag";
@@ -314,6 +427,49 @@ namespace Core.Presentation
                 return true;
             }
 
+            VillageInteractable prop = VillageInteractableRegistry.FindNearest(actorPos, VillageInteractable.DefaultInteractRange, true);
+            if (prop != null)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.ShadowOrCrowdBlend;
+                target.WorldPos = prop.transform.position;
+                target.Label = prop.GetPromptLabel();
+                return true;
+            }
+
+            CharacterViewRig civ = FindNearestLivingCivilian(actorPos, 2.8f, actor);
+            if (civ != null && Bridge != null && Bridge.IsInitialized && civ.CharIdx >= 0 && civ.CharIdx < Bridge.CharacterCount)
+            {
+                EnsureLoopRefs();
+                ref readonly PlayerRelationRecord rel = ref Bridge.GetPlayerRelation(civ.CharIdx);
+                ref readonly BlockedGoal goal = ref Bridge.GetGoal(civ.CharIdx);
+                bool isTarget = CampaignLoop != null && civ.CharIdx == CampaignLoop.CurrentRoleHolderCharIdx;
+                target.Valid = true;
+                target.Action = UniversalActionId.ShadowOrCrowdBlend;
+                target.WorldPos = civ.transform.position;
+                if (rel.Bond == (byte)BondState.Compromised && rel.PlotProgress >= 25)
+                {
+                    target.Label = "[F] Confront Traitor";
+                }
+                else if (rel.Bond == (byte)BondState.Friend)
+                {
+                    target.Label = "[F] Recruit to Party";
+                }
+                else if (goal.Status == (byte)GoalStatus.Blocked && goal.Blocker != (byte)BlockerType.None)
+                {
+                    target.Label = "[F] Help Goal";
+                }
+                else if (isTarget)
+                {
+                    target.Label = "[F] Question Target (Clue)";
+                }
+                else
+                {
+                    target.Label = "[F] Talk (+Trust)";
+                }
+                return true;
+            }
+
             CharacterViewRig speaker = FindNearestConversingRig(actorPos, EavesdropRange);
             if (speaker != null)
             {
@@ -340,7 +496,7 @@ namespace Core.Presentation
                 target.Valid = true;
                 target.Action = UniversalActionId.ShadowOrCrowdBlend;
                 target.WorldPos = activity.transform.position;
-                target.Label = activity.GetPromptLabel();
+                target.Label = activity.GetPromptLabel(GetActiveEconomyMultiplier());
                 return true;
             }
 
@@ -351,30 +507,51 @@ namespace Core.Presentation
         {
             if (zone == null) return false;
             int actorIdx = actor != null ? actor.CharIdx : GetActiveCharIdx();
+            float econMul = GetActiveEconomyMultiplier();
 
             switch (zone.Kind)
             {
                 case ActivityKind.Work:
-                    PlayerCoins += Mathf.Max(1, zone.CoinDelta);
+                    int pay = Mathf.Max(1, zone.ComputeEffectiveCoinDelta(econMul));
+                    PlayerCoins += pay;
+                    if (Bridge != null) Bridge.ApplyVillageActionImpact(Bridge.ActiveNodeIndex, 0.5f, 0f, 2f, 0f, 0f, 0f, 1.5f, 0f);
+                    Toast("Worked shift (+" + pay + "g)");
                     PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, PlayerCoins, zone.transform.position);
                     return true;
 
                 case ActivityKind.MarketBuy:
-                    int cost = Mathf.Abs(zone.CoinDelta > 0 ? zone.CoinDelta : 10);
-                    if (PlayerCoins < cost) return false;
+                    int cost = Mathf.Max(1, Mathf.Abs(zone.ComputeEffectiveCoinDelta(econMul)));
+                    if (PlayerCoins < cost) { Toast("Need " + cost + "g to buy supplies."); return false; }
                     PlayerCoins -= cost;
                     SupplyCount += Mathf.Max(1, zone.SupplyDelta > 0 ? zone.SupplyDelta : 1);
+                    Toast("Bought supplies (-" + cost + "g, +1 Sup)");
                     PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, PlayerCoins, zone.transform.position);
                     return true;
 
                 case ActivityKind.MarketSell:
-                    if (SupplyCount <= 0) return false;
+                    if (SupplyCount <= 0) { Toast("No supplies to sell."); return false; }
                     SupplyCount--;
-                    PlayerCoins += Mathf.Max(1, zone.CoinDelta > 0 ? zone.CoinDelta : 12);
+                    int gain = Mathf.Max(1, zone.ComputeEffectiveCoinDelta(econMul));
+                    PlayerCoins += gain;
+                    Toast("Sold supplies (+" + gain + "g, -1 Sup)");
                     PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, PlayerCoins, zone.transform.position);
                     return true;
 
                 case ActivityKind.BlackMarket:
+                    EnsureChaptersRef();
+                    EnsureLoopRefs();
+                    if (CampaignLoop != null)
+                    {
+                        CampaignLoop.UnlockCurrentChapterClue(ClueAccessPath.AllyOrBlackMarket, "Black Market");
+                    }
+                    else if (Chapters != null)
+                    {
+                        Chapters.UnlockClue(Chapters.CurrentChapter, ClueAccessPath.AllyOrBlackMarket);
+                    }
+                    if (Bridge != null)
+                    {
+                        Bridge.ApplyVillageActionImpact(Bridge.ActiveNodeIndex, -1f, -2f, 2f, 0f, 3f, 4f, -1f, 2f);
+                    }
                     if (Investigation != null)
                     {
                         Investigation.RecordIntel(actorIdx, -1, zone.transform.position, Bridge != null ? Bridge.Clock.Tick : 0L);
@@ -399,6 +576,184 @@ namespace Core.Presentation
                     PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)zone.Kind, zone.RestMinutes, zone.transform.position);
                     return true;
             }
+            return false;
+        }
+
+        private CharacterViewRig FindNearestLivingCivilian(Vector3 pos, float maxDist, CharacterViewRig exclude)
+        {
+            if (Pool == null) return null;
+            float bestSq = maxDist * maxDist;
+            CharacterViewRig best = null;
+            for (int i = 0; i < CharacterViewPool.Capacity; i++)
+            {
+                CharacterViewRig r = Pool.GetRig(i);
+                if (r == null || !r.IsActive || r == exclude || r.Role != CharacterRole.Civilian) continue;
+                if (r.IsUnconscious || r.IsDying || r.IsHidden || r.IsBound) continue;
+                Vector3 d = r.transform.position - pos;
+                d.y = 0f;
+                float dSq = d.sqrMagnitude;
+                if (dSq <= bestSq)
+                {
+                    bestSq = dSq;
+                    best = r;
+                }
+            }
+            return best;
+        }
+
+        private bool TryExecuteNearestPropOrSocial(CharacterViewRig actor, Vector3 checkPos, string ctxLabel)
+        {
+            EnsureLoopRefs();
+            int actorIdx = actor != null ? actor.CharIdx : GetActiveCharIdx();
+
+            CharacterViewRig body = FindNearestUnconsciousRig(checkPos, DragPickupRange);
+            if (body != null && ctxLabel == "[F] Search Body (Clue)")
+            {
+                if (CampaignLoop != null)
+                {
+                    CampaignLoop.UnlockCurrentChapterClue(ClueAccessPath.BodyOrHome, "Target Body");
+                }
+                PublishEvent(PresentationEventKind.IntelCaptured, actorIdx, body.CharIdx, 0, 1f, body.transform.position);
+                return true;
+            }
+
+            VillageInteractable prop = VillageInteractableRegistry.FindNearest(checkPos, VillageInteractable.DefaultInteractRange, true);
+            if (prop != null && ctxLabel == prop.GetPromptLabel())
+            {
+                switch (prop.Kind)
+                {
+                    case VillageInteractableKind.ClueChest:
+                        prop.IsConsumed = true;
+                        PlayerCoins += 20;
+                        if (CampaignLoop != null)
+                        {
+                            CampaignLoop.UnlockCurrentChapterClue(ClueAccessPath.BodyOrHome, "Clue Chest");
+                        }
+                        if (Bridge != null && StealthRegistry.IsPointRestricted(prop.transform.position))
+                        {
+                            GuardAwarenessController.MarkWanted(45f, "Theft");
+                        }
+                        PublishEvent(PresentationEventKind.IntelCaptured, actorIdx, -1, 1, 1f, prop.transform.position);
+                        return true;
+
+                    case VillageInteractableKind.PoisonWell:
+                        if (SupplyCount <= 0)
+                        {
+                            Toast("Need 1 Supply to poison the well.");
+                            return true;
+                        }
+                        SupplyCount--;
+                        prop.IsConsumed = true;
+                        GuardAwarenessController.MarkWanted(60f, "Poison");
+                        if (Bridge != null)
+                        {
+                            Bridge.ApplyVillageActionImpact(Bridge.ActiveNodeIndex, -2f, -12f, -10f, -8f, 0f, 5f, -6f, 10f);
+                            Bridge.RecordChronicleEvent(30, Bridge.ActiveNodeIndex, actorIdx, 1);
+                        }
+                        Toast("Supply poisoned! (-1 Sup, security weakened, WANTED)");
+                        PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)UniversalActionId.ShadowOrCrowdBlend, 1f, prop.transform.position);
+                        return true;
+
+                    case VillageInteractableKind.HidingLocker:
+                        if (actor != null)
+                        {
+                            actor.SetHidden(true);
+                            Toast("Hidden inside locker (press F to exit).");
+                        }
+                        return true;
+
+                    case VillageInteractableKind.TraitorEvidence:
+                        prop.IsConsumed = true;
+                        prop.gameObject.SetActive(false);
+                        if (Bridge != null && prop.LinkedCharIdx >= 0)
+                        {
+                            Bridge.RecordChronicleEvent(22, Bridge.ActiveNodeIndex, prop.LinkedCharIdx, 1);
+                        }
+                        Toast("Traitor evidence collected! Confront #" + prop.LinkedCharIdx);
+                        PublishEvent(PresentationEventKind.IntelCaptured, actorIdx, prop.LinkedCharIdx, 2, 1f, prop.transform.position);
+                        return true;
+
+                    case VillageInteractableKind.CapturedAllyCell:
+                        if (Bridge != null && prop.LinkedCharIdx >= 0 && Bridge.RescueCapturedCharacter(prop.LinkedCharIdx))
+                        {
+                            prop.IsConsumed = true;
+                            prop.gameObject.SetActive(false);
+                            Toast("Rescued ally #" + prop.LinkedCharIdx + "!");
+                            PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, prop.LinkedCharIdx, 99, 1f, prop.transform.position);
+                        }
+                        return true;
+                }
+            }
+
+            CharacterViewRig civ = FindNearestLivingCivilian(checkPos, 2.8f, actor);
+            if (civ != null && Bridge != null && Bridge.IsInitialized &&
+                (ctxLabel == "[F] Confront Traitor" || ctxLabel == "[F] Recruit to Party" ||
+                 ctxLabel == "[F] Help Goal" || ctxLabel == "[F] Question Target (Clue)" ||
+                 ctxLabel == "[F] Talk (+Trust)"))
+            {
+                if (ctxLabel == "[F] Confront Traitor")
+                {
+                    if (Bridge.TryConfrontCompromised(civ.CharIdx))
+                    {
+                        Toast("Confronted traitor #" + civ.CharIdx + "!");
+                    }
+                    return true;
+                }
+                if (ctxLabel == "[F] Recruit to Party")
+                {
+                    if (Party != null && Party.RecruitRig(civ, out int slot))
+                    {
+                        Toast("Recruited #" + civ.CharIdx + " to party slot " + slot + "! (Tab to switch)");
+                    }
+                    else
+                    {
+                        Toast("#" + civ.CharIdx + " is already in your party.");
+                    }
+                    return true;
+                }
+                if (ctxLabel == "[F] Help Goal")
+                {
+                    if (Bridge.TryFulfillBlockedGoal(civ.CharIdx, PlayerCoins, out int costCoins))
+                    {
+                        PlayerCoins -= costCoins;
+                        Toast("Helped goal of #" + civ.CharIdx + " (-" + costCoins + "g, +18 Trust!)");
+                    }
+                    else
+                    {
+                        Toast("Cannot fulfill goal yet (check coins/intel).");
+                    }
+                    return true;
+                }
+                if (ctxLabel == "[F] Question Target (Clue)")
+                {
+                    ref readonly PlayerRelationRecord tr = ref Bridge.GetPlayerRelation(civ.CharIdx);
+                    bool canUnlock = tr.LastSFriend >= 15f || GuardAwarenessController.IsPlayerDisguised;
+                    if (!canUnlock && PlayerCoins >= 20)
+                    {
+                        PlayerCoins -= 20;
+                        canUnlock = true;
+                        Toast("Bribed target #" + civ.CharIdx + " (-20g)");
+                    }
+                    if (canUnlock && CampaignLoop != null)
+                    {
+                        CampaignLoop.UnlockCurrentChapterClue(ClueAccessPath.PersonAlive, "Target Alive");
+                    }
+                    else
+                    {
+                        Bridge.CommandInteract(civ.CharIdx, 12f);
+                        Toast("Build trust (+12) or bring 20g / Disguise to question #" + civ.CharIdx);
+                    }
+                    return true;
+                }
+                if (ctxLabel == "[F] Talk (+Trust)")
+                {
+                    Bridge.CommandInteract(civ.CharIdx, 15f);
+                    ref readonly PlayerRelationRecord rel = ref Bridge.GetPlayerRelation(civ.CharIdx);
+                    Toast("Talked to #" + civ.CharIdx + " | Bond=" + (BondState)rel.Bond + " S=" + Mathf.RoundToInt(rel.LastSFriend));
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -579,6 +934,7 @@ namespace Core.Presentation
                     AlarmNode alarmToSabotage = StealthRegistry.FindNearestAlarm(actorPos, AlarmNode.SabotageRange, true);
                     if (alarmToSabotage != null && alarmToSabotage.TrySabotage())
                     {
+                        GuardAwarenessController.MarkWanted(60f, "Sabotage");
                         PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)action, 1f, alarmToSabotage.transform.position);
                         return true;
                     }
@@ -812,6 +1168,7 @@ namespace Core.Presentation
                 }
 
                 case SpecialistSkillId.DisguiseBluff:
+                    GuardAwarenessController.GrantDisguise(def.DurationSec);
                     PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, -1, (int)skill, def.DurationSec, actorPos);
                     return true;
 
@@ -834,6 +1191,7 @@ namespace Core.Presentation
             {
                 targetRig.NavAgent.isStopped = true;
             }
+            GuardAwarenessController.MarkWanted(60f, "Crime");
             PublishEvent(PresentationEventKind.ActionCompleted, actorIdx, targetRig.CharIdx, (int)UniversalActionId.SimpleTakedown, 1f, targetRig.transform.position);
         }
 

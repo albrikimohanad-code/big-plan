@@ -36,6 +36,8 @@ namespace Core.Simulation
         public short Zone;
         public ushort CellX;
         public ushort CellZ;
+        public byte FamilyId;
+        public byte CurrentAction;
         public byte RumorCount;
         public byte MemoryCount;
         public int DeprivedTicks;

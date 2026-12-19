@@ -42,7 +42,8 @@ namespace Core.Presentation
         BreachAdapted = 20,
         TravelStarted = 21,
         TravelCompleted = 22,
-        CourierRumorDispatched = 23
+        CourierRumorDispatched = 23,
+        RestCompleted = 24
     }
 
     public struct PresentationEvent

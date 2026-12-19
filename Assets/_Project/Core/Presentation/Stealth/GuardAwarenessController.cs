@@ -37,6 +37,64 @@ namespace Core.Presentation
         public const int MaxLocalSearchPoints = 2;
         public const float CatchRadius = 1.65f;
         public const float FarFillSeconds = 1.6f;
+        public const int CurfewStartMinute = 1380; // 23:00
+        public const int CurfewEndMinute = 300;    // 05:00
+
+        // Shared village hostility gate (zero GC, zero extra MonoBehaviour).
+        private static float _wantedTimer;
+        private static string _wantedReason = string.Empty;
+        private static float _disguiseTimer;
+        private static int _lastHostilityTickFrame = -1;
+
+        public static bool IsPlayerWanted => _wantedTimer > 0f;
+        public static float WantedSecondsRemaining => _wantedTimer;
+        public static bool IsPlayerDisguised => _disguiseTimer > 0f;
+        public static string WantedReason => _wantedReason;
+
+        public static void MarkWanted(float seconds, string reason)
+        {
+            if (seconds > _wantedTimer) _wantedTimer = seconds;
+            _wantedReason = string.IsNullOrEmpty(reason) ? "Crime" : reason;
+            _disguiseTimer = 0f;
+        }
+
+        public static void GrantDisguise(float seconds)
+        {
+            if (seconds > _disguiseTimer) _disguiseTimer = seconds;
+        }
+
+        public static void ClearWanted()
+        {
+            _wantedTimer = 0f;
+            _wantedReason = string.Empty;
+            _disguiseTimer = 0f;
+        }
+
+        public static bool IsCurfewActive(SimBridge bridge)
+        {
+            if (bridge == null || !bridge.IsInitialized) return false;
+            int m = bridge.MinuteOfDay;
+            return m >= CurfewStartMinute || m < CurfewEndMinute;
+        }
+
+        public static bool ShouldTreatPlayerAsHostile(GuardAwarenessController guard, Vector3 playerPos, SimBridge bridge)
+        {
+            if (guard != null && guard.State != GuardAlertState.Unaware) return true;
+            if (_wantedTimer > 0f) return true;
+            if (_disguiseTimer > 0f) return false;
+            if (StealthRegistry.IsPointRestricted(playerPos)) return true;
+            if (IsCurfewActive(bridge)) return true;
+            return false;
+        }
+
+        public static string GetHostilityStatusLabel(Vector3 playerPos, SimBridge bridge)
+        {
+            if (_wantedTimer > 0f) return "WANTED (" + _wantedReason + ")";
+            if (_disguiseTimer > 0f) return "DISGUISED";
+            if (StealthRegistry.IsPointRestricted(playerPos)) return "TRESPASSING";
+            if (IsCurfewActive(bridge)) return "CURFEW";
+            return string.Empty;
+        }
 
         private enum SearchSubState : byte
         {
@@ -216,15 +274,35 @@ namespace Core.Presentation
                 Sensor.ConesVisible = true;
             }
 
+            if (_lastHostilityTickFrame != Time.frameCount)
+            {
+                _lastHostilityTickFrame = Time.frameCount;
+                if (_wantedTimer > 0f)
+                {
+                    _wantedTimer -= dt;
+                    if (_wantedTimer <= 0f)
+                    {
+                        _wantedTimer = 0f;
+                        _wantedReason = string.Empty;
+                    }
+                }
+                if (_disguiseTimer > 0f)
+                {
+                    _disguiseTimer -= dt;
+                    if (_disguiseTimer < 0f) _disguiseTimer = 0f;
+                }
+            }
+
             if (_verbalLockTimer > 0f)
             {
                 _verbalLockTimer -= dt;
                 if (_verbalLockTimer < 0f) _verbalLockTimer = 0f;
             }
 
-            // Detect player via dual-depth vision cone.
+            // Detect player via dual-depth vision cone, gated by real hostility context
+            // (already alerted, Wanted for crime, RestrictedZone trespassing, or Night Curfew).
             VisionDetectionResult sight = VisionDetectionResult.None;
-            if (Sensor != null && _playerTarget != null)
+            if (Sensor != null && _playerTarget != null && ShouldTreatPlayerAsHostile(this, _playerTarget.position, _bridge))
             {
                 bool playerCrouched = _playerRig != null && _playerRig.IsCrouched;
                 bool playerInShadow = StealthRegistry.IsPointInShadow(_playerTarget.position);
@@ -470,6 +548,7 @@ namespace Core.Presentation
         /// </summary>
         public void ResetAwarenessAfterTimeJump()
         {
+            ClearWanted();
             _suspicionMeter = 0f;
             _activeAlertTimer = 0f;
             _timeSinceSawPlayer = 0f;

@@ -170,6 +170,10 @@ namespace Core.Simulation
             }
 
             w.RebuildEdgeIndex();
+            for (int i = 0; i < pCount; i++)
+            {
+                w.AssignFamiliesAndHomeCells(i);
+            }
             return w;
         }
 
@@ -243,6 +247,7 @@ namespace Core.Simulation
             SeedCrossNodeEdges(nodeIdx, oldCharCount);
 
             RebuildEdgeIndex();
+            AssignFamiliesAndHomeCells(nodeIdx);
             return nodeIdx;
         }
 
@@ -541,9 +546,10 @@ namespace Core.Simulation
             cr.Fear = DetRng.Unit(seed, c, tick, 112) * 15f;
             cr.Stress = DetRng.Unit(seed, c, tick, 113) * 15f;
             cr.Despair = DetRng.Unit(seed, c, tick, ch) * 10f;
-            cr.Zone = (short)(DetRng.Hash(seed, c, tick, 114) % 4UL);
-            cr.CellX = (ushort)(DetRng.Hash(seed, c, tick, 115) % 64UL);
-            cr.CellZ = (ushort)(DetRng.Hash(seed, c, tick, 116) % 64UL);
+            cr.Zone = (short)(c % SimZones.FamilyCount);
+            cr.FamilyId = (byte)(c % SimZones.FamilyCount);
+            cr.CurrentAction = (byte)ActionId.Idle;
+            SimZones.ResolveTargetCell(cr.FamilyId, c, out cr.CellX, out cr.CellZ);
             cr.RumorCount = 0;
             cr.MemoryCount = 0;
             cr.DeprivedTicks = 0;
@@ -687,6 +693,75 @@ namespace Core.Simulation
                 Edges[EdgeCount++] = e;
                 added++;
             }
+        }
+
+        private void AssignFamiliesAndHomeCells(int nodeIdx)
+        {
+            int blockStart = Nodes[nodeIdx].CharBlockStart;
+            if (blockStart < 0)
+            {
+                return;
+            }
+
+            int[] parent = new int[SlotsPerPlayableNode];
+            for (int i = 0; i < SlotsPerPlayableNode; i++)
+            {
+                parent[i] = i;
+            }
+
+            for (int eIdx = 0; eIdx < EdgeCount; eIdx++)
+            {
+                ref readonly RelationshipEdge e = ref Edges[eIdx];
+                if (e.Type != (byte)RelationType.Kin)
+                {
+                    continue;
+                }
+                int a = e.SourceId - blockStart;
+                int b = e.TargetId - blockStart;
+                if (a < 0 || a >= SlotsPerPlayableNode || b < 0 || b >= SlotsPerPlayableNode || a == b)
+                {
+                    continue;
+                }
+                int ra = FindLocalRoot(parent, a);
+                int rb = FindLocalRoot(parent, b);
+                if (ra != rb)
+                {
+                    if (ra < rb) parent[rb] = ra;
+                    else parent[ra] = rb;
+                }
+            }
+
+            for (int local = 0; local < SlotsPerPlayableNode; local++)
+            {
+                int c = blockStart + local;
+                if (c >= CharacterCount || Characters[c].CharacterId < 0)
+                {
+                    continue;
+                }
+                int root = FindLocalRoot(parent, local);
+                byte fid = (byte)(root % SimZones.FamilyCount);
+                ref CharacterRecord cr = ref Characters[c];
+                cr.FamilyId = fid;
+                cr.Zone = fid;
+                cr.CurrentAction = (byte)ActionId.Sleep;
+                SimZones.ResolveTargetCell(fid, cr.CharacterId, out cr.CellX, out cr.CellZ);
+            }
+        }
+
+        private static int FindLocalRoot(int[] parent, int x)
+        {
+            int r = x;
+            while (parent[r] != r)
+            {
+                r = parent[r];
+            }
+            while (parent[x] != r)
+            {
+                int p = parent[x];
+                parent[x] = r;
+                x = p;
+            }
+            return r;
         }
 
         private static float Clamp0100(float v)

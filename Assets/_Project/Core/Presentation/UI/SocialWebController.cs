@@ -23,6 +23,7 @@ namespace Core.Presentation
         public SocialWebGraphView GraphView;
         public SocialWebInspectorPanel InspectorPanel;
         public TravelController Travel;
+        public ChapterTracker Chapters;
 
         [Header("UI Root")]
         public GameObject OverlayRoot;
@@ -82,6 +83,10 @@ namespace Core.Presentation
             if (Travel == null) Travel = GetComponent<TravelController>();
             if (Travel == null) Travel = GetComponentInParent<TravelController>();
             if (Travel == null) Travel = gameObject.AddComponent<TravelController>();
+
+            if (Chapters == null) Chapters = GetComponent<ChapterTracker>();
+            if (Chapters == null) Chapters = GetComponentInParent<ChapterTracker>();
+            if (Chapters == null) Chapters = gameObject.AddComponent<ChapterTracker>();
 
             EnsureUiHierarchy();
             Pools.Prewarm(this, _edgeLayer, _nodeLayer, _clueLayer, _rumorLayer, _blockedGoalLayer);
@@ -336,7 +341,7 @@ namespace Core.Presentation
                 {
                     _selectedTravelDest = (active + 1) % Mathf.Max(1, nodes);
                 }
-                InspectorPanel.RenderTravelOverview(_travelInfoText, Bridge, _listHeaderText, _selectedTravelDest);
+                InspectorPanel.RenderTravelOverview(_travelInfoText, Bridge, _listHeaderText, _selectedTravelDest, Chapters);
                 if (_travelBtnBinder != null) _travelBtnBinder.TargetNodeIdx = _selectedTravelDest;
                 if (_courierBtnBinder != null) _courierBtnBinder.TargetNodeIdx = _selectedTravelDest;
                 if (_travelBtnText != null && Bridge != null)

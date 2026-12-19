@@ -22,7 +22,7 @@ namespace Core.Simulation
             switch (current)
             {
                 case ActionId.Eat:
-                    hungerDelta -= 3.0f;
+                    EconomySystem.ConsumeFoodOnEat(ref c, ref hungerDelta);
                     break;
                 case ActionId.Drink:
                     thirstDelta -= 4.0f;

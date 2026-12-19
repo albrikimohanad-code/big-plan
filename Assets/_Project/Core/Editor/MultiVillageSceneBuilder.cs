@@ -198,6 +198,8 @@ namespace Core.Editor
             if (oldRestr != null) Object.DestroyImmediate(oldRestr);
             GameObject oldProps = GameObject.Find("VillageProps_V1");
             if (oldProps != null) Object.DestroyImmediate(oldProps);
+            GameObject oldEcon = GameObject.Find("EconomyZones_V1");
+            if (oldEcon != null) Object.DestroyImmediate(oldEcon);
 
             GameObject actRoot = new GameObject("ActivityZones_V1");
             CreateActivityZone(actRoot.transform, "Zone_Work_V1", ActivityKind.Work, "Work Shift", new Vector3(-16f, 0.05f, -14f), 15, 0, matWork);
@@ -219,6 +221,7 @@ namespace Core.Editor
             rz.ZoneLabel = "Guard Post (Restricted)";
 
             CreateVillageProps(new GameObject("VillageProps_V1").transform, new Vector3(0f, 0f, 2f), new Vector3(8f, 0f, -14f), matChest, matPoison, matHide, palette.GuardAlert);
+            CreateEconomyZones(new GameObject("EconomyZones_V1").transform, 100f);
 
             // Ensure TravelController + CampaignGameLoop + CampaignHudOverlay exist on CoreSystems.
             SimBridge bridge = Object.FindAnyObjectByType<SimBridge>();
@@ -340,6 +343,7 @@ namespace Core.Editor
             rzGo.ZoneLabel = spec.DisplayName + " Guard Post";
 
             CreateVillageProps(stealthRoot.transform, new Vector3(spec.BellPos.x, 0f, spec.BellPos.z), new Vector3(spec.BuyPos.x - 4f, 0f, spec.BuyPos.z), matChest, matPoison, matHide, palette.GuardAlert);
+            CreateEconomyZones(new GameObject("EconomyZones_" + spec.SceneName).transform, spec.Size);
 
             Vector3[] lPos = new Vector3[]
             {
@@ -591,6 +595,49 @@ namespace Core.Editor
                 FamilyHomeZone hz = go.AddComponent<FamilyHomeZone>();
                 hz.FamilyId = i;
                 hz.FamilyLabel = "Family House #" + (i + 1);
+            }
+        }
+
+        private static void CreateEconomyZones(Transform parent, float villageSize)
+        {
+            // Single source of truth: derive every flat greybox zone strictly from SimZones 64x64 cell table.
+            float scale = villageSize / 64f;
+            float szMul = Mathf.Clamp(villageSize / 100f, 0.68f, 1.0f);
+
+            var defs = new (int simZone, string name, string label, Color col, Vector2 size, ActivityKind kind)[]
+            {
+                (SimZones.ZoneBakery,    "Zone_Bakery",    "Bakery (Grain->Bread)", new Color(0.90f, 0.49f, 0.13f, 1f), new Vector2(10f, 8f),  ActivityKind.Work),
+                (SimZones.ZoneMine,      "Zone_Mine",      "Iron Mine (Ore)",       new Color(0.42f, 0.48f, 0.54f, 1f), new Vector2(8f, 8f),   ActivityKind.Work),
+                (SimZones.ZoneSmithy,    "Zone_Smithy",    "Smithy (Ore->Tools)",   new Color(0.75f, 0.22f, 0.17f, 1f), new Vector2(8f, 7f),   ActivityKind.Work),
+                (SimZones.ZoneClinic,    "Zone_Clinic",    "Clinic (Remedy)",       new Color(0.86f, 0.94f, 0.90f, 1f), new Vector2(7f, 7f),   ActivityKind.RestInn),
+                (SimZones.ZoneBarracks,  "Zone_Barracks",  "Guard Barracks",        new Color(0.23f, 0.36f, 0.57f, 1f), new Vector2(8f, 8f),   ActivityKind.Work),
+                (SimZones.ZoneManor,     "Zone_Manor",     "Ruler Manor (Taxes)",   new Color(0.48f, 0.25f, 0.63f, 1f), new Vector2(12f, 10f), ActivityKind.Work),
+                (SimZones.ZoneTradeGate, "Zone_TradeGate", "Trade Gate",            new Color(0.83f, 0.88f, 0.34f, 1f), new Vector2(6f, 8f),   ActivityKind.MarketSell)
+            };
+
+            Material matThrone = EnsureLitMat("Mat_Manor_Throne", new Color(0.96f, 0.82f, 0.18f, 1f));
+            for (int i = 0; i < defs.Length; i++)
+            {
+                var d = defs[i];
+                SimZones.GetZoneCenterCell(d.simZone, out ushort cx, out ushort cz);
+                float wx = (cx - 32f) * scale;
+                float wz = (cz - 32f) * scale;
+                Vector3 pos = new Vector3(wx, 0.05f, wz);
+                Vector3 scl = new Vector3(d.size.x * szMul, 0.06f, d.size.y * szMul);
+                Material mat = EnsureLitMat("Mat_Econ_" + d.name, d.col);
+
+                GameObject go = CreateMarker(d.name, parent, pos, scl, mat);
+                ActivityZone z = go.AddComponent<ActivityZone>();
+                z.Kind = d.kind;
+                z.Label = d.label;
+                z.SimZoneId = d.simZone;
+                z.CoinDelta = 10;
+                z.RestMinutes = 120;
+
+                if (d.simZone == SimZones.ZoneManor)
+                {
+                    CreateMarker("Manor_ThronePad", parent, pos + new Vector3(0f, 0.04f, 0f), new Vector3(1.6f, 0.08f, 1.6f), matThrone);
+                }
             }
         }
 

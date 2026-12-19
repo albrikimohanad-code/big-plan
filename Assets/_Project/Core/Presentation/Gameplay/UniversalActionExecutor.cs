@@ -427,6 +427,17 @@ namespace Core.Presentation
                 return true;
             }
 
+            EnsureLoopRefs();
+            CharacterViewRig targetCiv = FindNearestLivingCivilian(actorPos, 2.8f, actor);
+            if (targetCiv != null && CampaignLoop != null && targetCiv.CharIdx == CampaignLoop.CurrentRoleHolderCharIdx)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.ShadowOrCrowdBlend;
+                target.WorldPos = targetCiv.transform.position;
+                target.Label = "[F] Question Target (Clue)";
+                return true;
+            }
+
             VillageInteractable prop = VillageInteractableRegistry.FindNearest(actorPos, VillageInteractable.DefaultInteractRange, true);
             if (prop != null)
             {
@@ -437,7 +448,7 @@ namespace Core.Presentation
                 return true;
             }
 
-            CharacterViewRig civ = FindNearestLivingCivilian(actorPos, 2.8f, actor);
+            CharacterViewRig civ = targetCiv;
             if (civ != null && Bridge != null && Bridge.IsInitialized && civ.CharIdx >= 0 && civ.CharIdx < Bridge.CharacterCount)
             {
                 EnsureLoopRefs();
@@ -582,8 +593,12 @@ namespace Core.Presentation
         private CharacterViewRig FindNearestLivingCivilian(Vector3 pos, float maxDist, CharacterViewRig exclude)
         {
             if (Pool == null) return null;
+            EnsureLoopRefs();
+            int targetIdx = CampaignLoop != null ? CampaignLoop.CurrentRoleHolderCharIdx : -1;
             float bestSq = maxDist * maxDist;
+            float targetRangeSq = (maxDist + 0.6f) * (maxDist + 0.6f);
             CharacterViewRig best = null;
+            CharacterViewRig targetMatch = null;
             for (int i = 0; i < CharacterViewPool.Capacity; i++)
             {
                 CharacterViewRig r = Pool.GetRig(i);
@@ -592,13 +607,17 @@ namespace Core.Presentation
                 Vector3 d = r.transform.position - pos;
                 d.y = 0f;
                 float dSq = d.sqrMagnitude;
+                if (targetIdx >= 0 && r.CharIdx == targetIdx && dSq <= targetRangeSq)
+                {
+                    targetMatch = r;
+                }
                 if (dSq <= bestSq)
                 {
                     bestSq = dSq;
                     best = r;
                 }
             }
-            return best;
+            return targetMatch != null ? targetMatch : best;
         }
 
         private bool TryExecuteNearestPropOrSocial(CharacterViewRig actor, Vector3 checkPos, string ctxLabel)
@@ -614,6 +633,30 @@ namespace Core.Presentation
                     CampaignLoop.UnlockCurrentChapterClue(ClueAccessPath.BodyOrHome, "Target Body");
                 }
                 PublishEvent(PresentationEventKind.IntelCaptured, actorIdx, body.CharIdx, 0, 1f, body.transform.position);
+                return true;
+            }
+
+            // 2. Prioritize Role Holder target questioning before nearby locker/well props.
+            CharacterViewRig targetCiv = FindNearestLivingCivilian(checkPos, 2.8f, actor);
+            if (targetCiv != null && Bridge != null && Bridge.IsInitialized && ctxLabel == "[F] Question Target (Clue)")
+            {
+                ref readonly PlayerRelationRecord tr = ref Bridge.GetPlayerRelation(targetCiv.CharIdx);
+                bool canUnlock = tr.LastSFriend >= 15f || GuardAwarenessController.IsPlayerDisguised;
+                if (!canUnlock && PlayerCoins >= 20)
+                {
+                    PlayerCoins -= 20;
+                    canUnlock = true;
+                    Toast("Bribed target #" + targetCiv.CharIdx + " (-20g)");
+                }
+                if (canUnlock && CampaignLoop != null)
+                {
+                    CampaignLoop.UnlockCurrentChapterClue(ClueAccessPath.PersonAlive, "Target Alive");
+                }
+                else
+                {
+                    Bridge.CommandInteract(targetCiv.CharIdx, 12f);
+                    Toast("Build trust (+12) or bring 20g / Disguise to question #" + targetCiv.CharIdx);
+                }
                 return true;
             }
 

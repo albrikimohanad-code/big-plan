@@ -31,6 +31,7 @@ namespace Core.Presentation
         public PartyController Party;
         public UniversalActionExecutor ActionExecutor;
         public GreyboxHud Hud;
+        public CharacterViewPool Pool;
 
         private CampaignEnding _activeEnding = CampaignEnding.None;
         private bool _endingOverlayVisible;
@@ -38,12 +39,16 @@ namespace Core.Presentation
         private int _cachedRoleHolderIdx = -1;
         private int _cachedRoleNode = -1;
         private bool _roleWasReplaced;
+        private string _cachedRoleZoneName = "Unknown";
+        private CharacterViewRig _cachedRoleRig;
+        private GameObject _targetBeaconGo;
         private float _nextScanTime;
 
         public CampaignEnding ActiveEnding => _activeEnding;
         public bool IsEndingOverlayVisible => _endingOverlayVisible;
         public int CurrentRoleHolderCharIdx => _cachedRoleHolderIdx;
         public bool RoleHolderWasReplaced => _roleWasReplaced;
+        public string CurrentRoleHolderZoneName => _cachedRoleZoneName;
 
         private void Awake()
         {
@@ -64,6 +69,10 @@ namespace Core.Presentation
             if (Hud == null) Hud = GetComponent<GreyboxHud>();
             if (Hud == null) Hud = GetComponentInParent<GreyboxHud>();
             if (Hud == null) Hud = FindSingle<GreyboxHud>();
+
+            if (Pool == null) Pool = GetComponent<CharacterViewPool>();
+            if (Pool == null) Pool = GetComponentInParent<CharacterViewPool>();
+            if (Pool == null) Pool = FindSingle<CharacterViewPool>();
         }
 
         private static T FindSingle<T>() where T : Component
@@ -88,6 +97,119 @@ namespace Core.Presentation
                 _nextScanTime = now + 1.0f;
                 RefreshDynamicWorldState();
             }
+
+            UpdateTargetBeaconVisual(now);
+        }
+
+        private void UpdateTargetBeaconVisual(float now)
+        {
+            if (_cachedRoleRig == null || !_cachedRoleRig.IsActive || _cachedRoleRig.IsHidden)
+            {
+                if (_targetBeaconGo != null && _targetBeaconGo.activeSelf)
+                {
+                    _targetBeaconGo.SetActive(false);
+                }
+                return;
+            }
+
+            if (_targetBeaconGo == null)
+            {
+                _targetBeaconGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                _targetBeaconGo.name = "TargetRoleBeacon";
+                Collider col = _targetBeaconGo.GetComponent<Collider>();
+                if (col != null) Destroy(col);
+                _targetBeaconGo.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+                Renderer r = _targetBeaconGo.GetComponent<Renderer>();
+                Material mat = null;
+                VillageInteractable chest = VillageInteractableRegistry.FindByKind(VillageInteractableKind.ClueChest);
+                if (chest != null)
+                {
+                    Renderer cr = chest.GetComponent<Renderer>();
+                    if (cr != null) mat = cr.sharedMaterial;
+                }
+                if (mat == null && Bridge != null && Bridge.MaterialPalette != null)
+                {
+                    mat = Bridge.MaterialPalette.LanternOn != null ? Bridge.MaterialPalette.LanternOn : Bridge.MaterialPalette.PreviewYellow;
+                }
+                if (r != null && mat != null) r.sharedMaterial = mat;
+            }
+
+            if (!_targetBeaconGo.activeSelf) _targetBeaconGo.SetActive(true);
+            float bob = 2.65f + Mathf.Sin(now * 3.5f) * 0.18f;
+            _targetBeaconGo.transform.position = _cachedRoleRig.transform.position + new Vector3(0f, bob, 0f);
+            _targetBeaconGo.transform.rotation = Quaternion.Euler(45f, now * 90f, 45f);
+        }
+
+        private void OnDestroy()
+        {
+            if (_targetBeaconGo != null) Destroy(_targetBeaconGo);
+        }
+
+        public static string GetZoneDisplayName(int zoneId)
+        {
+            if (zoneId >= 0 && zoneId < SimZones.FamilyCount) return "Home #" + (zoneId + 1);
+            switch (zoneId)
+            {
+                case SimZones.ZoneWork: return "Work";
+                case SimZones.ZoneMarketBuy: return "Buy Market";
+                case SimZones.ZoneMarketSell: return "Sell Market";
+                case SimZones.ZoneBlackMarket: return "Black Market";
+                case SimZones.ZoneRestInn: return "Tavern";
+                case SimZones.ZonePlaza: return "Plaza";
+                case SimZones.ZoneBakery: return "Bakery";
+                case SimZones.ZoneMine: return "Mine";
+                case SimZones.ZoneSmithy: return "Smithy";
+                case SimZones.ZoneClinic: return "Clinic";
+                case SimZones.ZoneBarracks: return "Barracks";
+                case SimZones.ZoneManor: return "Manor";
+                case SimZones.ZoneTradeGate: return "Trade Gate";
+                default: return "Village";
+            }
+        }
+
+        private int ResolvePlayableCivilianTarget(int activeNode, out CharacterViewRig rigOut)
+        {
+            rigOut = null;
+            if (Bridge == null || !Bridge.IsInitialized) return -1;
+            if (Pool == null) Pool = FindSingle<CharacterViewPool>();
+
+            int simLeader = Bridge.GetRoleHolderCharIdx(activeNode);
+            if (Pool == null || !Pool.IsPrewarmed)
+            {
+                return simLeader;
+            }
+
+            // Never pick the Player, a Companion, or a Guard rig as the talkable civilian target.
+            CharacterViewRig fallbackBest = null;
+            float bestScore = -9999f;
+            for (int i = 0; i < CharacterViewPool.Capacity; i++)
+            {
+                CharacterViewRig r = Pool.GetRig(i);
+                if (r == null || !r.IsActive || r.Role != CharacterRole.Civilian) continue;
+                if (r.CharIdx < 0 || r.CharIdx >= Bridge.CharacterCount) continue;
+                ref readonly CharacterRecord ch = ref Bridge.GetCharacter(r.CharIdx);
+                if (ch.CharacterId < 0 || (LifeState)ch.Life != LifeState.Alive) continue;
+
+                if (r.CharIdx == simLeader)
+                {
+                    rigOut = r;
+                    return r.CharIdx;
+                }
+
+                float score = ch.CBase + (100f - ch.Fear) * 0.25f + (ch.Profession == 0 ? 15f : 0f);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    fallbackBest = r;
+                }
+            }
+
+            if (fallbackBest != null)
+            {
+                rigOut = fallbackBest;
+                return fallbackBest.CharIdx;
+            }
+            return simLeader;
         }
 
         public void RefreshDynamicWorldState()
@@ -96,9 +218,12 @@ namespace Core.Presentation
 
             int activeNode = Bridge.ActiveNodeIndex;
             int prevLeader = Bridge.GetNode(activeNode).LeaderId;
-            _cachedRoleHolderIdx = Bridge.GetRoleHolderCharIdx(activeNode);
+            _cachedRoleHolderIdx = ResolvePlayableCivilianTarget(activeNode, out _cachedRoleRig);
             _cachedRoleNode = activeNode;
             _roleWasReplaced = (_cachedRoleHolderIdx >= 0 && prevLeader >= 0 && _cachedRoleHolderIdx != prevLeader);
+            _cachedRoleZoneName = (_cachedRoleHolderIdx >= 0 && _cachedRoleHolderIdx < Bridge.CharacterCount)
+                ? GetZoneDisplayName(Bridge.GetCharacter(_cachedRoleHolderIdx).Zone)
+                : "Unknown";
 
             // Sync TraitorEvidence prop when any Compromised ally reaches PlotProgress >= 25.
             int traitorIdx = Bridge.FindCompromisedWithEvidence(activeNode, 25);

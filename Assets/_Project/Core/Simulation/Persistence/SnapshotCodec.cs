@@ -8,7 +8,7 @@ namespace Core.Simulation
     public static class SnapshotCodec
     {
         public const uint Magic = 0x4D495343U;
-        public const ushort Version = 1;
+        public const ushort Version = 2;
 
         internal const ulong FnvOffsetBasis = 14695981039346656037UL;
         internal const ulong FnvPrime = 1099511628211UL;
@@ -45,6 +45,8 @@ namespace Core.Simulation
                     pw.Write(b.CharacterCount);
                     pw.Write(b.EdgeCount);
                     pw.Write(b.PacketHead);
+                    pw.Write(b.OutsideReserve);
+                    pw.Write(b.MoneySupply);
                     pw.Write(b.SecuritySlotCount);
                     int packetCap = b.Packets != null ? b.Packets.Length : 0;
                     pw.Write(packetCap);
@@ -245,6 +247,8 @@ namespace Core.Simulation
                         int charCount = pr.ReadInt32();
                         int edgeCount = pr.ReadInt32();
                         int packetHead = pr.ReadInt32();
+                        int outsideReserve = pr.ReadInt32();
+                        int moneySupply = pr.ReadInt32();
                         int secSlotCount = pr.ReadInt32();
                         int packetCap = pr.ReadInt32();
 
@@ -448,6 +452,8 @@ namespace Core.Simulation
                         into.CharacterCount = charCount;
                         into.EdgeCount = edgeCount;
                         into.PacketHead = packetHead;
+                        into.OutsideReserve = outsideReserve;
+                        into.MoneySupply = moneySupply;
                     }
                 }
 
@@ -524,6 +530,8 @@ namespace Core.Simulation
                         int charCount = pr.ReadInt32();
                         int edgeCount = pr.ReadInt32();
                         int packetHead = pr.ReadInt32();
+                        int outsideReserve = pr.ReadInt32();
+                        int moneySupply = pr.ReadInt32();
                         int secSlotCount = pr.ReadInt32();
                         int packetCap = pr.ReadInt32();
 
@@ -699,6 +707,8 @@ namespace Core.Simulation
                         into.CharacterCount = charCount;
                         into.EdgeCount = edgeCount;
                         into.PacketHead = packetHead;
+                        into.OutsideReserve = outsideReserve;
+                        into.MoneySupply = moneySupply;
                         into.SecuritySlotCount = secSlotCount;
                         into.ChronicleEraId = chronEraId;
                         into.ChronicleHead = chronHead;
@@ -795,6 +805,22 @@ namespace Core.Simulation
             w.Write(n.CharBlockStart);
             w.Write(n.BorderGateNode);
             w.Write(n.SecuritySlotStart);
+            w.Write(n.Treasury);
+            w.Write(n.Till);
+            w.Write(n.StockGrain);
+            w.Write(n.StockBread);
+            w.Write(n.StockOre);
+            w.Write(n.StockTools);
+            w.Write(n.StockRemedy);
+            w.Write(n.StockMeal);
+            w.Write(n.PriceGrain);
+            w.Write(n.PriceBread);
+            w.Write(n.PriceOre);
+            w.Write(n.PriceTools);
+            w.Write(n.PriceRemedy);
+            w.Write(n.PriceMeal);
+            w.Write(n.TaxPct);
+            w.Write(n.UnpaidDays);
         }
 
         private static WorldNodeRecord ReadNode(BinaryReader r)
@@ -828,6 +854,22 @@ namespace Core.Simulation
             n.CharBlockStart = r.ReadInt32();
             n.BorderGateNode = r.ReadInt16();
             n.SecuritySlotStart = r.ReadInt16();
+            n.Treasury = r.ReadInt32();
+            n.Till = r.ReadInt32();
+            n.StockGrain = r.ReadUInt16();
+            n.StockBread = r.ReadUInt16();
+            n.StockOre = r.ReadUInt16();
+            n.StockTools = r.ReadUInt16();
+            n.StockRemedy = r.ReadUInt16();
+            n.StockMeal = r.ReadUInt16();
+            n.PriceGrain = r.ReadByte();
+            n.PriceBread = r.ReadByte();
+            n.PriceOre = r.ReadByte();
+            n.PriceTools = r.ReadByte();
+            n.PriceRemedy = r.ReadByte();
+            n.PriceMeal = r.ReadByte();
+            n.TaxPct = r.ReadByte();
+            n.UnpaidDays = r.ReadByte();
             return n;
         }
 
@@ -869,6 +911,11 @@ namespace Core.Simulation
             w.Write(c.CellZ);
             w.Write(c.FamilyId);
             w.Write(c.CurrentAction);
+            w.Write(c.Coins);
+            w.Write(c.FoodPts);
+            w.Write(c.WorkMin);
+            w.Write(c.ToolDur);
+            w.Write(c.JobSite);
             w.Write(c.RumorCount);
             w.Write(c.MemoryCount);
             w.Write(c.DeprivedTicks);
@@ -914,6 +961,11 @@ namespace Core.Simulation
             c.CellZ = r.ReadUInt16();
             c.FamilyId = r.ReadByte();
             c.CurrentAction = r.ReadByte();
+            c.Coins = r.ReadInt32();
+            c.FoodPts = r.ReadUInt16();
+            c.WorkMin = r.ReadUInt16();
+            c.ToolDur = r.ReadByte();
+            c.JobSite = r.ReadByte();
             c.RumorCount = r.ReadByte();
             c.MemoryCount = r.ReadByte();
             c.DeprivedTicks = r.ReadInt32();

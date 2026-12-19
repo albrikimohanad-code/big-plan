@@ -22,6 +22,8 @@ namespace Core.Simulation
         public int CharacterCount;
         public int EdgeCount;
         public int PacketHead;
+        public int OutsideReserve;
+        public int MoneySupply;
         public int SecuritySlotCount;
         public int ChronicleCapacity;
 
@@ -97,6 +99,8 @@ namespace Core.Simulation
             CharacterCount = cc;
             EdgeCount = ec;
             PacketHead = w.PacketHead;
+            OutsideReserve = w.OutsideReserve;
+            MoneySupply = w.MoneySupply;
             SecuritySlotCount = sc;
             ChronicleCapacity = chronCap;
             Flags = 0;
@@ -225,6 +229,8 @@ namespace Core.Simulation
             into.CharacterCount = cc;
             into.EdgeCount = ec;
             into.PacketHead = PacketHead;
+            into.OutsideReserve = OutsideReserve;
+            into.MoneySupply = MoneySupply;
         }
 
         private static int ComputeRawBytes(int nc, int lc, int cc, int ec, int sc, int pc, int chronCap)

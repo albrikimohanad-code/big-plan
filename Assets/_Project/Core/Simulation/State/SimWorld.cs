@@ -32,6 +32,8 @@ namespace Core.Simulation
         public int CharacterCount;
         public int EdgeCount;
         public int PacketHead;
+        public int OutsideReserve;
+        public int MoneySupply;
 
         public SimConfig Config;
         public RngState Rng;
@@ -170,10 +172,13 @@ namespace Core.Simulation
             }
 
             w.RebuildEdgeIndex();
+            w.OutsideReserve = EconomyRules.InitialOutsideReserve;
             for (int i = 0; i < pCount; i++)
             {
                 w.AssignFamiliesAndHomeCells(i);
+                EconomyInit.InitializeNode(w, i);
             }
+            EconomyInit.LockMoneySupply(w);
             return w;
         }
 
@@ -248,6 +253,8 @@ namespace Core.Simulation
 
             RebuildEdgeIndex();
             AssignFamiliesAndHomeCells(nodeIdx);
+            EconomyInit.InitializeNode(this, nodeIdx);
+            EconomyInit.LockMoneySupply(this);
             return nodeIdx;
         }
 
@@ -271,6 +278,12 @@ namespace Core.Simulation
                 if (Characters[c].CharacterId == -1)
                 {
                     InitCharacter(c, node, true);
+                    int draw = OutsideReserve >= EconomyRules.StartCoinsReserve ? EconomyRules.StartCoinsReserve : OutsideReserve;
+                    Characters[c].Profession = (byte)ProfessionId.Laborer;
+                    Characters[c].JobSite = EconomyRules.DefaultJobSite(ProfessionId.Laborer, Characters[c].CharacterId);
+                    Characters[c].FoodPts = EconomyRules.FoodPtsPerBread;
+                    Characters[c].Coins = draw;
+                    OutsideReserve -= draw;
                     return c;
                 }
             }

@@ -682,14 +682,17 @@ namespace Core.Presentation
             {
                 ActivityZone az = ActivityRegistry.Zones[i];
                 if (az == null) continue;
-                int zId = -1;
-                switch (az.Kind)
+                int zId = az.SimZoneId;
+                if (zId < 0 || zId >= SimZones.ZoneCount)
                 {
-                    case ActivityKind.Work: zId = SimZones.ZoneWork; break;
-                    case ActivityKind.MarketBuy: zId = SimZones.ZoneMarketBuy; break;
-                    case ActivityKind.MarketSell: zId = SimZones.ZoneMarketSell; break;
-                    case ActivityKind.BlackMarket: zId = SimZones.ZoneBlackMarket; break;
-                    case ActivityKind.RestInn: zId = SimZones.ZoneRestInn; break;
+                    switch (az.Kind)
+                    {
+                        case ActivityKind.Work: zId = SimZones.ZoneWork; break;
+                        case ActivityKind.MarketBuy: zId = SimZones.ZoneMarketBuy; break;
+                        case ActivityKind.MarketSell: zId = SimZones.ZoneMarketSell; break;
+                        case ActivityKind.BlackMarket: zId = SimZones.ZoneBlackMarket; break;
+                        case ActivityKind.RestInn: zId = SimZones.ZoneRestInn; break;
+                    }
                 }
                 if (zId >= 0 && zId < SimZones.ZoneCount)
                 {

@@ -43,6 +43,22 @@ namespace Core.Simulation
         public int CharBlockStart;
         public short BorderGateNode;
         public short SecuritySlotStart;
+        public int Treasury;
+        public int Till;
+        public ushort StockGrain;
+        public ushort StockBread;
+        public ushort StockOre;
+        public ushort StockTools;
+        public ushort StockRemedy;
+        public ushort StockMeal;
+        public byte PriceGrain;
+        public byte PriceBread;
+        public byte PriceOre;
+        public byte PriceTools;
+        public byte PriceRemedy;
+        public byte PriceMeal;
+        public byte TaxPct;
+        public byte UnpaidDays;
     }
 
     public struct WorldLink

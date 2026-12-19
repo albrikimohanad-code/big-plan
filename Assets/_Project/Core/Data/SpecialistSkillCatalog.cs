@@ -32,14 +32,20 @@ namespace Core.Data
 
         public static SpecialistSkillId GetPrimarySkillForProfession(byte profession)
         {
-            switch (profession % 6)
+            switch (profession)
             {
-                case 0: return SpecialistSkillId.ArmorPiercingTakedown; // Guard/Soldier
-                case 1: return SpecialistSkillId.RangedShot;            // Hunter/Scout
-                case 2: return SpecialistSkillId.SnareTrap;             // Mechanic/Blacksmith
-                case 3: return SpecialistSkillId.Pickpocket;            // Thief/Merchant
-                case 4: return SpecialistSkillId.DisguiseBluff;         // Journalist/Scholar
-                default: return SpecialistSkillId.DisguiseBluff;        // Musician/Medic
+                case 0: return SpecialistSkillId.ArmorPiercingTakedown; // Guard
+                case 1: return SpecialistSkillId.RangedShot;            // Farmer/Scout
+                case 2: return SpecialistSkillId.SnareTrap;             // Smith/Mechanic
+                case 3: return SpecialistSkillId.Pickpocket;            // Trader
+                case 4: return SpecialistSkillId.DisguiseBluff;         // Ruler
+                case 5: return SpecialistSkillId.DisguiseBluff;         // Healer
+                case 6: return SpecialistSkillId.DisguiseBluff;         // Baker
+                case 7: return SpecialistSkillId.ArmorPiercingTakedown; // Miner
+                case 8: return SpecialistSkillId.DisguiseBluff;         // Innkeeper
+                case 9: return SpecialistSkillId.RangedShot;            // Laborer
+                case 10: return SpecialistSkillId.Pickpocket;           // Outlaw
+                default: return SpecialistSkillId.DisguiseBluff;
             }
         }
 

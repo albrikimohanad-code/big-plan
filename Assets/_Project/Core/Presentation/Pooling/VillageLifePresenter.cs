@@ -211,6 +211,14 @@ namespace Core.Presentation
                 }
 
                 activeCivs++;
+                // Ruler scale cue inside the Manor (shrinks back under LeadershipVacuum).
+                bool isRuler = ch.Profession == (byte)ProfessionId.Ruler && Bridge.GetActiveNode().VacuumMinutes == 0;
+                float wantScale = isRuler ? 1.15f : 1.0f;
+                if (Mathf.Abs(rig.transform.localScale.y - wantScale) > 0.02f)
+                {
+                    rig.transform.localScale = new Vector3(wantScale, wantScale, wantScale);
+                }
+
                 NavMeshAgent agent = rig.NavAgent;
                 if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
                 {

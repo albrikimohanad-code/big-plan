@@ -16,7 +16,14 @@ namespace Core.Simulation
         public const int ZoneBlackMarket = 9;
         public const int ZoneRestInn = 10;
         public const int ZonePlaza = 11;
-        public const int ZoneCount = 12;
+        public const int ZoneBakery = 12;
+        public const int ZoneMine = 13;
+        public const int ZoneSmithy = 14;
+        public const int ZoneClinic = 15;
+        public const int ZoneBarracks = 16;
+        public const int ZoneManor = 17;
+        public const int ZoneTradeGate = 18;
+        public const int ZoneCount = 19;
 
         public const int GridSize = 64;
         public const int MaxCellCoord = 63;
@@ -36,6 +43,7 @@ namespace Core.Simulation
             18, // 9: BlackMarket
             32, // 10: RestInn
             32  // 11: Plaza
+            , 29, 8, 11, 41, 23, 32, 60
         };
 
         private static readonly byte[] ZoneCenterZ = new byte[ZoneCount]
@@ -46,12 +54,13 @@ namespace Core.Simulation
             32, // Home 3 (W)
             15, // Home 4 (SW)
             15, // Home 5 (SE)
-            22, // 6: Work
+            22, // 6: Work (Farm)
             22, // 7: MarketBuy
             30, // 8: MarketSell
             44, // 9: BlackMarket
-            16, // 10: RestInn
+            16, // 10: RestInn (Tavern)
             32  // 11: Plaza
+            , 23, 8, 24, 38, 35, 54, 22
         };
 
         public static void GetZoneCenterCell(int zoneId, out ushort cx, out ushort cz)
@@ -81,7 +90,7 @@ namespace Core.Simulation
                     return homeZone;
 
                 case ActionId.Work:
-                    return ZoneWork;
+                    return (ch.JobSite < ZoneCount) ? ch.JobSite : ZoneWork;
 
                 case ActionId.Eat:
                 case ActionId.Drink:

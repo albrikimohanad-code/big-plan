@@ -34,6 +34,7 @@ namespace Core.Presentation
         private int _lastCh = -1;
         private int _lastClueMask = -1;
         private int _lastRoleHolder = -2;
+        private string _lastRoleZone = string.Empty;
         private bool _lastReplaced;
         private int _lastDay = -1;
         private bool _lastOverlayVisible;
@@ -96,13 +97,14 @@ namespace Core.Presentation
 
             Chapters.ExportState(out int ch, out int clueMask);
             int role = Loop.CurrentRoleHolderCharIdx;
+            string roleZone = Loop.CurrentRoleHolderZoneName;
             bool repl = Loop.RoleHolderWasReplaced;
             int day = Bridge.DayNumber;
             bool ov = Loop.IsEndingOverlayVisible;
             CampaignEnding end = Loop.ActiveEnding;
 
             if (!force && ch == _lastCh && clueMask == _lastClueMask && role == _lastRoleHolder
-                && repl == _lastReplaced && day == _lastDay && ov == _lastOverlayVisible && end == _lastEnding)
+                && roleZone == _lastRoleZone && repl == _lastReplaced && day == _lastDay && ov == _lastOverlayVisible && end == _lastEnding)
             {
                 return;
             }
@@ -110,6 +112,7 @@ namespace Core.Presentation
             _lastCh = ch;
             _lastClueMask = clueMask;
             _lastRoleHolder = role;
+            _lastRoleZone = roleZone;
             _lastReplaced = repl;
             _lastDay = day;
             _lastOverlayVisible = ov;
@@ -129,11 +132,11 @@ namespace Core.Presentation
 
             if (_cardBody != null)
             {
-                string roleStr = role >= 0 ? ("#" + role + (repl ? " (HEIR)" : "")) : "None";
+                string roleStr = role >= 0 ? ("#" + role + " @ " + roleZone + (repl ? " (HEIR)" : "")) : "None";
                 _cardBody.text =
-                    "Target Role: " + roleStr + "\n" +
-                    "Clues (need 1 of 3):\n" +
-                    (pAlive ? "[X] " : "[ ] ") + "Talk/Bribe Target\n" +
+                    "Target (GOLD diamond): " + roleStr + "\n" +
+                    "Clues (any 1 of 3 advances):\n" +
+                    (pAlive ? "[X] " : "[ ] ") + "Talk/Bribe Target (20g/Trust)\n" +
                     (pBody ? "[X] " : "[ ] ") + "Clue Chest / Body\n" +
                     (pBlack ? "[X] " : "[ ] ") + "Black Market\n" +
                     "Props: Gold=Chest  Purple=Well  Green=Hide";

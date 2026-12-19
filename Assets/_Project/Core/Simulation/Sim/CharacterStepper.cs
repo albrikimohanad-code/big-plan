@@ -94,7 +94,7 @@ namespace Core.Simulation
                     switch (action)
                     {
                         case ActionId.Eat:
-                            hungerDelta -= 3.0f;
+                            EconomySystem.ConsumeFoodOnEat(ref ch, ref hungerDelta);
                             break;
                         case ActionId.Drink:
                             thirstDelta -= 4.0f;
@@ -178,6 +178,7 @@ namespace Core.Simulation
                 ch.Despair = despair;
 
                 SimZones.StepMovement(ref ch, (ActionId)ch.CurrentAction, nextTick);
+                EconomySystem.TickWorkMinute(ref ch);
 
                 steps++;
                 ch.LastSimTick = nextTick;
@@ -265,6 +266,7 @@ namespace Core.Simulation
             ch.Despair = SimMath.Clamp(ch.Despair, 0f, 100f);
 
             SimZones.StepMovement(ref ch, (ActionId)ch.CurrentAction, nextTick);
+            EconomySystem.TickWorkMinute(ref ch);
 
             int localSeq = 0;
             if (action == ActionId.StealFood)

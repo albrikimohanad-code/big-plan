@@ -38,6 +38,11 @@ namespace Core.Simulation
         public ushort CellZ;
         public byte FamilyId;
         public byte CurrentAction;
+        public int Coins;
+        public ushort FoodPts;
+        public ushort WorkMin;
+        public byte ToolDur;
+        public byte JobSite;
         public byte RumorCount;
         public byte MemoryCount;
         public int DeprivedTicks;

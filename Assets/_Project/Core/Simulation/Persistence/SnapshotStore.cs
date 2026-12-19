@@ -156,6 +156,8 @@ namespace Core.Simulation
             MixI32(ref h, w.CharacterCount);
             MixI32(ref h, w.EdgeCount);
             MixI32(ref h, w.PacketHead);
+            MixI32(ref h, w.OutsideReserve);
+            MixI32(ref h, w.MoneySupply);
 
             for (int i = 0; i < w.NodeCount; i++)
             {
@@ -188,6 +190,22 @@ namespace Core.Simulation
                 MixI32(ref h, n.CharBlockStart);
                 MixI16(ref h, n.BorderGateNode);
                 MixI16(ref h, n.SecuritySlotStart);
+                MixI32(ref h, n.Treasury);
+                MixI32(ref h, n.Till);
+                MixU16(ref h, n.StockGrain);
+                MixU16(ref h, n.StockBread);
+                MixU16(ref h, n.StockOre);
+                MixU16(ref h, n.StockTools);
+                MixU16(ref h, n.StockRemedy);
+                MixU16(ref h, n.StockMeal);
+                MixU8(ref h, n.PriceGrain);
+                MixU8(ref h, n.PriceBread);
+                MixU8(ref h, n.PriceOre);
+                MixU8(ref h, n.PriceTools);
+                MixU8(ref h, n.PriceRemedy);
+                MixU8(ref h, n.PriceMeal);
+                MixU8(ref h, n.TaxPct);
+                MixU8(ref h, n.UnpaidDays);
             }
 
             for (int i = 0; i < w.LinkCount; i++)
@@ -239,6 +257,11 @@ namespace Core.Simulation
                 MixU16(ref h, c.CellZ);
                 MixU8(ref h, c.FamilyId);
                 MixU8(ref h, c.CurrentAction);
+                MixI32(ref h, c.Coins);
+                MixU16(ref h, c.FoodPts);
+                MixU16(ref h, c.WorkMin);
+                MixU8(ref h, c.ToolDur);
+                MixU8(ref h, c.JobSite);
                 MixU8(ref h, c.RumorCount);
                 MixU8(ref h, c.MemoryCount);
                 MixI32(ref h, c.DeprivedTicks);

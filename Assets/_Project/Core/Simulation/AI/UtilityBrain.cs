@@ -167,12 +167,12 @@ namespace Core.Simulation
                 bool isDay = (minOfDay >= 420 && minOfDay < 960);      // 07:00 - 16:00
                 bool isEvening = (minOfDay >= 960 && minOfDay < 1320); // 16:00 - 22:00
 
-                float workTimeMod = isNight ? 0.25f : (isDay ? 1.65f : 0.70f);
+                float workTimeMod = isNight ? 0.25f : (isDay ? 2.75f : 0.70f);
                 float sleepTimeMod = isNight ? 2.60f : (isDay ? 0.45f : 0.85f);
                 float socialTimeMod = isNight ? 0.35f : (isEvening ? 1.75f : 0.90f);
                 float gossipTimeMod = isNight ? 0.30f : (isEvening ? 1.60f : 0.95f);
                 float goalTimeMod = isNight ? 0.45f : (isEvening ? 1.35f : 1.05f);
-                float mealTimeMod = (isDay || (minOfDay >= 330 && minOfDay < 420)) ? 1.15f : 1.0f;
+                float mealTimeMod = (isDay && need >= 55f) ? 1.25f : (isDay ? 0.65f : 1.0f);
 
                 // 0: Idle
                 u = 10f * (0.5f + 0.5f * (1f - fear01)) * gFearBase;

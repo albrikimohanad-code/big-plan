@@ -25,6 +25,7 @@ namespace Core.Simulation
         private ImpulseDamper _impulse;
         private int _impulseCap;
         private readonly int[] _topScratch;
+        private readonly EconomySystem _economy;
 
         public BarrierSystems(SimWorld w)
         {
@@ -36,6 +37,7 @@ namespace Core.Simulation
             _impulseCap = maxChars;
             _impulse = new ImpulseDamper(maxChars);
             _topScratch = new int[4];
+            _economy = new EconomySystem();
         }
 
         public void Hour(SimWorld w, EventQueue q)
@@ -48,6 +50,7 @@ namespace Core.Simulation
             }
 
             RumorPropagation.HourStep(w);
+            _economy.Hour(w);
         }
 
         public void Day(SimWorld w, EventQueue q)
@@ -60,6 +63,7 @@ namespace Core.Simulation
             }
 
             int clueEvery = w.Config.ClueEvery > 0 ? w.Config.ClueEvery : 25;
+            _economy.Day(w);
 
             // Clear LeakActive on all playable nodes up front so travelers in earlier nodes don't get wiped
             for (int n = 0; n < w.NodeCount; n++)

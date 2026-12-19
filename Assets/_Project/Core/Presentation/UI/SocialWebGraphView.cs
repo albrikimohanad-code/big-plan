@@ -242,13 +242,19 @@ namespace Core.Presentation
 
         public static string GetShortRole(byte profession)
         {
-            switch (profession % 6)
+            switch (profession)
             {
                 case 0: return "GRD";
-                case 1: return "MRK";
-                case 2: return "HLK";
-                case 3: return "SCR";
-                case 4: return "WRK";
+                case 1: return "FRM";
+                case 2: return "SMT";
+                case 3: return "TRD";
+                case 4: return "RLR";
+                case 5: return "HLR";
+                case 6: return "BKR";
+                case 7: return "MNR";
+                case 8: return "INN";
+                case 9: return "LBR";
+                case 10: return "OTL";
                 default: return "CIT";
             }
         }

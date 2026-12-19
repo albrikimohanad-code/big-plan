@@ -73,6 +73,7 @@ namespace Core.Presentation
         public int CoinDelta = 15;
         public int SupplyDelta;
         public int RestMinutes = 120;
+        public int SimZoneId = -1; // Optional explicit SimZones ID (e.g., 12=Bakery, 17=Manor)
 
         private void OnEnable()
         {

@@ -138,10 +138,15 @@ namespace Core.Presentation
 
             if (statusHeader != null)
             {
+                ref readonly CharacterRecord sel = ref bridge.GetCharacter(selectedCharIdx);
                 _sb.Length = 0;
-                _sb.Append("RESIDENT #").Append(selectedCharIdx)
-                   .Append(" — Rumors: ").Append(rCount)
-                   .Append(" | Memories: ").Append(mCount);
+                _sb.Append('#').Append(selectedCharIdx)
+                   .Append(' ').Append(SocialWebGraphView.GetShortRole(sel.Profession))
+                   .Append(" | ").Append(sel.Coins).Append("g")
+                   .Append(" Food:").Append(sel.FoodPts)
+                   .Append(" Tool:").Append(sel.ToolDur)
+                   .Append(" WMin:").Append(sel.WorkMin)
+                   .Append(" | R:").Append(rCount).Append(" M:").Append(mCount);
                 statusHeader.text = _sb.ToString();
             }
 
@@ -313,7 +318,11 @@ namespace Core.Presentation
                    .Append('/').Append(Mathf.RoundToInt(nr.P2))
                    .Append('/').Append(Mathf.RoundToInt(nr.P3))
                    .Append('/').Append(Mathf.RoundToInt(nr.P4))
-                   .Append('/').Append(Mathf.RoundToInt(nr.P5));
+                   .Append("  Tr:").Append(nr.Treasury).Append("g Till:").Append(nr.Till).Append("g")
+                   .Append(" Gr:").Append(nr.StockGrain).Append(" Br:").Append(nr.StockBread)
+                   .Append(" Or:").Append(nr.StockOre).Append(" Tl:").Append(nr.StockTools)
+                   .Append(" Rm:").Append(nr.StockRemedy).Append(" Ml:").Append(nr.StockMeal)
+                   .Append(" P5:").Append(Mathf.RoundToInt(nr.P5));
                 _sb.Append(" | Comp:").Append(compromisedCount);
                 _sb.Append(" | Goals:").Append(blockedGoalCount);
                 _sb.Append(" | Chr:").Append(chronicleCount);

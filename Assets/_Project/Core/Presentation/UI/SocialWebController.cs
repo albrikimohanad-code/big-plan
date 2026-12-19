@@ -22,6 +22,7 @@ namespace Core.Presentation
         public SocialWebPools Pools;
         public SocialWebGraphView GraphView;
         public SocialWebInspectorPanel InspectorPanel;
+        public TravelController Travel;
 
         [Header("UI Root")]
         public GameObject OverlayRoot;
@@ -32,6 +33,11 @@ namespace Core.Presentation
         private RectTransform _clueLayer;
         private RectTransform _rumorLayer;
         private RectTransform _blockedGoalLayer;
+        private RectTransform _travelLayer;
+        private Text _travelInfoText;
+        private Text _travelBtnText;
+        private SocialWebClickBinder _travelBtnBinder;
+        private SocialWebClickBinder _courierBtnBinder;
         private Text _inspectorText;
         private Text _listHeaderText;
         private GameObject _filterButtonGo;
@@ -71,6 +77,10 @@ namespace Core.Presentation
 
             if (InspectorPanel == null) InspectorPanel = GetComponent<SocialWebInspectorPanel>();
             if (InspectorPanel == null) InspectorPanel = gameObject.AddComponent<SocialWebInspectorPanel>();
+
+            if (Travel == null) Travel = GetComponent<TravelController>();
+            if (Travel == null) Travel = GetComponentInParent<TravelController>();
+            if (Travel == null) Travel = gameObject.AddComponent<TravelController>();
 
             EnsureUiHierarchy();
             Pools.Prewarm(this, _edgeLayer, _nodeLayer, _clueLayer, _rumorLayer, _blockedGoalLayer);
@@ -133,7 +143,9 @@ namespace Core.Presentation
                 }
                 else if (kind == PresentationEventKind.DefeatJumpCompleted
                     || kind == PresentationEventKind.LoadCompleted
-                    || kind == PresentationEventKind.BreachAdapted)
+                    || kind == PresentationEventKind.BreachAdapted
+                    || kind == PresentationEventKind.TravelCompleted
+                    || kind == PresentationEventKind.CourierRumorDispatched)
                 {
                     _dirty = true;
                 }
@@ -223,6 +235,47 @@ namespace Core.Presentation
             _dirty = true;
         }
 
+        public void TriggerTravel(int targetNodeIdx)
+        {
+            if (Travel != null)
+            {
+                Travel.RequestTravel(targetNodeIdx);
+            }
+            else if (Bridge != null)
+            {
+                Bridge.CommandTravel(targetNodeIdx);
+            }
+
+            if (Bridge != null)
+            {
+                Bridge.GetNodeCharacterRange(Bridge.ActiveNodeIndex, out int start, out _);
+                _selectedCharIdx = start;
+            }
+            _dirty = true;
+            if (_isOpen)
+            {
+                RebuildActiveView();
+            }
+        }
+
+        public void TriggerTestCourierRumor(int targetNodeIdx)
+        {
+            if (Travel != null)
+            {
+                Travel.DispatchTestCrossVillageRumor(targetNodeIdx, true);
+            }
+            else if (Bridge != null)
+            {
+                Vec4f delta = new Vec4f(-0.7f, -0.5f, -0.6f, -0.4f);
+                Bridge.CommandDispatchCrossVillageRumor(Bridge.ActiveNodeIndex, targetNodeIdx, in delta, 0.9f);
+            }
+            _dirty = true;
+            if (_isOpen)
+            {
+                RebuildActiveView();
+            }
+        }
+
         private void RebuildActiveView()
         {
             _dirty = false;
@@ -232,11 +285,13 @@ namespace Core.Presentation
             bool showClues = (_activeTab == SocialWebTab.Clues);
             bool showRumors = (_activeTab == SocialWebTab.Rumors);
             bool showGoals = (_activeTab == SocialWebTab.BlockedGoals);
+            bool showTravel = (_activeTab == SocialWebTab.Travel);
 
             if (_graphArea != null) _graphArea.gameObject.SetActive(showGraph);
             if (_clueLayer != null) _clueLayer.gameObject.SetActive(showClues);
             if (_rumorLayer != null) _rumorLayer.gameObject.SetActive(showRumors);
             if (_blockedGoalLayer != null) _blockedGoalLayer.gameObject.SetActive(showGoals);
+            if (_travelLayer != null) _travelLayer.gameObject.SetActive(showTravel);
             if (_listHeaderText != null) _listHeaderText.gameObject.SetActive(!showGraph);
             if (_filterButtonGo != null) _filterButtonGo.SetActive(showGoals);
 
@@ -255,6 +310,17 @@ namespace Core.Presentation
             else if (showGoals && InspectorPanel != null)
             {
                 InspectorPanel.RenderBlockedGoals(Pools, _listHeaderText, Bridge, _blockerFilter, _selectedCharIdx);
+            }
+            else if (showTravel && InspectorPanel != null)
+            {
+                InspectorPanel.RenderTravelOverview(_travelInfoText, Bridge, _listHeaderText);
+                int otherNode = (Bridge != null && Bridge.ActiveNodeIndex == 0) ? 1 : 0;
+                if (_travelBtnBinder != null) _travelBtnBinder.TargetNodeIdx = otherNode;
+                if (_courierBtnBinder != null) _courierBtnBinder.TargetNodeIdx = otherNode;
+                if (_travelBtnText != null)
+                {
+                    _travelBtnText.text = otherNode == 1 ? "TRAVEL -> RIVER PORT (3h)" : "TRAVEL -> FRONTIER (3h)";
+                }
             }
 
             if (InspectorPanel != null)
@@ -331,11 +397,12 @@ namespace Core.Presentation
             OverlayRoot = rootGo;
 
             // Header bar with tab buttons and close button.
-            CreateButton(rootGo.transform, "TabGraph", "GRAPH", font, new Vector2(0.01f, 0.91f), new Vector2(0.14f, 0.985f), new Color(0.18f, 0.28f, 0.42f, 1f), true, false, false, SocialWebTab.Graph);
-            CreateButton(rootGo.transform, "TabClues", "CLUES", font, new Vector2(0.15f, 0.91f), new Vector2(0.28f, 0.985f), new Color(0.32f, 0.16f, 0.28f, 1f), true, false, false, SocialWebTab.Clues);
-            CreateButton(rootGo.transform, "TabRumors", "RUMORS", font, new Vector2(0.29f, 0.91f), new Vector2(0.42f, 0.985f), new Color(0.22f, 0.26f, 0.18f, 1f), true, false, false, SocialWebTab.Rumors);
-            CreateButton(rootGo.transform, "TabGoals", "BLOCKED GOALS", font, new Vector2(0.43f, 0.91f), new Vector2(0.61f, 0.985f), new Color(0.34f, 0.24f, 0.14f, 1f), true, false, false, SocialWebTab.BlockedGoals);
-            _filterButtonGo = CreateButton(rootGo.transform, "FilterBtn", "FILTER", font, new Vector2(0.62f, 0.91f), new Vector2(0.72f, 0.985f), new Color(0.20f, 0.24f, 0.30f, 1f), false, false, true, SocialWebTab.BlockedGoals);
+            CreateButton(rootGo.transform, "TabGraph", "GRAPH", font, new Vector2(0.01f, 0.91f), new Vector2(0.11f, 0.985f), new Color(0.18f, 0.28f, 0.42f, 1f), true, false, false, SocialWebTab.Graph);
+            CreateButton(rootGo.transform, "TabClues", "CLUES", font, new Vector2(0.12f, 0.91f), new Vector2(0.22f, 0.985f), new Color(0.32f, 0.16f, 0.28f, 1f), true, false, false, SocialWebTab.Clues);
+            CreateButton(rootGo.transform, "TabRumors", "RUMORS", font, new Vector2(0.23f, 0.91f), new Vector2(0.34f, 0.985f), new Color(0.22f, 0.26f, 0.18f, 1f), true, false, false, SocialWebTab.Rumors);
+            CreateButton(rootGo.transform, "TabGoals", "GOALS", font, new Vector2(0.35f, 0.91f), new Vector2(0.46f, 0.985f), new Color(0.34f, 0.24f, 0.14f, 1f), true, false, false, SocialWebTab.BlockedGoals);
+            CreateButton(rootGo.transform, "TabTravel", "TRAVEL", font, new Vector2(0.47f, 0.91f), new Vector2(0.60f, 0.985f), new Color(0.16f, 0.34f, 0.34f, 1f), true, false, false, SocialWebTab.Travel);
+            _filterButtonGo = CreateButton(rootGo.transform, "FilterBtn", "FILTER", font, new Vector2(0.61f, 0.91f), new Vector2(0.71f, 0.985f), new Color(0.20f, 0.24f, 0.30f, 1f), false, false, true, SocialWebTab.BlockedGoals);
             CreateButton(rootGo.transform, "CloseBtn", "CLOSE [J/Esc]", font, new Vector2(0.84f, 0.91f), new Vector2(0.99f, 0.985f), new Color(0.42f, 0.16f, 0.16f, 1f), false, true, false, SocialWebTab.Graph);
 
             // Main left content viewport (Graph or Tabbed Lists).
@@ -382,6 +449,33 @@ namespace Core.Presentation
             _clueLayer = CreateListLayer(rootGo.transform, "ClueLayer");
             _rumorLayer = CreateListLayer(rootGo.transform, "RumorLayer");
             _blockedGoalLayer = CreateListLayer(rootGo.transform, "BlockedGoalLayer");
+            _travelLayer = CreateListLayer(rootGo.transform, "TravelLayer");
+
+            GameObject trInfoGo = new GameObject("TravelInfoText");
+            trInfoGo.transform.SetParent(_travelLayer, false);
+            _travelInfoText = trInfoGo.AddComponent<Text>();
+            _travelInfoText.font = font;
+            _travelInfoText.fontSize = 14;
+            _travelInfoText.color = new Color(0.92f, 0.95f, 0.98f, 1f);
+            _travelInfoText.alignment = TextAnchor.UpperLeft;
+            _travelInfoText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _travelInfoText.verticalOverflow = VerticalWrapMode.Overflow;
+            RectTransform trInfoRt = trInfoGo.GetComponent<RectTransform>();
+            trInfoRt.anchorMin = new Vector2(0.02f, 0.16f);
+            trInfoRt.anchorMax = new Vector2(0.98f, 0.96f);
+            trInfoRt.offsetMin = Vector2.zero;
+            trInfoRt.offsetMax = Vector2.zero;
+
+            GameObject travelBtnGo = CreateButton(_travelLayer, "TravelActionBtn", "TRAVEL -> RIVER PORT (3h)", font, new Vector2(0.02f, 0.02f), new Vector2(0.50f, 0.12f), new Color(0.16f, 0.44f, 0.40f, 1f), false, false, false, SocialWebTab.Travel);
+            _travelBtnBinder = travelBtnGo.GetComponent<SocialWebClickBinder>();
+            _travelBtnBinder.IsTravelButton = true;
+            _travelBtnBinder.TargetNodeIdx = 1;
+            _travelBtnText = travelBtnGo.GetComponentInChildren<Text>();
+
+            GameObject courierBtnGo = CreateButton(_travelLayer, "CourierBtn", "SEND RUMOR (DOUBLE-FACE)", font, new Vector2(0.53f, 0.02f), new Vector2(0.98f, 0.12f), new Color(0.46f, 0.24f, 0.30f, 1f), false, false, false, SocialWebTab.Travel);
+            _courierBtnBinder = courierBtnGo.GetComponent<SocialWebClickBinder>();
+            _courierBtnBinder.IsCourierButton = true;
+            _courierBtnBinder.TargetNodeIdx = 1;
 
             // Right-side clickable inspector summary panel.
             GameObject inspGo = new GameObject("InspectorPanel");

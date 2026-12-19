@@ -239,6 +239,82 @@ namespace Core.Presentation
             }
         }
 
+        public void RenderTravelOverview(Text travelText, SimBridge bridge, Text statusHeader)
+        {
+            if (statusHeader != null)
+            {
+                statusHeader.text = "TRAVEL & DOUBLE-FACE REPUTATION (PHASE 4)";
+            }
+
+            if (travelText == null) return;
+            _sb.Length = 0;
+
+            if (bridge == null || !bridge.IsInitialized)
+            {
+                _sb.Append("SimBridge not initialized.");
+                travelText.text = _sb.ToString();
+                return;
+            }
+
+            int active = bridge.ActiveNodeIndex;
+            int nodes = bridge.NodeCount;
+            _sb.Append("Active Village: ").Append(GetVillageName(active)).Append(" (Node #").Append(active).Append(")\n");
+            _sb.Append("World Nodes: ").Append(nodes).Append("  |  Cross-Village Rumors: ").Append(bridge.CrossVillageRumorCount).Append("\n\n");
+
+            if (nodes >= 2)
+            {
+                bridge.ComputeDoubleFaceSummary(
+                    0, 1,
+                    out float trustA, out float fearA,
+                    out float trustB, out float fearB,
+                    out Vec4f eA, out Vec4f eB,
+                    out float deltaNorm, out int crossRumors);
+
+                _sb.Append("[Node 0] ").Append(GetVillageName(0))
+                   .Append(active == 0 ? "  <ACTIVE>\n" : "\n");
+                _sb.Append("   Trust: ").Append(trustA.ToString("0.0"))
+                   .Append("  |  Fear: ").Append(fearA.ToString("0.0")).Append('\n');
+                _sb.Append("   Perceived Ethics: (")
+                   .Append(eA.X.ToString("0.00")).Append(", ")
+                   .Append(eA.Y.ToString("0.00")).Append(", ")
+                   .Append(eA.Z.ToString("0.00")).Append(", ")
+                   .Append(eA.W.ToString("0.00")).Append(")\n\n");
+
+                _sb.Append("[Node 1] ").Append(GetVillageName(1))
+                   .Append(active == 1 ? "  <ACTIVE>\n" : "\n");
+                _sb.Append("   Trust: ").Append(trustB.ToString("0.0"))
+                   .Append("  |  Fear: ").Append(fearB.ToString("0.0")).Append('\n');
+                _sb.Append("   Perceived Ethics: (")
+                   .Append(eB.X.ToString("0.00")).Append(", ")
+                   .Append(eB.Y.ToString("0.00")).Append(", ")
+                   .Append(eB.Z.ToString("0.00")).Append(", ")
+                   .Append(eB.W.ToString("0.00")).Append(")\n\n");
+
+                int mins = bridge.GetTravelMinutes(active, active == 0 ? 1 : 0);
+                _sb.Append("Travel Time (0 <-> 1): ").Append(mins).Append(" min (")
+                   .Append((mins / 60f).ToString("0.0")).Append(" h)\n");
+                _sb.Append("Double-Face Delta ||E0 - E1||: ").Append(deltaNorm.ToString("0.00"));
+                if (deltaNorm >= 0.40f)
+                {
+                    _sb.Append("  [DECEPTION RISK]");
+                }
+                _sb.Append('\n');
+                _sb.Append("Courier Rumors Sent: ").Append(crossRumors);
+            }
+
+            travelText.text = _sb.ToString();
+        }
+
+        private static string GetVillageName(int nodeIdx)
+        {
+            switch (nodeIdx)
+            {
+                case 0: return "Village 1 — Frontier";
+                case 1: return "Village 2 — River Port";
+                default: return "Node #" + nodeIdx;
+            }
+        }
+
         private static string LifeName(LifeState s)
         {
             switch (s)

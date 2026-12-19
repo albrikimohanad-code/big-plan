@@ -39,7 +39,8 @@ namespace Core.Presentation
                 return;
             }
 
-            int totalChars = bridge.CharacterCount;
+            bridge.GetNodeCharacterRange(bridge.ActiveNodeIndex, out int nodeStart, out int nodeEnd);
+            int totalChars = nodeEnd > nodeStart ? (nodeEnd - nodeStart) : bridge.CharacterCount;
             if (totalChars > SocialWebPools.MaxNodeCards)
             {
                 totalChars = SocialWebPools.MaxNodeCards;
@@ -60,8 +61,9 @@ namespace Core.Presentation
                 _groupCounts[g] = 0;
                 _groupCursors[g] = 0;
             }
-            for (int c = 0; c < totalChars; c++)
+            for (int i = 0; i < totalChars; i++)
             {
+                int c = nodeStart + i;
                 ref readonly CharacterRecord chCount = ref bridge.GetCharacter(c);
                 int g = chCount.Profession % GroupCount;
                 if (g < 0) g += GroupCount;
@@ -92,8 +94,9 @@ namespace Core.Presentation
             int fullRows = Mathf.Max(1, Mathf.CeilToInt((float)totalChars / fullCols));
 
             int cardIdx = 0;
-            for (int c = 0; c < totalChars && cardIdx < SocialWebPools.MaxNodeCards; c++)
+            for (int i = 0; i < totalChars && cardIdx < SocialWebPools.MaxNodeCards; i++)
             {
+                int c = nodeStart + i;
                 ref readonly CharacterRecord ch = ref bridge.GetCharacter(c);
                 SocialWebPools.NodeCardEntry card = pools.Nodes[cardIdx];
                 if (card == null) break;
@@ -135,7 +138,7 @@ namespace Core.Presentation
                 }
 
                 _nodePos[cardIdx] = pos;
-                _charToCard[c] = cardIdx;
+                _charToCard[i] = cardIdx;
 
                 card.CharIdx = c;
                 card.Binder.TargetCharIdx = c;
@@ -160,18 +163,20 @@ namespace Core.Presentation
 
             // Render relationship edges from prewarmed edge pool.
             int edgeIdx = 0;
-            for (int c = 0; c < totalChars && edgeIdx < SocialWebPools.MaxEdgeLines; c++)
+            for (int i = 0; i < totalChars && edgeIdx < SocialWebPools.MaxEdgeLines; i++)
             {
-                int srcCard = _charToCard[c];
+                int c = nodeStart + i;
+                int srcCard = _charToCard[i];
                 if (srcCard < 0) continue;
 
                 int n = bridge.CopyIncidentEdges(c, _edgeBuf, MaxEdgeQueryPerChar);
-                for (int i = 0; i < n && edgeIdx < SocialWebPools.MaxEdgeLines; i++)
+                for (int eIdx = 0; eIdx < n && edgeIdx < SocialWebPools.MaxEdgeLines; eIdx++)
                 {
-                    RelationshipEdge e = _edgeBuf[i];
+                    RelationshipEdge e = _edgeBuf[eIdx];
                     int target = e.TargetId;
-                    if (target < 0 || target >= totalChars || target == c) continue;
-                    int dstCard = _charToCard[target];
+                    int tLocal = target - nodeStart;
+                    if (tLocal < 0 || tLocal >= totalChars || target == c) continue;
+                    int dstCard = _charToCard[tLocal];
                     if (dstCard < 0) continue;
 
                     // Deduplicate undirected pairs unless one side is selected.

@@ -66,6 +66,10 @@ namespace Core.Presentation
                 lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 lr.receiveShadows = false;
                 lr.numCapVertices = 2;
+                if (lr.sharedMaterial == null && Palette != null && Palette.PreviewGreen != null)
+                {
+                    lr.sharedMaterial = Palette.PreviewGreen;
+                }
                 lr.enabled = false;
 
                 _lines[i] = lr;

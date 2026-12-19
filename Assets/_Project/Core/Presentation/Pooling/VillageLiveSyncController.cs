@@ -53,6 +53,8 @@ namespace Core.Presentation
         private readonly PresentationEvent[] _eventScratch = new PresentationEvent[32];
 
         private int _syncedCount;
+        private int _activeCharStart;
+        private int _lastActiveNode = -1;
         private int _offscreenCursor;
         private int _lastOnScreenUpdated;
         private int _lastOffScreenUpdated;
@@ -188,11 +190,12 @@ namespace Core.Presentation
 
         public int GetPoolSlotForChar(int charIdx)
         {
-            if (!_tablesInitialized || charIdx < 0 || charIdx >= CharacterViewPool.Capacity)
+            int local = charIdx - _activeCharStart;
+            if (!_tablesInitialized || local < 0 || local >= CharacterViewPool.Capacity)
             {
                 return -1;
             }
-            return _charToPoolSlot[charIdx];
+            return _charToPoolSlot[local];
         }
 
         public int GetCharForPoolSlot(int poolSlot)
@@ -202,6 +205,13 @@ namespace Core.Presentation
                 return -1;
             }
             return _poolSlotToChar[poolSlot];
+        }
+
+        public void OnActiveNodeChanged()
+        {
+            _slotMapBuilt = false;
+            RebuildSlotMap();
+            ForceFullSync();
         }
 
         public void RebuildSlotMap()
@@ -227,6 +237,21 @@ namespace Core.Presentation
                 return;
             }
 
+            int nodeStart = 0;
+            int nodeEnd = CharacterViewPool.Capacity;
+            if (Bridge != null && Bridge.IsInitialized)
+            {
+                _lastActiveNode = Bridge.ActiveNodeIndex;
+                Bridge.GetNodeCharacterRange(_lastActiveNode, out nodeStart, out nodeEnd);
+                if (nodeEnd <= nodeStart)
+                {
+                    nodeStart = 0;
+                    nodeEnd = Mathf.Min(Bridge.CharacterCount, CharacterViewPool.Capacity);
+                }
+            }
+            _activeCharStart = nodeStart;
+            int nodeCharSpan = Mathf.Min(CharacterViewPool.Capacity, nodeEnd - nodeStart);
+
             Pool.PrewarmIfNeeded();
 
             int mapped = 0;
@@ -239,35 +264,33 @@ namespace Core.Presentation
                 }
 
                 int c = rig.CharIdx;
-                if (c >= 0 && c < CharacterViewPool.Capacity && _charToPoolSlot[c] < 0)
+                int local = c - _activeCharStart;
+                if (local >= 0 && local < nodeCharSpan && _charToPoolSlot[local] < 0)
                 {
-                    _charToPoolSlot[c] = s;
+                    _charToPoolSlot[local] = s;
                     _poolSlotToChar[s] = c;
                     mapped++;
                 }
-            }
-
-            // Fill remaining unmapped residents up to ClampedTargetCount (bounded by SimBridge.CharacterCount).
-            int target = ClampedTargetCount;
-            if (Bridge != null && Bridge.IsInitialized)
-            {
-                int simCount = Bridge.CharacterCount;
-                if (simCount > 0 && simCount < target)
+                else if (rig.Role == CharacterRole.Civilian)
                 {
-                    target = simCount;
+                    // Release civilians belonging to a different village so they never linger as ghosts.
+                    Pool.Release(rig);
                 }
             }
 
-            int nextChar = 0;
-            while (mapped < target && nextChar < target && Pool.FreeCount > 0)
+            // Fill remaining unmapped residents up to ClampedTargetCount within active node's char block.
+            int target = Mathf.Min(ClampedTargetCount, nodeCharSpan);
+            int nextLocal = 0;
+            while (mapped < target && nextLocal < nodeCharSpan && Pool.FreeCount > 0)
             {
-                if (_charToPoolSlot[nextChar] >= 0)
+                if (_charToPoolSlot[nextLocal] >= 0)
                 {
-                    nextChar++;
+                    nextLocal++;
                     continue;
                 }
 
-                Vector3 spawnPos = ComputeFallbackPosition(nextChar);
+                int globalCharIdx = _activeCharStart + nextLocal;
+                Vector3 spawnPos = ComputeFallbackPosition(nextLocal);
                 if (NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
                 {
                     spawnPos = hit.position;
@@ -275,8 +298,8 @@ namespace Core.Presentation
 
                 CharacterViewRig acquired = Pool.Acquire(
                     CharacterRole.Civilian,
-                    nextChar,
-                    3000 + nextChar,
+                    globalCharIdx,
+                    3000 + globalCharIdx,
                     spawnPos,
                     Quaternion.identity,
                     false,
@@ -290,11 +313,11 @@ namespace Core.Presentation
                 int slot = acquired.PoolIndex;
                 if (slot >= 0 && slot < CharacterViewPool.Capacity)
                 {
-                    _charToPoolSlot[nextChar] = slot;
-                    _poolSlotToChar[slot] = nextChar;
+                    _charToPoolSlot[nextLocal] = slot;
+                    _poolSlotToChar[slot] = globalCharIdx;
                     mapped++;
                 }
-                nextChar++;
+                nextLocal++;
             }
 
             _syncedCount = mapped;

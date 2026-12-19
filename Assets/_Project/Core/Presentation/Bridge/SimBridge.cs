@@ -27,6 +27,8 @@ namespace Core.Presentation
         [Header("Direct SO Config (Phase 2)")]
         public SimConfigAsset SimConfigData;
         public VillageWhiteboxAsset VillageData;
+        [Tooltip("Optional multi-village list for Phase 4 travel. If null/len<2, a default Village 2 (River Port) node is appended at runtime.")]
+        public VillageWhiteboxAsset[] WorldVillages;
         public SkillCatalogAsset SkillCatalog;
         public GreyboxMaterialPalette MaterialPalette;
         public TextAsset[] JsonConfigs;
@@ -75,6 +77,31 @@ namespace Core.Presentation
         public PresentationEventBus Bus
         {
             get { return _bus; }
+        }
+
+        public const ushort DefaultInterVillageTravelMinutes = 180;
+        private int _crossVillageRumorCount;
+
+        // Static cross-scene handoff buffer (avoids DontDestroyOnLoad duplicate SimBridges).
+        private static SnapshotBuffer _pendingTravelSnapshot;
+        private static int _pendingTravelNode = -1;
+        private static int _pendingCrossRumors;
+
+        public static bool HasPendingTravelTransfer
+        {
+            get { return _pendingTravelSnapshot != null && _pendingTravelNode >= 0; }
+        }
+
+        public static void ClearPendingTravelTransfer()
+        {
+            _pendingTravelSnapshot = null;
+            _pendingTravelNode = -1;
+            _pendingCrossRumors = 0;
+        }
+
+        public int CrossVillageRumorCount
+        {
+            get { return _crossVillageRumorCount; }
         }
 
         public bool IsInitialized
@@ -239,11 +266,69 @@ namespace Core.Presentation
             _configProvider = new DirectConfigProvider(simAsset, villageAsset, skillAsset, MaterialPalette, JsonConfigs);
 
             SimConfig cfg = simAsset.ToSimConfig();
-            NodeSeed[] playable = new NodeSeed[1] { villageAsset.ToNodeSeed() };
+            NodeSeed[] playable;
+            if (WorldVillages != null && WorldVillages.Length >= 2)
+            {
+                playable = new NodeSeed[WorldVillages.Length];
+                for (int i = 0; i < WorldVillages.Length; i++)
+                {
+                    VillageWhiteboxAsset va = WorldVillages[i] != null ? WorldVillages[i] : villageAsset;
+                    playable[i] = va.ToNodeSeed();
+                }
+            }
+            else
+            {
+                // Always boot with 2 playable nodes (Village 1 Frontier + Village 2 River Port)
+                // without modifying Whitebox_Village01.unity.
+                NodeSeed v1 = villageAsset.ToNodeSeed();
+                NodeSeed v2 = new NodeSeed
+                {
+                    PersistentNodeId = v1.PersistentNodeId + 1,
+                    EraId = v1.EraId,
+                    MapX = v1.MapX + 24f,
+                    MapY = v1.MapY + 14f,
+                    ResidentCount = 48,
+                    P0 = 55f,
+                    P1 = 50f,
+                    P2 = 75f,
+                    P3 = 60f,
+                    P4 = 80f,
+                    P5 = 65f
+                };
+                playable = new NodeSeed[2] { v1, v2 };
+            }
 
-            _world = SimWorld.Create(in cfg, villageAsset.WorldSeed, playable, null, null, 0);
+            int linkCount = playable.Length > 1 ? playable.Length - 1 : 0;
+            WorldLink[] links = linkCount > 0 ? new WorldLink[linkCount] : null;
+            for (int i = 0; i < linkCount; i++)
+            {
+                links[i] = new WorldLink
+                {
+                    A = (short)i,
+                    B = (short)(i + 1),
+                    TravelMinutes = DefaultInterVillageTravelMinutes,
+                    Danger = 1,
+                    Flags = 0
+                };
+            }
+
+            _world = SimWorld.Create(in cfg, villageAsset.WorldSeed, playable, null, links, linkCount);
             _scheduler = new SimScheduler(_world);
             _scheduler.SetActiveNode(0);
+            _crossVillageRumorCount = 0;
+
+            if (HasPendingTravelTransfer)
+            {
+                _pendingTravelSnapshot.RestoreInto(_world);
+                int targetNode = _pendingTravelNode;
+                if (targetNode < 0 || targetNode >= _world.NodeCount)
+                {
+                    targetNode = 0;
+                }
+                _scheduler.SetActiveNode(targetNode);
+                _crossVillageRumorCount = _pendingCrossRumors;
+                ClearPendingTravelTransfer();
+            }
 
             _emptyChar = default(CharacterRecord);
             _emptyChar.CharacterId = -1;
@@ -293,6 +378,20 @@ namespace Core.Presentation
                             ActorCharIdx = SimCommands.PlayerActorId,
                             TargetCharIdx = -1,
                             AuxInt = (int)_lastDefeatDestination,
+                            Value = 0f,
+                            WorldPos = Vector3.zero,
+                            SimTick = _world.Clock.Tick
+                        };
+                        _bus.Publish(in evt);
+                    }
+                    else if (completedReason == JumpReason.Travel)
+                    {
+                        PresentationEvent evt = new PresentationEvent
+                        {
+                            Kind = PresentationEventKind.TravelCompleted,
+                            ActorCharIdx = SimCommands.PlayerActorId,
+                            TargetCharIdx = _scheduler.ActiveNode,
+                            AuxInt = _scheduler.ActiveNode,
                             Value = 0f,
                             WorldPos = Vector3.zero,
                             SimTick = _world.Clock.Tick
@@ -462,6 +561,211 @@ namespace Core.Presentation
             return ref _emptyNode;
         }
 
+        public ref readonly WorldNodeRecord GetNode(int nodeIdx)
+        {
+            if (_world != null && nodeIdx >= 0 && nodeIdx < _world.NodeCount)
+            {
+                return ref _world.Nodes[nodeIdx];
+            }
+            return ref _emptyNode;
+        }
+
+        public int GetTravelMinutes(int fromNode, int toNode)
+        {
+            if (_scheduler == null || _world == null) return -1;
+            return _scheduler.TravelMinutes(fromNode, toNode);
+        }
+
+        public void GetNodeCharacterRange(int nodeIdx, out int start, out int end)
+        {
+            start = 0;
+            end = 0;
+            if (_world == null || nodeIdx < 0 || nodeIdx >= _world.NodeCount) return;
+
+            ref WorldNodeRecord node = ref _world.Nodes[nodeIdx];
+            if (node.CharBlockStart < 0) return;
+
+            start = node.CharBlockStart;
+            end = start + SimWorld.SlotsPerPlayableNode;
+            if (end > _world.CharacterCount) end = _world.CharacterCount;
+        }
+
+        public bool CommandTravel(int targetNodeIdx)
+        {
+            InitializeIfNeeded();
+            if (_world == null || _scheduler == null) return false;
+            if (targetNodeIdx < 0 || targetNodeIdx >= _world.NodeCount) return false;
+            if (targetNodeIdx == _scheduler.ActiveNode) return false;
+
+            int fromNode = _scheduler.ActiveNode;
+            int mins = _scheduler.TravelMinutes(fromNode, targetNodeIdx);
+            if (mins < 0) return false;
+
+            SimCommands.BeginTravel(_scheduler, targetNodeIdx);
+            _wasInJump = _world.Clock.InJump;
+            _activeJumpReason = _world.Clock.Jump;
+
+            PresentationEvent startEvt = new PresentationEvent
+            {
+                Kind = PresentationEventKind.TravelStarted,
+                ActorCharIdx = SimCommands.PlayerActorId,
+                TargetCharIdx = targetNodeIdx,
+                AuxInt = fromNode,
+                Value = mins,
+                WorldPos = Vector3.zero,
+                SimTick = _world.Clock.Tick
+            };
+            _bus.Publish(in startEvt);
+
+            if (!_world.Clock.InJump)
+            {
+                PresentationEvent doneEvt = new PresentationEvent
+                {
+                    Kind = PresentationEventKind.TravelCompleted,
+                    ActorCharIdx = SimCommands.PlayerActorId,
+                    TargetCharIdx = targetNodeIdx,
+                    AuxInt = targetNodeIdx,
+                    Value = mins,
+                    WorldPos = Vector3.zero,
+                    SimTick = _world.Clock.Tick
+                };
+                _bus.Publish(in doneEvt);
+            }
+            return true;
+        }
+
+        public bool CommandDispatchCrossVillageRumor(int sourceNodeIdx, int targetNodeIdx, in Vec4f ethicsDelta, float severity)
+        {
+            InitializeIfNeeded();
+            if (_world == null || targetNodeIdx < 0 || targetNodeIdx >= _world.NodeCount) return false;
+
+            GetNodeCharacterRange(targetNodeIdx, out int start, out int end);
+            if (end <= start) return false;
+
+            InfoPacket pkt = new InfoPacket
+            {
+                ActorId = SimCommands.PlayerActorId,
+                AttributedActorId = SimCommands.PlayerActorId,
+                VictimId = -1,
+                Node = (short)sourceNodeIdx,
+                EventType = 40,
+                Hops = 1,
+                Severity = severity,
+                Alpha = 1.0f,
+                Confidence = 0.72f,
+                Action = ethicsDelta,
+                OriginTick = _world.Clock.Tick
+            };
+
+            int pIdx = RumorPropagation.Emit(_world, in pkt);
+            if (pIdx < 0) return false;
+
+            int seeded = 0;
+            for (int c = start; c < end && seeded < 4; c++)
+            {
+                if (_world.Characters[c].Life != (byte)LifeState.Alive) continue;
+                int rBase = SimWorld.RumorBase(c);
+                int slot = _world.Characters[c].RumorCount % SimWorld.RumorSlots;
+                _world.Rumors[rBase + slot] = new TransientRumor
+                {
+                    PacketIndex = pIdx,
+                    SubjectId = SimCommands.PlayerActorId,
+                    Confidence = 0.72f,
+                    HeardTick = _world.Clock.Tick,
+                    EventType = pkt.EventType,
+                    Hops = 1,
+                    Pad = 0
+                };
+                if (_world.Characters[c].RumorCount < SimWorld.RumorSlots)
+                {
+                    _world.Characters[c].RumorCount++;
+                }
+
+                ref PlayerRelationRecord rel = ref _world.PlayerRelations[c];
+                rel.PerceivedEthics.X = SimMath.Clamp(rel.PerceivedEthics.X + ethicsDelta.X * 0.72f, -1f, 1f);
+                rel.PerceivedEthics.Y = SimMath.Clamp(rel.PerceivedEthics.Y + ethicsDelta.Y * 0.72f, -1f, 1f);
+                rel.PerceivedEthics.Z = SimMath.Clamp(rel.PerceivedEthics.Z + ethicsDelta.Z * 0.72f, -1f, 1f);
+                rel.PerceivedEthics.W = SimMath.Clamp(rel.PerceivedEthics.W + ethicsDelta.W * 0.72f, -1f, 1f);
+                seeded++;
+            }
+
+            ref WorldNodeRecord dstNode = ref _world.Nodes[targetNodeIdx];
+            dstNode.RepTrust = SimMath.Clamp(dstNode.RepTrust + (ethicsDelta.X + ethicsDelta.Z) * 8.0f * severity, -100f, 100f);
+            dstNode.RepFear = SimMath.Clamp(dstNode.RepFear + (-ethicsDelta.Y) * 10.0f * severity, 0f, 100f);
+
+            _crossVillageRumorCount++;
+
+            PresentationEvent evt = new PresentationEvent
+            {
+                Kind = PresentationEventKind.CourierRumorDispatched,
+                ActorCharIdx = sourceNodeIdx,
+                TargetCharIdx = targetNodeIdx,
+                AuxInt = seeded,
+                Value = severity,
+                WorldPos = Vector3.zero,
+                SimTick = _world.Clock.Tick
+            };
+            _bus.Publish(in evt);
+            return seeded > 0;
+        }
+
+        public void ComputeDoubleFaceSummary(
+            int nodeA,
+            int nodeB,
+            out float repTrustA,
+            out float repFearA,
+            out float repTrustB,
+            out float repFearB,
+            out Vec4f avgEthicsA,
+            out Vec4f avgEthicsB,
+            out float deltaNorm,
+            out int crossRumors)
+        {
+            repTrustA = 0f; repFearA = 0f; repTrustB = 0f; repFearB = 0f;
+            avgEthicsA = default(Vec4f);
+            avgEthicsB = default(Vec4f);
+            deltaNorm = 0f;
+            crossRumors = _crossVillageRumorCount;
+
+            if (_world == null) return;
+
+            if (nodeA >= 0 && nodeA < _world.NodeCount)
+            {
+                repTrustA = _world.Nodes[nodeA].RepTrust;
+                repFearA = _world.Nodes[nodeA].RepFear;
+                avgEthicsA = ComputeAvgPerceivedEthics(nodeA);
+            }
+            if (nodeB >= 0 && nodeB < _world.NodeCount)
+            {
+                repTrustB = _world.Nodes[nodeB].RepTrust;
+                repFearB = _world.Nodes[nodeB].RepFear;
+                avgEthicsB = ComputeAvgPerceivedEthics(nodeB);
+            }
+
+            float dx = avgEthicsA.X - avgEthicsB.X;
+            float dy = avgEthicsA.Y - avgEthicsB.Y;
+            float dz = avgEthicsA.Z - avgEthicsB.Z;
+            float dw = avgEthicsA.W - avgEthicsB.W;
+            deltaNorm = Mathf.Sqrt(dx * dx + dy * dy + dz * dz + dw * dw);
+        }
+
+        private Vec4f ComputeAvgPerceivedEthics(int nodeIdx)
+        {
+            GetNodeCharacterRange(nodeIdx, out int start, out int end);
+            float sx = 0f, sy = 0f, sz = 0f, sw = 0f;
+            int cnt = 0;
+            for (int c = start; c < end; c++)
+            {
+                if (_world.Characters[c].Life == (byte)LifeState.Dead) continue;
+                Vec4f e = _world.PlayerRelations[c].PerceivedEthics;
+                sx += e.X; sy += e.Y; sz += e.Z; sw += e.W;
+                cnt++;
+            }
+            if (cnt == 0) return default(Vec4f);
+            float inv = 1f / cnt;
+            return new Vec4f(sx * inv, sy * inv, sz * inv, sw * inv);
+        }
+
         public float CooldownMul(int c)
         {
             if (_world == null || c < 0 || c >= _world.CharacterCount)
@@ -566,6 +870,22 @@ namespace Core.Presentation
                 return;
             }
             dst.CaptureFrom(_world);
+        }
+
+        public bool StageTravelTransfer(int targetNodeIdx)
+        {
+            InitializeIfNeeded();
+            if (_world == null) return false;
+            if (targetNodeIdx < 0 || targetNodeIdx >= _world.NodeCount) return false;
+
+            if (_pendingTravelSnapshot == null)
+            {
+                _pendingTravelSnapshot = new SnapshotBuffer(_world);
+            }
+            _pendingTravelSnapshot.CaptureFrom(_world);
+            _pendingTravelNode = targetNodeIdx;
+            _pendingCrossRumors = _crossVillageRumorCount;
+            return true;
         }
 
         public void ApplySnapshot(SnapshotBuffer src)

@@ -73,8 +73,21 @@ namespace Core.Presentation
                 BodyRenderer.sharedMaterial = mat;
             }
 
+            if (VisorRenderer != null)
+            {
+                Material visorMat = palette.GuardLockdown != null ? palette.GuardLockdown : palette.GuardAlert;
+                if (visorMat != null && VisorRenderer.sharedMaterial != visorMat)
+                {
+                    VisorRenderer.sharedMaterial = visorMat;
+                }
+            }
+
             if (StateQuadRenderer != null)
             {
+                if (StateQuadRenderer.sharedMaterial == null && palette.GuardSuspicious != null)
+                {
+                    StateQuadRenderer.sharedMaterial = palette.GuardSuspicious;
+                }
                 if (IsUnconscious || IsBound || IsHidden)
                 {
                     StateQuadRenderer.enabled = false;

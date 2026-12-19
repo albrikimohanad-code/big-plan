@@ -35,11 +35,18 @@ namespace Core.Presentation
         public void SetPalette(GreyboxMaterialPalette palette)
         {
             _palette = palette;
+            ReapplyPaletteToAll();
+        }
+
+        public void ReapplyPaletteToAll()
+        {
+            if (_palette == null || _rigs == null) return;
             for (int i = 0; i < Capacity; i++)
             {
-                if (_rigs[i] != null && _rigs[i].IsActive)
+                CharacterViewRig r = _rigs[i];
+                if (r != null)
                 {
-                    _rigs[i].ApplyPaletteMaterial(_palette);
+                    r.ApplyPaletteMaterial(_palette);
                 }
             }
         }
@@ -52,6 +59,7 @@ namespace Core.Presentation
             }
 
             PrewarmIfNeeded();
+            ReapplyPaletteToAll();
         }
 
         public void PrewarmIfNeeded()

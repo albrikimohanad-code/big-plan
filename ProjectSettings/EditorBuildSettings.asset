@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Core/Scenes/Whitebox_Village01.unity
     guid: 60bb8a73e882c304ca8119a553d463b7
+  - enabled: 1
+    path: Assets/_Project/Core/Scenes/Whitebox_Village02.unity
+    guid: 73fdc88a421e2a64dadd737eb2c9fcad
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

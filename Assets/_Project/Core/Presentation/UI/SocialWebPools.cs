@@ -8,7 +8,8 @@ namespace Core.Presentation
         Graph = 0,
         Clues = 1,
         Rumors = 2,
-        BlockedGoals = 3
+        BlockedGoals = 3,
+        Travel = 4
     }
 
     /// <summary>
@@ -23,6 +24,9 @@ namespace Core.Presentation
         public bool IsTabButton;
         public bool IsCloseButton;
         public bool IsFilterButton;
+        public bool IsTravelButton;
+        public bool IsCourierButton;
+        public int TargetNodeIdx = -1;
 
         public void OnClicked()
         {
@@ -38,6 +42,14 @@ namespace Core.Presentation
             else if (IsFilterButton)
             {
                 Controller.CycleBlockerFilter();
+            }
+            else if (IsTravelButton && TargetNodeIdx >= 0)
+            {
+                Controller.TriggerTravel(TargetNodeIdx);
+            }
+            else if (IsCourierButton && TargetNodeIdx >= 0)
+            {
+                Controller.TriggerTestCourierRumor(TargetNodeIdx);
             }
             else if (TargetCharIdx >= 0)
             {

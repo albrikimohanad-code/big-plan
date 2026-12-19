@@ -30,6 +30,9 @@ namespace Core.Editor
             Check(sb, ref passed, ref failed, "VisionConeSensor safe teardown guard", CheckVisionConeTeardown);
             Check(sb, ref passed, ref failed, "ActivityZone Work/Buy/Sell economy loop", CheckActivityZones);
             Check(sb, ref passed, ref failed, "InputSystem SkillSpecialist action bound", CheckSpecialistInputBound);
+            Check(sb, ref passed, ref failed, "6-village non-linear graph & Dijkstra symmetry", CheckSixVillageGraph);
+            Check(sb, ref passed, ref failed, "6-chapter catalog satisfies Rule of Three Clues", CheckSixChaptersRuleOfThree);
+            Check(sb, ref passed, ref failed, "ChapterTracker clue unlock & progression", CheckChapterTracker);
             Check(sb, ref passed, ref failed, "Zero forbidden APIs in Core/Presentation", CheckPresentationStaticGuards);
 
             string summary = "Summary: " + passed + " passed, " + failed + " failed\n" + sb;
@@ -202,6 +205,57 @@ namespace Core.Editor
             bool hasKey4 = json.Contains("<Keyboard>/4");
             detail = "action=" + hasAction + ", key4=" + hasKey4;
             return hasAction && hasKey4;
+        }
+
+        private static bool CheckSixVillageGraph(out string detail)
+        {
+            GameObject go = new GameObject("_TempP5World6");
+            go.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                SimBridge b = go.AddComponent<SimBridge>();
+                b.InitializeIfNeeded();
+                int count = b.NodeCount;
+                int m05 = b.GetTravelMinutes(0, 5);
+                int m50 = b.GetTravelMinutes(5, 0);
+                int m14 = b.GetTravelMinutes(1, 4);
+                detail = "nodes=" + count + ", mins0to5=" + m05 + ", mins5to0=" + m50 + ", mins1to4=" + m14;
+                return count == 6 && m05 > 0 && m05 == m50 && m14 > 0;
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        private static bool CheckSixChaptersRuleOfThree(out string detail)
+        {
+            int valid = 0;
+            for (int i = 0; i < StoryChapterCatalog.ChapterCount; i++)
+            {
+                if (StoryChapterCatalog.GetChapter(i).KeystoneClue.SatisfiesRuleOfThree()) valid++;
+            }
+            detail = "chapters=" + StoryChapterCatalog.ChapterCount + ", ruleOfThreeValid=" + valid;
+            return StoryChapterCatalog.ChapterCount == 6 && valid == 6;
+        }
+
+        private static bool CheckChapterTracker(out string detail)
+        {
+            GameObject go = new GameObject("_TempP5Chap");
+            go.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                ChapterTracker t = go.AddComponent<ChapterTracker>();
+                bool blocked = !t.TryAdvanceChapter();
+                bool unlocked = t.UnlockClue(0, ClueAccessPath.AllyOrBlackMarket);
+                bool advanced = t.TryAdvanceChapter();
+                detail = "blockedEarly=" + blocked + ", unlocked=" + unlocked + ", advanced=" + advanced + ", chapter=" + t.CurrentChapter;
+                return blocked && unlocked && advanced && t.CurrentChapter == 1 && t.UnlockedClueCount == 1;
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         private static bool CheckPresentationStaticGuards(out string detail)

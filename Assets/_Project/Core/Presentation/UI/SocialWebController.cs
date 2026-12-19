@@ -38,6 +38,7 @@ namespace Core.Presentation
         private Text _travelBtnText;
         private SocialWebClickBinder _travelBtnBinder;
         private SocialWebClickBinder _courierBtnBinder;
+        private int _selectedTravelDest = 1;
         private Text _inspectorText;
         private Text _listHeaderText;
         private GameObject _filterButtonGo;
@@ -258,6 +259,22 @@ namespace Core.Presentation
             }
         }
 
+        public void CycleTravelDestination()
+        {
+            if (Bridge == null || Bridge.NodeCount < 2) return;
+            int next = (_selectedTravelDest + 1) % Bridge.NodeCount;
+            if (next == Bridge.ActiveNodeIndex)
+            {
+                next = (next + 1) % Bridge.NodeCount;
+            }
+            _selectedTravelDest = next;
+            _dirty = true;
+            if (_isOpen)
+            {
+                RebuildActiveView();
+            }
+        }
+
         public void TriggerTestCourierRumor(int targetNodeIdx)
         {
             if (Travel != null)
@@ -313,13 +330,19 @@ namespace Core.Presentation
             }
             else if (showTravel && InspectorPanel != null)
             {
-                InspectorPanel.RenderTravelOverview(_travelInfoText, Bridge, _listHeaderText);
-                int otherNode = (Bridge != null && Bridge.ActiveNodeIndex == 0) ? 1 : 0;
-                if (_travelBtnBinder != null) _travelBtnBinder.TargetNodeIdx = otherNode;
-                if (_courierBtnBinder != null) _courierBtnBinder.TargetNodeIdx = otherNode;
-                if (_travelBtnText != null)
+                int nodes = Bridge != null ? Bridge.NodeCount : 2;
+                int active = Bridge != null ? Bridge.ActiveNodeIndex : 0;
+                if (_selectedTravelDest < 0 || _selectedTravelDest >= nodes || _selectedTravelDest == active)
                 {
-                    _travelBtnText.text = otherNode == 1 ? "TRAVEL -> RIVER PORT (3h)" : "TRAVEL -> FRONTIER (3h)";
+                    _selectedTravelDest = (active + 1) % Mathf.Max(1, nodes);
+                }
+                InspectorPanel.RenderTravelOverview(_travelInfoText, Bridge, _listHeaderText, _selectedTravelDest);
+                if (_travelBtnBinder != null) _travelBtnBinder.TargetNodeIdx = _selectedTravelDest;
+                if (_courierBtnBinder != null) _courierBtnBinder.TargetNodeIdx = _selectedTravelDest;
+                if (_travelBtnText != null && Bridge != null)
+                {
+                    int mins = Bridge.GetTravelMinutes(active, _selectedTravelDest);
+                    _travelBtnText.text = "TRAVEL -> NODE #" + _selectedTravelDest + " (" + (mins / 60f).ToString("0.0") + "h)";
                 }
             }
 
@@ -466,13 +489,16 @@ namespace Core.Presentation
             trInfoRt.offsetMin = Vector2.zero;
             trInfoRt.offsetMax = Vector2.zero;
 
-            GameObject travelBtnGo = CreateButton(_travelLayer, "TravelActionBtn", "TRAVEL -> RIVER PORT (3h)", font, new Vector2(0.02f, 0.02f), new Vector2(0.50f, 0.12f), new Color(0.16f, 0.44f, 0.40f, 1f), false, false, false, SocialWebTab.Travel);
+            GameObject travelBtnGo = CreateButton(_travelLayer, "TravelActionBtn", "TRAVEL -> NODE #1 (3.0h)", font, new Vector2(0.02f, 0.02f), new Vector2(0.42f, 0.12f), new Color(0.16f, 0.44f, 0.40f, 1f), false, false, false, SocialWebTab.Travel);
             _travelBtnBinder = travelBtnGo.GetComponent<SocialWebClickBinder>();
             _travelBtnBinder.IsTravelButton = true;
             _travelBtnBinder.TargetNodeIdx = 1;
             _travelBtnText = travelBtnGo.GetComponentInChildren<Text>();
 
-            GameObject courierBtnGo = CreateButton(_travelLayer, "CourierBtn", "SEND RUMOR (DOUBLE-FACE)", font, new Vector2(0.53f, 0.02f), new Vector2(0.98f, 0.12f), new Color(0.46f, 0.24f, 0.30f, 1f), false, false, false, SocialWebTab.Travel);
+            GameObject nextDestGo = CreateButton(_travelLayer, "NextDestBtn", "NEXT DEST", font, new Vector2(0.44f, 0.02f), new Vector2(0.64f, 0.12f), new Color(0.24f, 0.30f, 0.42f, 1f), false, false, false, SocialWebTab.Travel);
+            nextDestGo.GetComponent<SocialWebClickBinder>().IsNextDestButton = true;
+
+            GameObject courierBtnGo = CreateButton(_travelLayer, "CourierBtn", "SEND RUMOR", font, new Vector2(0.66f, 0.02f), new Vector2(0.98f, 0.12f), new Color(0.46f, 0.24f, 0.30f, 1f), false, false, false, SocialWebTab.Travel);
             _courierBtnBinder = courierBtnGo.GetComponent<SocialWebClickBinder>();
             _courierBtnBinder.IsCourierButton = true;
             _courierBtnBinder.TargetNodeIdx = 1;

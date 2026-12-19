@@ -26,6 +26,7 @@ namespace Core.Presentation
         public bool IsFilterButton;
         public bool IsTravelButton;
         public bool IsCourierButton;
+        public bool IsNextDestButton;
         public int TargetNodeIdx = -1;
 
         public void OnClicked()
@@ -50,6 +51,10 @@ namespace Core.Presentation
             else if (IsCourierButton && TargetNodeIdx >= 0)
             {
                 Controller.TriggerTestCourierRumor(TargetNodeIdx);
+            }
+            else if (IsNextDestButton)
+            {
+                Controller.CycleTravelDestination();
             }
             else if (TargetCharIdx >= 0)
             {

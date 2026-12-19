@@ -241,9 +241,14 @@ namespace Core.Presentation
 
         public void RenderTravelOverview(Text travelText, SimBridge bridge, Text statusHeader)
         {
+            RenderTravelOverview(travelText, bridge, statusHeader, 1);
+        }
+
+        public void RenderTravelOverview(Text travelText, SimBridge bridge, Text statusHeader, int selectedDestNode)
+        {
             if (statusHeader != null)
             {
-                statusHeader.text = "TRAVEL & DOUBLE-FACE REPUTATION (PHASE 4)";
+                statusHeader.text = "WORLD MAP, TRAVEL & DOUBLE-FACE (6 VILLAGES)";
             }
 
             if (travelText == null) return;
@@ -258,61 +263,37 @@ namespace Core.Presentation
 
             int active = bridge.ActiveNodeIndex;
             int nodes = bridge.NodeCount;
-            _sb.Append("Active Village: ").Append(GetVillageName(active)).Append(" (Node #").Append(active).Append(")\n");
-            _sb.Append("World Nodes: ").Append(nodes).Append("  |  Cross-Village Rumors: ").Append(bridge.CrossVillageRumorCount).Append("\n\n");
+            if (selectedDestNode < 0 || selectedDestNode >= nodes || selectedDestNode == active)
+            {
+                selectedDestNode = (active + 1) % Mathf.Max(1, nodes);
+            }
+
+            _sb.Append("Active: ").Append(Core.Data.StoryChapterCatalog.GetVillageName(active));
+            _sb.Append("  |  Cross-Village Rumors: ").Append(bridge.CrossVillageRumorCount).Append('\n');
+            _sb.Append("Target: ").Append(Core.Data.StoryChapterCatalog.GetVillageName(selectedDestNode)).Append("\n\n");
+
+            for (int i = 0; i < nodes; i++)
+            {
+                ref readonly WorldNodeRecord nr = ref bridge.GetNode(i);
+                int mins = (i == active) ? 0 : bridge.GetTravelMinutes(active, i);
+                _sb.Append(i == active ? "> " : (i == selectedDestNode ? "* " : "  "));
+                _sb.Append(Core.Data.StoryChapterCatalog.GetVillageName(i));
+                _sb.Append("  |  T:").Append(nr.RepTrust.ToString("0")).Append(" F:").Append(nr.RepFear.ToString("0"));
+                if (i == active) _sb.Append("  [HERE]\n");
+                else _sb.Append("  |  ").Append(mins).Append("m (").Append((mins / 60f).ToString("0.0")).Append("h)\n");
+            }
 
             if (nodes >= 2)
             {
                 bridge.ComputeDoubleFaceSummary(
-                    0, 1,
-                    out float trustA, out float fearA,
-                    out float trustB, out float fearB,
-                    out Vec4f eA, out Vec4f eB,
-                    out float deltaNorm, out int crossRumors);
-
-                _sb.Append("[Node 0] ").Append(GetVillageName(0))
-                   .Append(active == 0 ? "  <ACTIVE>\n" : "\n");
-                _sb.Append("   Trust: ").Append(trustA.ToString("0.0"))
-                   .Append("  |  Fear: ").Append(fearA.ToString("0.0")).Append('\n');
-                _sb.Append("   Perceived Ethics: (")
-                   .Append(eA.X.ToString("0.00")).Append(", ")
-                   .Append(eA.Y.ToString("0.00")).Append(", ")
-                   .Append(eA.Z.ToString("0.00")).Append(", ")
-                   .Append(eA.W.ToString("0.00")).Append(")\n\n");
-
-                _sb.Append("[Node 1] ").Append(GetVillageName(1))
-                   .Append(active == 1 ? "  <ACTIVE>\n" : "\n");
-                _sb.Append("   Trust: ").Append(trustB.ToString("0.0"))
-                   .Append("  |  Fear: ").Append(fearB.ToString("0.0")).Append('\n');
-                _sb.Append("   Perceived Ethics: (")
-                   .Append(eB.X.ToString("0.00")).Append(", ")
-                   .Append(eB.Y.ToString("0.00")).Append(", ")
-                   .Append(eB.Z.ToString("0.00")).Append(", ")
-                   .Append(eB.W.ToString("0.00")).Append(")\n\n");
-
-                int mins = bridge.GetTravelMinutes(active, active == 0 ? 1 : 0);
-                _sb.Append("Travel Time (0 <-> 1): ").Append(mins).Append(" min (")
-                   .Append((mins / 60f).ToString("0.0")).Append(" h)\n");
-                _sb.Append("Double-Face Delta ||E0 - E1||: ").Append(deltaNorm.ToString("0.00"));
-                if (deltaNorm >= 0.40f)
-                {
-                    _sb.Append("  [DECEPTION RISK]");
-                }
-                _sb.Append('\n');
-                _sb.Append("Courier Rumors Sent: ").Append(crossRumors);
+                    active, selectedDestNode,
+                    out _, out _, out _, out _,
+                    out _, out _, out float deltaNorm, out _);
+                _sb.Append("\nDouble-Face Delta (Active vs Target): ").Append(deltaNorm.ToString("0.00"));
+                if (deltaNorm >= 0.40f) _sb.Append("  [DECEPTION RISK]");
             }
 
             travelText.text = _sb.ToString();
-        }
-
-        private static string GetVillageName(int nodeIdx)
-        {
-            switch (nodeIdx)
-            {
-                case 0: return "Village 1 — Frontier";
-                case 1: return "Village 2 — River Port";
-                default: return "Node #" + nodeIdx;
-            }
         }
 
         private static string LifeName(LifeState s)

@@ -267,6 +267,8 @@ namespace Core.Presentation
 
             SimConfig cfg = simAsset.ToSimConfig();
             NodeSeed[] playable;
+            WorldLink[] links;
+            int linkCount;
             if (WorldVillages != null && WorldVillages.Length >= 2)
             {
                 playable = new NodeSeed[WorldVillages.Length];
@@ -275,41 +277,46 @@ namespace Core.Presentation
                     VillageWhiteboxAsset va = WorldVillages[i] != null ? WorldVillages[i] : villageAsset;
                     playable[i] = va.ToNodeSeed();
                 }
+                linkCount = playable.Length - 1;
+                links = new WorldLink[linkCount];
+                for (int i = 0; i < linkCount; i++)
+                {
+                    links[i] = new WorldLink
+                    {
+                        A = (short)i,
+                        B = (short)(i + 1),
+                        TravelMinutes = DefaultInterVillageTravelMinutes,
+                        Danger = 1,
+                        Flags = 0
+                    };
+                }
             }
             else
             {
-                // Always boot with 2 playable nodes (Village 1 Frontier + Village 2 River Port)
+                // Phase 5 Batch 3: 6 playable villages connected in a non-linear graph
                 // without modifying Whitebox_Village01.unity.
                 NodeSeed v1 = villageAsset.ToNodeSeed();
-                NodeSeed v2 = new NodeSeed
+                playable = new NodeSeed[6]
                 {
-                    PersistentNodeId = v1.PersistentNodeId + 1,
-                    EraId = v1.EraId,
-                    MapX = v1.MapX + 24f,
-                    MapY = v1.MapY + 14f,
-                    ResidentCount = 48,
-                    P0 = 55f,
-                    P1 = 50f,
-                    P2 = 75f,
-                    P3 = 60f,
-                    P4 = 80f,
-                    P5 = 65f
+                    v1,
+                    new NodeSeed { PersistentNodeId = v1.PersistentNodeId + 1, EraId = v1.EraId, MapX = v1.MapX + 24f, MapY = v1.MapY + 14f, ResidentCount = 48, P0 = 55f, P1 = 50f, P2 = 75f, P3 = 60f, P4 = 80f, P5 = 65f },
+                    new NodeSeed { PersistentNodeId = v1.PersistentNodeId + 2, EraId = v1.EraId, MapX = v1.MapX - 20f, MapY = v1.MapY + 26f, ResidentCount = 44, P0 = 60f, P1 = 70f, P2 = 85f, P3 = 45f, P4 = 45f, P5 = 50f },
+                    new NodeSeed { PersistentNodeId = v1.PersistentNodeId + 3, EraId = v1.EraId, MapX = v1.MapX + 12f, MapY = v1.MapY + 40f, ResidentCount = 52, P0 = 85f, P1 = 90f, P2 = 60f, P3 = 65f, P4 = 70f, P5 = 35f },
+                    new NodeSeed { PersistentNodeId = v1.PersistentNodeId + 4, EraId = v1.EraId, MapX = v1.MapX - 36f, MapY = v1.MapY + 48f, ResidentCount = 42, P0 = 50f, P1 = 45f, P2 = 70f, P3 = 75f, P4 = 55f, P5 = 40f },
+                    new NodeSeed { PersistentNodeId = v1.PersistentNodeId + 5, EraId = v1.EraId, MapX = v1.MapX + 34f, MapY = v1.MapY + 60f, ResidentCount = 46, P0 = 65f, P1 = 60f, P2 = 65f, P3 = 55f, P4 = 85f, P5 = 85f }
                 };
-                playable = new NodeSeed[2] { v1, v2 };
-            }
 
-            int linkCount = playable.Length > 1 ? playable.Length - 1 : 0;
-            WorldLink[] links = linkCount > 0 ? new WorldLink[linkCount] : null;
-            for (int i = 0; i < linkCount; i++)
-            {
-                links[i] = new WorldLink
+                links = new WorldLink[7]
                 {
-                    A = (short)i,
-                    B = (short)(i + 1),
-                    TravelMinutes = DefaultInterVillageTravelMinutes,
-                    Danger = 1,
-                    Flags = 0
+                    new WorldLink { A = 0, B = 1, TravelMinutes = 180, Danger = 1, Flags = 0 },
+                    new WorldLink { A = 0, B = 2, TravelMinutes = 240, Danger = 2, Flags = 0 },
+                    new WorldLink { A = 1, B = 3, TravelMinutes = 210, Danger = 2, Flags = 0 },
+                    new WorldLink { A = 2, B = 3, TravelMinutes = 150, Danger = 2, Flags = 0 },
+                    new WorldLink { A = 2, B = 4, TravelMinutes = 180, Danger = 1, Flags = 0 },
+                    new WorldLink { A = 3, B = 5, TravelMinutes = 240, Danger = 3, Flags = 0 },
+                    new WorldLink { A = 4, B = 5, TravelMinutes = 195, Danger = 2, Flags = 0 }
                 };
+                linkCount = links.Length;
             }
 
             _world = SimWorld.Create(in cfg, villageAsset.WorldSeed, playable, null, links, linkCount);

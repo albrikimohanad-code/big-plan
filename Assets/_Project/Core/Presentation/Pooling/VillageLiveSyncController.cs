@@ -94,6 +94,11 @@ namespace Core.Presentation
             if (Palette == null && Pool != null) Palette = Pool.Palette;
             if (Palette == null && Bridge != null) Palette = Bridge.MaterialPalette;
 
+            if (GetComponent<VillageLifePresenter>() == null)
+            {
+                gameObject.AddComponent<VillageLifePresenter>();
+            }
+
             ClearTables();
         }
 

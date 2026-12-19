@@ -75,14 +75,21 @@ namespace Core.Presentation
 
             if (StateQuadRenderer != null)
             {
-                bool showQuad = Role == CharacterRole.Guard && AlertState != GuardAlertState.Unaware && !IsUnconscious && !IsHidden;
-                StateQuadRenderer.enabled = showQuad;
-                if (showQuad)
+                if (IsUnconscious || IsBound || IsHidden)
                 {
-                    Material qMat = palette.GetGuardStateMaterial((byte)AlertState, IsArmored);
-                    if (qMat != null && StateQuadRenderer.sharedMaterial != qMat)
+                    StateQuadRenderer.enabled = false;
+                }
+                else if (Role == CharacterRole.Guard)
+                {
+                    bool showQuad = AlertState != GuardAlertState.Unaware;
+                    StateQuadRenderer.enabled = showQuad;
+                    if (showQuad)
                     {
-                        StateQuadRenderer.sharedMaterial = qMat;
+                        Material qMat = palette.GetGuardStateMaterial((byte)AlertState, IsArmored);
+                        if (qMat != null && StateQuadRenderer.sharedMaterial != qMat)
+                        {
+                            StateQuadRenderer.sharedMaterial = qMat;
+                        }
                     }
                 }
             }
@@ -142,6 +149,12 @@ namespace Core.Presentation
             AlertState = GuardAlertState.Unaware;
             SetPostureVisual(false, false);
             SetHidden(false);
+            if (StateQuadRenderer != null)
+            {
+                StateQuadRenderer.enabled = false;
+                StateQuadRenderer.transform.localScale = new Vector3(0.32f, 0.32f, 0.32f);
+                StateQuadRenderer.transform.localRotation = Quaternion.identity;
+            }
             if (NavAgent != null)
             {
                 NavAgent.enabled = false;

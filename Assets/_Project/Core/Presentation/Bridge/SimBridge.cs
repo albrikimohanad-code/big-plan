@@ -45,8 +45,14 @@ namespace Core.Presentation
         private BlockedGoal _emptyGoal;
         private WorldNodeRecord _emptyNode;
         private bool _initialized;
+        public const float MinDebugTimeMultiplier = 1f;
+        public const float MaxDebugTimeMultiplier = 300f;
+        private static readonly float[] DebugTimePresets = new float[] { 1f, 10f, 60f, 240f };
+
         private bool _isPlanningMode;
         private bool _isSlowMo5Pct;
+        [SerializeField, Range(MinDebugTimeMultiplier, MaxDebugTimeMultiplier)]
+        private float _debugTimeMultiplier = 1f;
         private bool _wasInJump;
         private JumpReason _activeJumpReason;
         private RecoveryKind _lastDefeatDestination;
@@ -89,6 +95,61 @@ namespace Core.Presentation
         public SimClock Clock
         {
             get { return _world != null ? _world.Clock : default(SimClock); }
+        }
+
+        public int DayNumber
+        {
+            get { return _world != null ? _world.Clock.Day + 1 : 1; }
+        }
+
+        public int MinuteOfDay
+        {
+            get { return _world != null ? _world.Clock.MinuteOfDay : 0; }
+        }
+
+        public string CurrentDayPhase
+        {
+            get
+            {
+                int m = MinuteOfDay;
+                if (m >= 300 && m < 480) return "Dawn";
+                if (m >= 480 && m < 1020) return "Day";
+                if (m >= 1020 && m < 1200) return "Dusk";
+                return "Night";
+            }
+        }
+
+        public float DebugTimeMultiplier
+        {
+            get { return _debugTimeMultiplier; }
+            set { _debugTimeMultiplier = Mathf.Clamp(value, MinDebugTimeMultiplier, MaxDebugTimeMultiplier); }
+        }
+
+        public float CycleDebugTimeMultiplier()
+        {
+            float cur = _debugTimeMultiplier;
+            for (int i = 0; i < DebugTimePresets.Length; i++)
+            {
+                if (cur < DebugTimePresets[i] - 0.5f)
+                {
+                    _debugTimeMultiplier = DebugTimePresets[i];
+                    return _debugTimeMultiplier;
+                }
+                if (Mathf.Abs(cur - DebugTimePresets[i]) <= 0.5f)
+                {
+                    _debugTimeMultiplier = DebugTimePresets[(i + 1) % DebugTimePresets.Length];
+                    return _debugTimeMultiplier;
+                }
+            }
+            _debugTimeMultiplier = DebugTimePresets[0];
+            return _debugTimeMultiplier;
+        }
+
+        public float CurrentSunAngle()
+        {
+            float m = _world != null ? (_world.Clock.MinuteOfDay + Mathf.Clamp01((float)_world.Clock.Accum)) : 720f;
+            float s = Mathf.Sin(((m - 360f) / 1440f) * Mathf.PI * 2f);
+            return s >= 0f ? Mathf.Lerp(18f, 68f, s) : Mathf.Lerp(18f, 10f, -s);
         }
 
         public float TimeScale
@@ -242,7 +303,12 @@ namespace Core.Presentation
             }
             else
             {
-                _scheduler.Frame(Time.unscaledDeltaTime);
+                double dt = Time.unscaledDeltaTime;
+                if (!_isPlanningMode && _debugTimeMultiplier > 1f)
+                {
+                    dt *= _debugTimeMultiplier;
+                }
+                _scheduler.Frame(dt);
             }
         }
 

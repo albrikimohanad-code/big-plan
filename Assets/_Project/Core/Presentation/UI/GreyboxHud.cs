@@ -24,10 +24,13 @@ namespace Core.Presentation
         public TacticalPlanner Planner;
         public SoundField Sound;
         public SaveLoadController SaveLoad;
+        public VillageLifePresenter VillageLife;
         public Text HudText;
         public Text StatusBannerText;
         public Button SaveButton;
         public Button LoadButton;
+        public Button SpeedButton;
+        private Text _speedButtonText;
 
         private readonly System.Text.StringBuilder _sb = new System.Text.StringBuilder(512);
         private float _refreshTimer;
@@ -48,6 +51,11 @@ namespace Core.Presentation
         private int _lastOrderMask = -1;
         private bool _lastInJump;
         private bool _lastSaveBusy;
+        private int _lastDayNumber = -1;
+        private int _lastMinuteOfDay = -1;
+        private int _lastMovingCivs = -1;
+        private int _lastActiveCivs = -1;
+        private int _lastSpeedMulInt = -1;
 
         private readonly PresentationEvent[] _eventBuf = new PresentationEvent[EventPollBatch];
         private int _lastBusTotal;
@@ -96,6 +104,9 @@ namespace Core.Presentation
             if (SaveLoad == null) SaveLoad = GetComponent<SaveLoadController>();
             if (SaveLoad == null) SaveLoad = GetComponentInParent<SaveLoadController>();
 
+            if (VillageLife == null) VillageLife = GetComponent<VillageLifePresenter>();
+            if (VillageLife == null) VillageLife = GetComponentInParent<VillageLifePresenter>();
+
             if (Bridge != null && Bridge.Bus != null)
             {
                 _lastBusTotal = Bridge.Bus.TotalPublished;
@@ -109,6 +120,7 @@ namespace Core.Presentation
             if (HudText == null) return;
             if (Bridge == null) Bridge = SimBridge.Instance;
             if (Sound == null) Sound = SoundField.Instance;
+            if (VillageLife == null && Bridge != null) VillageLife = Bridge.GetComponent<VillageLifePresenter>();
 
             PollPresentationEvents();
 
@@ -193,6 +205,18 @@ namespace Core.Presentation
                 }
             }
 
+            int dayNum = Bridge != null ? Bridge.DayNumber : 1;
+            int minOfDay = Bridge != null ? Bridge.MinuteOfDay : 0;
+            int speedMulInt = Bridge != null ? Mathf.RoundToInt(Bridge.DebugTimeMultiplier) : 1;
+            int movingCivs = VillageLife != null ? VillageLife.MovingCivilianCount : 0;
+            int activeCivs = VillageLife != null ? VillageLife.ActiveCivilianCount : 0;
+
+            if (speedMulInt != _lastSpeedMulInt)
+            {
+                _lastSpeedMulInt = speedMulInt;
+                UpdateSpeedButtonLabel(speedMulInt);
+            }
+
             bool dirty = mode != _lastMode
                 || timePct != _lastTimePct
                 || activeSlot != _lastSlot
@@ -205,7 +229,11 @@ namespace Core.Presentation
                 || planning != _lastPlanning
                 || downedMask != _lastDownedMask
                 || bleedSec != _lastBleedSec
-                || orderMask != _lastOrderMask;
+                || orderMask != _lastOrderMask
+                || dayNum != _lastDayNumber
+                || minOfDay != _lastMinuteOfDay
+                || movingCivs != _lastMovingCivs
+                || activeCivs != _lastActiveCivs;
 
             if (!dirty) return;
 
@@ -222,8 +250,12 @@ namespace Core.Presentation
             _lastDownedMask = downedMask;
             _lastBleedSec = bleedSec;
             _lastOrderMask = orderMask;
+            _lastDayNumber = dayNum;
+            _lastMinuteOfDay = minOfDay;
+            _lastMovingCivs = movingCivs;
+            _lastActiveCivs = activeCivs;
 
-            RebuildText(mode, timePct, activeSlot, action, unaware, suspicious, alert, lockdown, crouch, shadow, crowd, drag, planning, downedMask, bleedSec);
+            RebuildText(mode, timePct, activeSlot, action, unaware, suspicious, alert, lockdown, crouch, shadow, crowd, drag, planning, downedMask, bleedSec, dayNum, minOfDay, movingCivs, activeCivs);
         }
 
         private void RebuildText(
@@ -241,7 +273,11 @@ namespace Core.Presentation
             bool drag,
             bool planning,
             int downedMask,
-            int bleedSec)
+            int bleedSec,
+            int dayNum,
+            int minOfDay,
+            int movingCivs,
+            int activeCivs)
         {
             _sb.Length = 0;
             _sb.Append("MODE: ");
@@ -251,7 +287,19 @@ namespace Core.Presentation
             _sb.Append('%');
             if (timePct == 0) _sb.Append(" (FREEZE)");
             else if (timePct == 5) _sb.Append(" (SLOW-MO)");
-            _sb.Append('\n');
+            _sb.Append("  |  Day ");
+            _sb.Append(dayNum);
+            _sb.Append("  ");
+            int hh = minOfDay / 60;
+            int mm = minOfDay % 60;
+            if (hh < 10) _sb.Append('0');
+            _sb.Append(hh);
+            _sb.Append(':');
+            if (mm < 10) _sb.Append('0');
+            _sb.Append(mm);
+            _sb.Append("  [");
+            _sb.Append(Bridge != null ? Bridge.CurrentDayPhase : "Night");
+            _sb.Append("]\n");
 
             _sb.Append("PARTY SLOT: ");
             _sb.Append(activeSlot);
@@ -272,6 +320,10 @@ namespace Core.Presentation
             _sb.Append(alert);
             _sb.Append("  L:");
             _sb.Append(lockdown);
+            _sb.Append("  |  Moving: ");
+            _sb.Append(movingCivs);
+            _sb.Append('/');
+            _sb.Append(activeCivs);
 
             if (downedMask != 0)
             {
@@ -329,6 +381,30 @@ namespace Core.Presentation
             if (SaveLoad == null || SaveLoad.IsBusy) return;
             SaveLoad.RequestLoadAsync();
             ShowToast("Loading snapshot...");
+        }
+
+        public void OnSpeedClicked()
+        {
+            if (Bridge == null) Bridge = SimBridge.Instance;
+            if (Bridge == null) return;
+            float next = Bridge.CycleDebugTimeMultiplier();
+            int nextInt = Mathf.RoundToInt(next);
+            _lastSpeedMulInt = nextInt;
+            UpdateSpeedButtonLabel(nextInt);
+            _refreshTimer = 0f;
+            _lastMinuteOfDay = -1;
+        }
+
+        private void UpdateSpeedButtonLabel(int speedMulInt)
+        {
+            if (_speedButtonText == null && SpeedButton != null)
+            {
+                _speedButtonText = SpeedButton.GetComponentInChildren<Text>();
+            }
+            if (_speedButtonText != null)
+            {
+                _speedButtonText.text = "Speed: " + speedMulInt + "x";
+            }
         }
 
         private void ShowToast(string msg)
@@ -460,7 +536,13 @@ namespace Core.Presentation
 
             HudText = txt;
 
-            // Save / Load buttons (top-right corner).
+            // Speed / Save / Load buttons (top-right corner).
+            if (SpeedButton == null)
+            {
+                SpeedButton = CreateActionButton(canvas.transform, "SpeedBtn", "Speed: 1x", font, new Vector2(0.71f, 0.93f), new Vector2(0.83f, 0.985f), new Color(0.36f, 0.28f, 0.14f, 0.92f));
+                SpeedButton.onClick.AddListener(OnSpeedClicked);
+                _speedButtonText = SpeedButton.GetComponentInChildren<Text>();
+            }
             if (SaveButton == null)
             {
                 SaveButton = CreateActionButton(canvas.transform, "SaveBtn", "SAVE", font, new Vector2(0.84f, 0.93f), new Vector2(0.91f, 0.985f), new Color(0.16f, 0.36f, 0.24f, 0.92f));

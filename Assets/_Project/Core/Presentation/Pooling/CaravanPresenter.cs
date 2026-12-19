@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Core.Presentation
 {
     /// <summary>
-    /// Pure read-only pooled caravan cube renderer (zero GC, zero new Material).
+    /// Pure read-only pooled caravan cube renderer (zero GC, reuses shared assets).
     /// Lerps up to 4 trade caravan cubes along the straight lane between TradeGate (18) and MarketSell (8)
     /// strictly from Core.Simulation CaravanRecord DepartTick..ArriveTick Progress01.
     /// </summary>
@@ -14,11 +14,16 @@ namespace Core.Presentation
 
         public SimBridge Bridge;
         private readonly GameObject[] _cubes = new GameObject[MaxVisibleCaravans];
+        private readonly Renderer[] _cubeRenderers = new Renderer[MaxVisibleCaravans];
+        private readonly Material[] _goodMats = new UnityEngine.Material[EconomyRules.GoodCount];
+        private GameObject _borderGateArch;
+        private Renderer _borderGateRenderer;
         private Vector3 _gatePos;
         private Vector3 _marketPos;
         private bool _anchorsResolved;
         private int _activeVisibleCount;
         private Material _sharedMat;
+        private Material _alertMat;
 
         public int ActiveVisibleCount => _activeVisibleCount;
 
@@ -53,8 +58,18 @@ namespace Core.Presentation
                     _marketPos = z.transform.position + new Vector3(0f, 0.55f, 0f);
                     foundMkt = true;
                 }
+                else if (z.SimZoneId == SimZones.ZoneBakery) AssignGoodMat(GoodId.Bread, z);
+                else if (z.SimZoneId == SimZones.ZoneMine) AssignGoodMat(GoodId.Ore, z);
+                else if (z.SimZoneId == SimZones.ZoneSmithy) AssignGoodMat(GoodId.Tools, z);
+                else if (z.SimZoneId == SimZones.ZoneClinic) AssignGoodMat(GoodId.Remedy, z);
+                else if (z.Kind == ActivityKind.Work && z.SimZoneId < 0) AssignGoodMat(GoodId.Grain, z);
+                else if (z.Kind == ActivityKind.RestInn && z.SimZoneId < 0) AssignGoodMat(GoodId.Meal, z);
             }
 
+            if (Bridge != null && Bridge.MaterialPalette != null)
+            {
+                _alertMat = Bridge.MaterialPalette.GuardAlert != null ? Bridge.MaterialPalette.GuardAlert : Bridge.MaterialPalette.PreviewRed;
+            }
             if (_sharedMat == null && Bridge != null && Bridge.MaterialPalette != null)
             {
                 _sharedMat = Bridge.MaterialPalette.LanternOn != null
@@ -62,7 +77,28 @@ namespace Core.Presentation
                     : Bridge.MaterialPalette.PreviewYellow;
             }
 
+            if (_borderGateArch == null && foundGate)
+            {
+                _borderGateArch = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                _borderGateArch.name = "BorderGate_ExternalThreat";
+                Collider col = _borderGateArch.GetComponent<Collider>();
+                if (col != null) Destroy(col);
+                _borderGateArch.transform.position = _gatePos + new Vector3(2.8f, 1.55f, 0f);
+                _borderGateArch.transform.localScale = new Vector3(0.7f, 3.8f, 5.2f);
+                _borderGateRenderer = _borderGateArch.GetComponent<Renderer>();
+                if (_borderGateRenderer != null && _sharedMat != null) _borderGateRenderer.sharedMaterial = _sharedMat;
+            }
+
             _anchorsResolved = foundGate || foundMkt;
+        }
+
+        private void AssignGoodMat(GoodId gid, ActivityZone z)
+        {
+            Renderer r = z.GetComponent<Renderer>();
+            if (r != null && r.sharedMaterial != null)
+            {
+                _goodMats[(int)gid] = r.sharedMaterial;
+            }
         }
 
         private void Update()
@@ -77,6 +113,22 @@ namespace Core.Presentation
             int activeNode = Bridge.ActiveNodeIndex;
             long now = w.Clock.Tick;
             int shown = 0;
+            bool anyAmbush = false;
+
+            for (int i = 0; i < w.CaravanCount; i++)
+            {
+                if (w.Caravans[i].State == (byte)CaravanState.Ambushed) anyAmbush = true;
+            }
+
+            if (_borderGateRenderer != null)
+            {
+                bool threat = anyAmbush || (w.NodeCount > 3 && w.Nodes[3].VacuumMinutes > 0);
+                Material gateMat = (threat && _alertMat != null) ? _alertMat : _sharedMat;
+                if (gateMat != null && _borderGateRenderer.sharedMaterial != gateMat)
+                {
+                    _borderGateRenderer.sharedMaterial = gateMat;
+                }
+            }
 
             for (int i = 0; i < w.CaravanCount && shown < MaxVisibleCaravans; i++)
             {
@@ -95,6 +147,11 @@ namespace Core.Presentation
                 GameObject cube = _cubes[shown];
                 if (!cube.activeSelf) cube.SetActive(true);
                 cube.transform.position = pos;
+                Material gMat = (c.GoodId < _goodMats.Length && _goodMats[c.GoodId] != null) ? _goodMats[c.GoodId] : _sharedMat;
+                if (_cubeRenderers[shown] != null && gMat != null && _cubeRenderers[shown].sharedMaterial != gMat)
+                {
+                    _cubeRenderers[shown].sharedMaterial = gMat;
+                }
                 shown++;
             }
 
@@ -118,6 +175,7 @@ namespace Core.Presentation
             go.transform.localScale = new Vector3(2.0f, 0.9f, 1.2f);
             Renderer r = go.GetComponent<Renderer>();
             if (r != null && _sharedMat != null) r.sharedMaterial = _sharedMat;
+            _cubeRenderers[idx] = r;
             _cubes[idx] = go;
         }
 
@@ -127,6 +185,7 @@ namespace Core.Presentation
             {
                 if (_cubes[i] != null) Destroy(_cubes[i]);
             }
+            if (_borderGateArch != null) Destroy(_borderGateArch);
         }
     }
 }

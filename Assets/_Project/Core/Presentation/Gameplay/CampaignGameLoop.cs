@@ -196,7 +196,7 @@ namespace Core.Presentation
                     return r.CharIdx;
                 }
 
-                float score = ch.CBase + (100f - ch.Fear) * 0.25f + (ch.Profession == 0 ? 15f : 0f);
+                float score = LeaderScoring.ScoreCandidate(in ch);
                 if (score > bestScore)
                 {
                     bestScore = score;

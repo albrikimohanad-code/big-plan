@@ -11,10 +11,10 @@ namespace Core.Simulation
 
         public const int StartCoinsPerResident = 30;
         public const int StartCoinsReserve = 10;
-        public const int StartTreasuryPerNode = 1500;
-        public const int StartTillPerNode = 600;
+        public const int StartTreasuryPerNode = 2400;
+        public const int StartTillPerNode = 1500;
         public const int InitialOutsideReserve = 100000;
-        public const int DefaultTaxPct = 10;
+        public const int DefaultTaxPct = 22;
         public const int ToolDurabilityMax = 32;
         public const int FoodPtsCap = 160;
         public const int FoodPtsPerBread = 32;
@@ -64,9 +64,7 @@ namespace Core.Simulation
 
         public static int BuyPrice(int sellPrice)
         {
-            int margin = sellPrice / 8;
-            if (margin < 1) margin = 1;
-            int buy = sellPrice - margin;
+            int buy = (sellPrice * 3) / 4;
             return buy < 1 ? 1 : buy;
         }
 
@@ -79,7 +77,7 @@ namespace Core.Simulation
 
         public static int TaxExemptFloor(int breadSellPrice)
         {
-            return 9 * (breadSellPrice < 1 ? 1 : breadSellPrice);
+            return 4 * (breadSellPrice < 1 ? 1 : breadSellPrice);
         }
 
         public static byte DefaultJobSite(ProfessionId prof, int charId)

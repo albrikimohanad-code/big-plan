@@ -180,16 +180,21 @@ namespace Core.Simulation
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Idle; }
 
+                bool brokeNoFood = (c.FoodPts == 0 && c.Coins < 10);
+                float eatAffordMod = brokeNoFood ? 0.35f : 1.0f;
+                float workNeedMod = brokeNoFood ? 1.35f : 1.0f;
+                float hustleNeedMod = brokeNoFood ? 1.40f : 1.0f;
+
                 // 1: Work
                 float pMod = 1f + 0.25f * c.Ethics.Y;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 35f * ((1f - 0.5f * hunger01) * (1f - 0.5f * thirst01) * (0.4f + 0.6f * stability01)) * pMod * gFearBase * workTimeMod;
+                u = 35f * ((1f - 0.5f * hunger01) * (1f - 0.5f * thirst01) * (0.4f + 0.6f * stability01)) * pMod * gFearBase * workTimeMod * workNeedMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 1) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Work; }
 
                 // 2: Eat
-                u = 85f * ((0.05f + 0.95f * hungerSq) * (0.4f + 0.6f * supply01)) * gFearSurv * mealTimeMod;
+                u = 85f * ((0.05f + 0.95f * hungerSq) * (0.4f + 0.6f * supply01)) * gFearSurv * mealTimeMod * eatAffordMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 2) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Eat; }
@@ -203,7 +208,7 @@ namespace Core.Simulation
                 // 4: Forage
                 pMod = 1f + 0.1f * c.Ethics.W;
                 if (pMod < 0.1f) { pMod = 0.1f; }
-                u = 70f * (0.05f + 0.95f * MathF.Max(hunger01, thirst01)) * pMod * gFearSurv * mealTimeMod;
+                u = 70f * (0.05f + 0.95f * MathF.Max(hunger01, thirst01)) * pMod * gFearSurv * mealTimeMod * hustleNeedMod;
                 if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 4) * 0.04f - 0.02f); }
                 else { u = 0f; }
                 if (u > bestU) { bestU = u; bestAction = ActionId.Forage; }
@@ -216,7 +221,7 @@ namespace Core.Simulation
                 else
                 {
                     pMod = SimMath.Clamp(0.8f - 0.5f * c.Ethics.Y - 0.4f * c.Ethics.Z, 0.15f, 1.5f);
-                    u = 55f * (0.05f + 0.95f * hungerSq) * pMod * gFearSurv;
+                    u = 55f * (0.05f + 0.95f * hungerSq) * pMod * gFearSurv * hustleNeedMod;
                     if (u > 0f) { u *= 1f + (DetRng.UnitFromBase(rngBase, tickBase + 5) * 0.04f - 0.02f); }
                     else { u = 0f; }
                 }

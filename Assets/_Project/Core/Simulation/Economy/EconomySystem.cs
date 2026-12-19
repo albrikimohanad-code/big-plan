@@ -53,6 +53,16 @@ namespace Core.Simulation
                 int alive = BuildProfessionLists(w, ref node);
                 if (alive <= 0) continue;
 
+                // Keep market Till liquid during busy morning harvests so workers get paid reliably.
+                int minTill = 4 * alive;
+                int keepTreasury = 10 * alive;
+                if (node.Till < minTill && node.Treasury > keepTreasury)
+                {
+                    int gap = minTill - node.Till;
+                    int avail = node.Treasury - keepTreasury;
+                    TransferTreasuryToTill(ref node, gap < avail ? gap : avail);
+                }
+
                 // 1. Production order: Farmer, Miner, Laborer, Healer, Outlaw, Baker, Smith, Innkeeper.
                 ProducePrimary(w, ref node, n, ProfessionId.Farmer, (int)GoodId.Grain, 1);
                 ProducePrimary(w, ref node, n, ProfessionId.Miner, (int)GoodId.Ore, 1);

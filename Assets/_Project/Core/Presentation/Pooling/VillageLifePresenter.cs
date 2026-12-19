@@ -35,6 +35,10 @@ namespace Core.Presentation
 
         private readonly CivilianActivity[] _activities = new CivilianActivity[CharacterViewPool.Capacity];
         private readonly float[] _markerPhase = new float[CharacterViewPool.Capacity];
+        private readonly GameObject[] _carryDots = new GameObject[CharacterViewPool.Capacity];
+        private readonly Renderer[] _carryRenderers = new Renderer[CharacterViewPool.Capacity];
+        private Material[] _zoneCarryMats;
+        private bool _carryMatsCached;
 
         private float _lastSunMinute = -999f;
         private int _activeCivilianCount;
@@ -228,6 +232,8 @@ namespace Core.Presentation
                     }
                 }
 
+                UpdateCarryDot(s, rig, in ch, isRuler);
+
                 ref readonly BlockedGoal goal = ref Bridge.GetGoal(charIdx);
                 CivilianActivity act = MapActionToActivity((ActionId)ch.CurrentAction, in ch, in goal);
                 _activities[s] = act;
@@ -265,6 +271,91 @@ namespace Core.Presentation
                     return CivilianActivity.Socializing;
                 default:
                     return CivilianActivity.Resting;
+            }
+        }
+
+        private void CacheCarryMaterials()
+        {
+            if (_carryMatsCached) return;
+            _zoneCarryMats = new UnityEngine.Material[SimZones.ZoneCount];
+            for (int i = 0; i < ActivityRegistry.ZoneCount; i++)
+            {
+                ActivityZone z = ActivityRegistry.Zones[i];
+                if (z == null) continue;
+                Renderer r = z.GetComponent<Renderer>();
+                if (r == null || r.sharedMaterial == null) continue;
+                int zid = z.SimZoneId;
+                if (zid >= 0 && zid < _zoneCarryMats.Length)
+                {
+                    _zoneCarryMats[zid] = r.sharedMaterial;
+                }
+                else if (z.Kind == ActivityKind.Work && _zoneCarryMats[SimZones.ZoneWork] == null)
+                {
+                    _zoneCarryMats[SimZones.ZoneWork] = r.sharedMaterial;
+                }
+                else if (z.Kind == ActivityKind.RestInn && _zoneCarryMats[SimZones.ZoneRestInn] == null)
+                {
+                    _zoneCarryMats[SimZones.ZoneRestInn] = r.sharedMaterial;
+                }
+            }
+            _carryMatsCached = true;
+        }
+
+        private void UpdateCarryDot(int slot, CharacterViewRig rig, in CharacterRecord ch, bool isRuler)
+        {
+            bool show = isRuler || (ch.CurrentAction == (byte)ActionId.Work && ch.WorkMin > 0);
+            if (!show)
+            {
+                if (_carryDots[slot] != null && _carryDots[slot].activeSelf)
+                {
+                    _carryDots[slot].SetActive(false);
+                }
+                return;
+            }
+
+            if (!_carryMatsCached) CacheCarryMaterials();
+            Material mat = null;
+            if (isRuler && Palette != null)
+            {
+                mat = Palette.LanternOn != null ? Palette.LanternOn : Palette.PreviewYellow;
+            }
+            else if (ch.JobSite < _zoneCarryMats.Length)
+            {
+                mat = _zoneCarryMats[ch.JobSite];
+            }
+            if (mat == null && Palette != null)
+            {
+                mat = Palette.PreviewGreen != null ? Palette.PreviewGreen : Palette.Companion;
+            }
+
+            GameObject dot = _carryDots[slot];
+            if (dot == null)
+            {
+                dot = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                dot.name = "CarryDot_" + slot;
+                Collider col = dot.GetComponent<Collider>();
+                if (col != null) Destroy(col);
+                _carryDots[slot] = dot;
+                _carryRenderers[slot] = dot.GetComponent<Renderer>();
+            }
+
+            if (!dot.activeSelf) dot.SetActive(true);
+            float sz = isRuler ? 0.24f : 0.18f;
+            dot.transform.localScale = new Vector3(sz, sz, sz);
+            dot.transform.position = isRuler
+                ? rig.transform.position + new Vector3(0f, 2.25f, 0f)
+                : rig.transform.position + rig.transform.right * 0.42f + new Vector3(0f, 1.0f, 0f);
+            if (_carryRenderers[slot] != null && mat != null && _carryRenderers[slot].sharedMaterial != mat)
+            {
+                _carryRenderers[slot].sharedMaterial = mat;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            for (int i = 0; i < CharacterViewPool.Capacity; i++)
+            {
+                if (_carryDots[i] != null) Destroy(_carryDots[i]);
             }
         }
 

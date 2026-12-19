@@ -1414,7 +1414,7 @@ namespace Core.Presentation
             {
                 ref readonly CharacterRecord ch = ref _world.Characters[c];
                 if (ch.CharacterId < 0 || (LifeState)ch.Life != LifeState.Alive) continue;
-                float score = ch.CBase + (100f - ch.Fear) * 0.25f + (ch.Profession == 0 ? 15f : 0f);
+                float score = LeaderScoring.ScoreCandidate(in ch);
                 if (score > bestScore)
                 {
                     bestScore = score;

@@ -140,7 +140,7 @@ namespace Core.Presentation
                 return;
             }
 
-            float clamp = VillageLiveSyncController.PlayableClamp;
+            float clamp = VillageLiveSyncController.ActivePlayableHalfExtent;
 
             // Homes ring center from RecoveryAnchor positions if present.
             RecoveryAnchor[] anchors = FindObjectsByType<RecoveryAnchor>(FindObjectsInactive.Exclude);
@@ -163,7 +163,7 @@ namespace Core.Presentation
                 _homeCenter = Vector3.zero;
             }
             _homeCenter.y = 0f;
-            _homeRingRadius = Mathf.Clamp(clamp * 0.68f, 12f, 18f);
+            _homeRingRadius = Mathf.Clamp(clamp * 0.68f, 12f, Mathf.Max(18f, clamp * 0.85f));
 
             // Market / Plaza from CrowdZones if present.
             if (StealthRegistry.CrowdCount > 0)
@@ -430,7 +430,6 @@ namespace Core.Presentation
 
         private Vector3 PickRoutineDestination(int charIdx, int slot, CivilianActivity act, int minuteOfDay, float now)
         {
-            float clamp = VillageLiveSyncController.PlayableClamp;
             int step = Mathf.FloorToInt(now * 0.25f) + (minuteOfDay / 30);
             float angle = ((charIdx * 137.508f) + step * 47f) * Mathf.Deg2Rad;
             float jitter = 2.0f + ((charIdx * 19 + slot * 7 + step) % 6) * 0.75f;
@@ -465,9 +464,9 @@ namespace Core.Presentation
             }
 
             Vector3 candidate = anchor + new Vector3(Mathf.Cos(angle) * jitter, 0f, Mathf.Sin(angle) * jitter);
-            candidate.x = Mathf.Clamp(candidate.x, -clamp, clamp);
+            candidate.x = Mathf.Clamp(candidate.x, VillageLiveSyncController.ActivePlayableMinX, VillageLiveSyncController.ActivePlayableMaxX);
             candidate.y = 0f;
-            candidate.z = Mathf.Clamp(candidate.z, -clamp, clamp);
+            candidate.z = Mathf.Clamp(candidate.z, VillageLiveSyncController.ActivePlayableMinZ, VillageLiveSyncController.ActivePlayableMaxZ);
             return candidate;
         }
 

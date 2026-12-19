@@ -40,22 +40,68 @@ namespace Core.Editor
         [MenuItem("Tools/Core/Bake & Verify NodeGrid Parity")]
         public static void BakeAndVerifyMenu()
         {
+            DetectWorldBounds(out Vector3 origin, out int width, out int height, out float cellSize);
             bool ok = BakeAndVerify(
-                new Vector3(-32f, 0f, -32f),
-                DefaultWidth,
-                DefaultHeight,
-                DefaultCellSize,
+                origin,
+                width,
+                height,
+                cellSize,
                 DefaultAssetPath,
                 out string report);
 
             if (ok)
             {
-                Debug.Log("[NodeGridBaker] PASS — " + report);
+                Debug.Log("[NodeGridBaker] PASS (" + width + "x" + height + ", cell=" + cellSize + ", origin=" + origin + ") — " + report);
             }
             else
             {
-                Debug.LogError("[NodeGridBaker] FAIL — " + report);
+                Debug.LogError("[NodeGridBaker] FAIL (" + width + "x" + height + ", cell=" + cellSize + ", origin=" + origin + ") — " + report);
             }
+        }
+
+        /// <summary>
+        /// Auto-detects the baked NavMesh bounding box so any village size (e.g. 64x64, 100x100, 180x180)
+        /// bakes accurately without hardcoded coordinates. Fits NodeGrid's 1..256 cell limit.
+        /// </summary>
+        public static void DetectWorldBounds(out Vector3 origin, out int width, out int height, out float cellSize)
+        {
+            NavMeshTriangulation tri = NavMesh.CalculateTriangulation();
+            if (tri.vertices == null || tri.vertices.Length == 0)
+            {
+                origin = new Vector3(-DefaultWidth * 0.5f, 0f, -DefaultHeight * 0.5f);
+                width = DefaultWidth;
+                height = DefaultHeight;
+                cellSize = DefaultCellSize;
+                return;
+            }
+
+            float minX = tri.vertices[0].x;
+            float maxX = tri.vertices[0].x;
+            float minZ = tri.vertices[0].z;
+            float maxZ = tri.vertices[0].z;
+            for (int i = 1; i < tri.vertices.Length; i++)
+            {
+                Vector3 v = tri.vertices[i];
+                if (v.x < minX) minX = v.x;
+                if (v.x > maxX) maxX = v.x;
+                if (v.z < minZ) minZ = v.z;
+                if (v.z > maxZ) maxZ = v.z;
+            }
+
+            const float pad = 1.0f;
+            minX = Mathf.Floor(minX - pad);
+            minZ = Mathf.Floor(minZ - pad);
+            maxX = Mathf.Ceil(maxX + pad);
+            maxZ = Mathf.Ceil(maxZ + pad);
+
+            float spanX = Mathf.Max(8f, maxX - minX);
+            float spanZ = Mathf.Max(8f, maxZ - minZ);
+            float maxSpan = Mathf.Max(spanX, spanZ);
+
+            cellSize = maxSpan > 256f ? Mathf.Ceil(maxSpan / 256f) : DefaultCellSize;
+            width = Mathf.Clamp(Mathf.CeilToInt(spanX / cellSize), 1, 256);
+            height = Mathf.Clamp(Mathf.CeilToInt(spanZ / cellSize), 1, 256);
+            origin = new Vector3(minX, 0f, minZ);
         }
 
         public static bool BakeAndVerify(
@@ -72,7 +118,8 @@ namespace Core.Editor
             List<int> walkableCells = new List<int>(size);
 
             float sampleMaxDist = Mathf.Max(0.45f, cellSize * 0.45f);
-            const int zoneBlockSize = 8; // 8m x 8m spatial sectors (< 64 zones total for 64x64).
+            // Scale sector block size so total sectors always fit within 64 (0..63) for any grid up to 256x256.
+            int zoneBlockSize = Mathf.Max(8, Mathf.CeilToInt(Mathf.Max(width, height) / 8f));
             int blocksX = Mathf.Max(1, Mathf.CeilToInt((float)width / zoneBlockSize));
 
             for (int z = 0; z < height; z++)

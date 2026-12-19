@@ -1,5 +1,7 @@
 using Core.Simulation;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Core.Presentation
@@ -141,7 +143,10 @@ namespace Core.Presentation
         public void Open()
         {
             if (_isOpen) return;
+            EnsureUiEventSystem();
             _isOpen = true;
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
             if (Input != null)
             {
                 _previousMode = Input.Mode == InputMode.UiInvestigation ? InputMode.GameplayDirect : Input.Mode;
@@ -266,8 +271,33 @@ namespace Core.Presentation
             }
         }
 
+        /// <summary>
+        /// Guarantees a single EventSystem with InputSystemUIInputModule exists so uGUI
+        /// buttons and clicks work under Unity Input System (activeInputHandler: 1).
+        /// </summary>
+        public static void EnsureUiEventSystem()
+        {
+            EventSystem existing = EventSystem.current;
+            if (existing == null)
+            {
+                existing = FindFirstObjectByType<EventSystem>();
+            }
+
+            if (existing == null)
+            {
+                GameObject esGo = new GameObject("EventSystem");
+                existing = esGo.AddComponent<EventSystem>();
+                esGo.AddComponent<InputSystemUIInputModule>();
+            }
+            else if (existing.GetComponent<InputSystemUIInputModule>() == null && existing.GetComponent<BaseInputModule>() == null)
+            {
+                existing.gameObject.AddComponent<InputSystemUIInputModule>();
+            }
+        }
+
         private void EnsureUiHierarchy()
         {
+            EnsureUiEventSystem();
             if (OverlayRoot != null && _graphArea != null && _inspectorText != null)
             {
                 return;

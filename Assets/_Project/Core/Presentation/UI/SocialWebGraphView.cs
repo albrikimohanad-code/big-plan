@@ -12,10 +12,17 @@ namespace Core.Presentation
     public sealed class SocialWebGraphView : MonoBehaviour
     {
         private const int MaxEdgeQueryPerChar = 16;
+        private const int GroupCount = 6;
+        private const float CardWidth = 54f;
+        private const float CardHeight = 26f;
+        private const float SelectedCardWidth = 62f;
+        private const float SelectedCardHeight = 32f;
 
         private readonly RelationshipEdge[] _edgeBuf = new RelationshipEdge[MaxEdgeQueryPerChar];
         private readonly Vector2[] _nodePos = new Vector2[SocialWebPools.MaxNodeCards];
         private readonly int[] _charToCard = new int[SocialWebPools.MaxNodeCards];
+        private readonly int[] _groupCounts = new int[GroupCount];
+        private readonly int[] _groupCursors = new int[GroupCount];
         private readonly StringBuilder _sb = new StringBuilder(32);
 
         public void Render(SocialWebPools pools, SimBridge bridge, RectTransform graphArea, int selectedCharIdx)
@@ -44,10 +51,46 @@ namespace Core.Presentation
             }
 
             Rect rect = graphArea.rect;
-            float halfW = rect.width > 80f ? (rect.width * 0.5f - 38f) : 260f;
-            float halfH = rect.height > 80f ? (rect.height * 0.5f - 28f) : 180f;
+            float areaW = rect.width > 120f ? (rect.width - 24f) : 640f;
+            float areaH = rect.height > 120f ? (rect.height - 24f) : 440f;
 
-            // Deterministic concentric ring placement grouped by Profession % 6.
+            // Count residents per profession cluster (3x2 grid) to guarantee zero node overlap.
+            for (int g = 0; g < GroupCount; g++)
+            {
+                _groupCounts[g] = 0;
+                _groupCursors[g] = 0;
+            }
+            for (int c = 0; c < totalChars; c++)
+            {
+                ref readonly CharacterRecord chCount = ref bridge.GetCharacter(c);
+                int g = chCount.Profession % GroupCount;
+                if (g < 0) g += GroupCount;
+                _groupCounts[g]++;
+            }
+
+            float cellW = areaW / 3f;
+            float cellH = areaH / 2f;
+            float usableCellW = Mathf.Max(CardWidth, cellW - 14f);
+            float usableCellH = Mathf.Max(CardHeight, cellH - 14f);
+
+            // Check if any cluster cannot fit comfortably inside one 3x2 sector; fall back to full grid if so.
+            bool useFullGrid = false;
+            for (int g = 0; g < GroupCount; g++)
+            {
+                int cnt = _groupCounts[g];
+                if (cnt <= 0) continue;
+                int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(cnt * (usableCellW / usableCellH))));
+                int rows = Mathf.CeilToInt((float)cnt / cols);
+                if (cols * (CardWidth + 4f) > usableCellW + 2f || rows * (CardHeight + 4f) > usableCellH + 2f)
+                {
+                    useFullGrid = true;
+                    break;
+                }
+            }
+
+            int fullCols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(Mathf.Max(1, totalChars) * (areaW / areaH))));
+            int fullRows = Mathf.Max(1, Mathf.CeilToInt((float)totalChars / fullCols));
+
             int cardIdx = 0;
             for (int c = 0; c < totalChars && cardIdx < SocialWebPools.MaxNodeCards; c++)
             {
@@ -55,16 +98,41 @@ namespace Core.Presentation
                 SocialWebPools.NodeCardEntry card = pools.Nodes[cardIdx];
                 if (card == null) break;
 
-                int group = ch.Profession % 6;
-                float groupAngle = (group / 6f) * Mathf.PI * 2f;
-                int slotInGroup = c / 6;
-                float radiusFrac = 0.28f + 0.68f * ((slotInGroup % 4) / 3f);
-                float angleJitter = ((slotInGroup / 4) - 0.5f) * 0.28f + ((c % 6) * 0.08f);
-                float angle = groupAngle + angleJitter;
+                Vector2 pos;
+                if (useFullGrid)
+                {
+                    int col = cardIdx % fullCols;
+                    int row = cardIdx / fullCols;
+                    float stepX = fullCols > 1 ? (areaW - CardWidth) / (fullCols - 1) : 0f;
+                    float stepY = fullRows > 1 ? (areaH - CardHeight) / (fullRows - 1) : 0f;
+                    float px = (fullCols > 1 ? (-areaW * 0.5f + CardWidth * 0.5f + col * stepX) : 0f);
+                    float py = (fullRows > 1 ? (areaH * 0.5f - CardHeight * 0.5f - row * stepY) : 0f);
+                    pos = new Vector2(px, py);
+                }
+                else
+                {
+                    int group = ch.Profession % GroupCount;
+                    if (group < 0) group += GroupCount;
+                    int cnt = _groupCounts[group];
+                    int slot = _groupCursors[group]++;
 
-                Vector2 pos = new Vector2(
-                    Mathf.Cos(angle) * halfW * radiusFrac,
-                    Mathf.Sin(angle) * halfH * radiusFrac);
+                    int gCol = group % 3;
+                    int gRow = group / 3;
+                    float cellCenterX = (gCol - 1f) * cellW;
+                    float cellCenterY = (0.5f - gRow) * cellH;
+
+                    int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(cnt * (usableCellW / usableCellH))));
+                    int rows = Mathf.CeilToInt((float)cnt / cols);
+                    int col = slot % cols;
+                    int row = slot / cols;
+
+                    float stepX = cols > 1 ? Mathf.Min(CardWidth + 14f, (usableCellW - CardWidth) / (cols - 1)) : 0f;
+                    float stepY = rows > 1 ? Mathf.Min(CardHeight + 14f, (usableCellH - CardHeight) / (rows - 1)) : 0f;
+
+                    float localX = (col - (cols - 1) * 0.5f) * stepX;
+                    float localY = ((rows - 1) * 0.5f - row) * stepY;
+                    pos = new Vector2(cellCenterX + localX, cellCenterY + localY);
+                }
 
                 _nodePos[cardIdx] = pos;
                 _charToCard[c] = cardIdx;
@@ -75,7 +143,9 @@ namespace Core.Presentation
 
                 bool isSelected = (c == selectedCharIdx);
                 card.Bg.color = GetNodeColor(ch.Life, bridge.GetPlayerRelation(c).Bond, isSelected);
-                card.Rect.sizeDelta = isSelected ? new Vector2(62f, 32f) : new Vector2(54f, 26f);
+                card.Rect.sizeDelta = isSelected
+                    ? new Vector2(SelectedCardWidth, SelectedCardHeight)
+                    : new Vector2(CardWidth, CardHeight);
 
                 _sb.Length = 0;
                 _sb.Append('#');

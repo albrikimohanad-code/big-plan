@@ -6,6 +6,10 @@
 1. **Orient before editing:** Read `Documentation/Architecture/13_Architecture_Summary.md` and the relevant entries in `07_Script_Reference.md` (plus `10_Technical_Debt.md` / `11_System_Status.md` for known hazards) before touching code, scenes, or assets.
 2. **Never read giant files raw:** NEVER call `read_file` on `.unity` / `.prefab` / `.asset` YAML >200 lines (e.g., `Sandyan.unity` 49.7 MB, `Greybox_Playground.unity`, `WorldFoundation.unity`) or multi-thousand-line Kernel files (`SurvivalSimulation.cs`, `SurvivalSocial.cs`, `SurvivalSocialDecisions.cs`) end-to-end.
 3. **Query first, read <=150 lines:** Locate exact lines via `Select-String`, `unity.exe` CLI, or `.agents/skills/token-frugal-unity-inspector/scripts/*.ps1`, then call `read_file` with `StartLine`/`EndLine` <=150 lines. Never re-read unchanged line ranges.
+4. **Evaluate before implementing (No Blind Execution):** For any new feature, gameplay redesign, or multi-part change request, evaluate and report briefly **before editing files**:
+   - **Scope & phase fit:** Classify as **Active Bug** (fix now), **Small Safe Improvement** (safe now), or **Later-Phase Feature** (defer when dependent systems—e.g., Phase 4 multi-village/alarm nodes or Phase 5 specialist skills/enemy archetypes—do not exist yet).
+   - **Conflict & invariant check:** Verify zero conflicts with `Core.Simulation` purity, `InputSystem_Actions`, `Phase2/3SmokeChecks` constants, performance budgets, and manual scene edits (`Whitebox_Village01.unity`).
+   - **Push back honestly:** When a request is premature, overly complex, or conflicts with the architecture, recommend deferring or proposing a leaner alternative and wait for confirmation before editing.
 
 ## 2. Zero-Tolerance Anti-Bloat & Verified Deletion
 When modifying or refactoring any subsystem, purge dead weight in the same pass—do NOT leave legacy fallbacks, unused wrappers, or "kept for later" clutter:

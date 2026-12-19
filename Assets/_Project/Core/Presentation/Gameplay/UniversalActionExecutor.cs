@@ -13,6 +13,15 @@ namespace Core.Presentation
         NoHidingSpot = 5
     }
 
+    public struct ContextualPromptTarget
+    {
+        public bool Valid;
+        public bool Blocked;
+        public UniversalActionId Action;
+        public Vector3 WorldPos;
+        public string Label;
+    }
+
     /// <summary>
     /// Executes all 9 Layer-1 universal actions from Documentation/Phase2_Greybox_Spec.md.
     /// Zero per-frame GC allocations; uses fixed SoundField/StealthRegistry/CharacterViewPool scans.
@@ -171,8 +180,128 @@ namespace Core.Presentation
             }
             else if (Input.InteractPressed)
             {
-                TryTriggerSelectedOnActivePlayer();
+                CharacterViewRig actor = Party != null ? Party.ActiveRig : null;
+                if (TryResolveContextualTarget(actor, out ContextualPromptTarget ctx))
+                {
+                    if (ctx.Blocked)
+                    {
+                        _lastFailureReason = ActionFailureReason.ArmoredTarget;
+                        PublishEvent(PresentationEventKind.ActionFailed, actor != null ? actor.CharIdx : GetActiveCharIdx(), -1, (int)ctx.Action, (float)_lastFailureReason, ctx.WorldPos);
+                    }
+                    else
+                    {
+                        _selectedAction = ctx.Action;
+                        TryExecuteAction(actor, ctx.Action, ctx.WorldPos, -1, false, out _lastFailureReason);
+                    }
+                }
+                else
+                {
+                    TryTriggerSelectedOnActivePlayer();
+                }
             }
+        }
+
+        /// <summary>
+        /// Zero-GC resolution of the single best contextual F interaction near the active player.
+        /// </summary>
+        public bool TryResolveContextualTarget(CharacterViewRig actor, out ContextualPromptTarget target)
+        {
+            target = default(ContextualPromptTarget);
+            Vector3 actorPos = actor != null ? actor.transform.position : (Motor != null ? Motor.ActivePosition : transform.position);
+
+            if (_draggedRig != null)
+            {
+                HidingSpot spot = StealthRegistry.FindNearestHidingSpot(actorPos, DragPickupRange);
+                target.Valid = true;
+                target.Action = UniversalActionId.DragAndHideBody;
+                if (spot != null)
+                {
+                    target.WorldPos = spot.transform.position;
+                    target.Label = "[F] Hide Body";
+                }
+                else
+                {
+                    target.WorldPos = _draggedRig.transform.position;
+                    target.Label = "[F] Drop Body";
+                }
+                return true;
+            }
+
+            if (Party != null)
+            {
+                int dyingSlot = Party.FindNearestDyingCompanion(actorPos, FirstAidRange);
+                if (dyingSlot >= 0)
+                {
+                    CharacterViewRig dRig = Party.GetSlotRig(dyingSlot);
+                    target.Valid = true;
+                    target.Action = UniversalActionId.FirstAidBandage;
+                    target.WorldPos = dRig != null ? dRig.transform.position : actorPos;
+                    target.Label = "[F] First Aid";
+                    return true;
+                }
+            }
+
+            CharacterViewRig body = FindNearestUnconsciousRig(actorPos, DragPickupRange);
+            if (body != null)
+            {
+                target.Valid = true;
+                target.WorldPos = body.transform.position;
+                if (!body.IsBound && _selectedAction == UniversalActionId.BindAndGag)
+                {
+                    target.Action = UniversalActionId.BindAndGag;
+                    target.Label = "[F] Bind & Gag";
+                }
+                else
+                {
+                    target.Action = UniversalActionId.DragAndHideBody;
+                    target.Label = "[F] Drag Body";
+                }
+                return true;
+            }
+
+            LanternNode lantern = StealthRegistry.FindNearestLantern(actorPos, LanternNode.ToggleRange);
+            if (lantern != null)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.ToggleLantern;
+                target.WorldPos = lantern.transform.position;
+                target.Label = lantern.IsLit ? "[F] Extinguish" : "[F] Light Lantern";
+                return true;
+            }
+
+            GuardAwarenessController guard = FindTargetOrNearestGuard(actorPos, TakedownRange, -1);
+            if (guard != null && guard.Rig != null && !guard.Rig.IsUnconscious)
+            {
+                bool armored = guard.IsArmored || guard.Rig.IsArmored;
+                target.Valid = true;
+                target.Blocked = armored;
+                target.Action = UniversalActionId.SimpleTakedown;
+                target.WorldPos = guard.transform.position;
+                target.Label = armored ? "[!] Armored" : "[F] Takedown";
+                return true;
+            }
+
+            CharacterViewRig speaker = FindNearestConversingRig(actorPos, EavesdropRange);
+            if (speaker != null)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.Eavesdrop;
+                target.WorldPos = speaker.transform.position;
+                target.Label = "[F] Eavesdrop";
+                return true;
+            }
+
+            GuardAwarenessController distractGuard = FindTargetOrNearestGuard(actorPos, VerbalDistractRange, -1);
+            if (distractGuard != null && distractGuard.State == GuardAlertState.Unaware)
+            {
+                target.Valid = true;
+                target.Action = UniversalActionId.VerbalDistract;
+                target.WorldPos = distractGuard.transform.position;
+                target.Label = "[F] Distract";
+                return true;
+            }
+
+            return false;
         }
 
         private void UpdateCrowdBlendState()

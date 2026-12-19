@@ -22,6 +22,15 @@ namespace Core.Presentation
         public const int MaxOffScreenPerFrame = 30;
         public const float GridHalfExtent = 32f;
         public const float PlayableClamp = 25.5f;
+        public const float BoundaryPadding = 4.0f;
+
+        // Active runtime world bounds detected from the baked NavMesh (falls back to ±25.5f).
+        public static float ActivePlayableMinX { get; private set; } = -PlayableClamp;
+        public static float ActivePlayableMaxX { get; private set; } = PlayableClamp;
+        public static float ActivePlayableMinZ { get; private set; } = -PlayableClamp;
+        public static float ActivePlayableMaxZ { get; private set; } = PlayableClamp;
+        public static float ActivePlayableHalfExtent { get; private set; } = PlayableClamp;
+        public static Vector3 ActivePlayableCenter { get; private set; } = Vector3.zero;
 
         [Header("References (Auto-wired in Awake if null)")]
         public SimBridge Bridge;
@@ -99,7 +108,53 @@ namespace Core.Presentation
                 gameObject.AddComponent<VillageLifePresenter>();
             }
 
+            RefreshWorldBoundsFromNavMesh();
             ClearTables();
+        }
+
+        public static void RefreshWorldBoundsFromNavMesh()
+        {
+            UnityEngine.AI.NavMeshTriangulation tri = UnityEngine.AI.NavMesh.CalculateTriangulation();
+            if (tri.vertices == null || tri.vertices.Length == 0)
+            {
+                ActivePlayableMinX = -PlayableClamp;
+                ActivePlayableMaxX = PlayableClamp;
+                ActivePlayableMinZ = -PlayableClamp;
+                ActivePlayableMaxZ = PlayableClamp;
+                ActivePlayableHalfExtent = PlayableClamp;
+                ActivePlayableCenter = Vector3.zero;
+                return;
+            }
+
+            float minX = tri.vertices[0].x;
+            float maxX = tri.vertices[0].x;
+            float minZ = tri.vertices[0].z;
+            float maxZ = tri.vertices[0].z;
+            for (int i = 1; i < tri.vertices.Length; i++)
+            {
+                Vector3 v = tri.vertices[i];
+                if (v.x < minX) minX = v.x;
+                if (v.x > maxX) maxX = v.x;
+                if (v.z < minZ) minZ = v.z;
+                if (v.z > maxZ) maxZ = v.z;
+            }
+
+            float spanX = maxX - minX;
+            float spanZ = maxZ - minZ;
+            float padX = Mathf.Min(BoundaryPadding, spanX * 0.12f);
+            float padZ = Mathf.Min(BoundaryPadding, spanZ * 0.12f);
+
+            ActivePlayableMinX = minX + padX;
+            ActivePlayableMaxX = maxX - padX;
+            ActivePlayableMinZ = minZ + padZ;
+            ActivePlayableMaxZ = maxZ - padZ;
+            ActivePlayableCenter = new Vector3(
+                (ActivePlayableMinX + ActivePlayableMaxX) * 0.5f,
+                0f,
+                (ActivePlayableMinZ + ActivePlayableMaxZ) * 0.5f);
+            ActivePlayableHalfExtent = Mathf.Max(
+                8f,
+                Mathf.Min(ActivePlayableMaxX - ActivePlayableMinX, ActivePlayableMaxZ - ActivePlayableMinZ) * 0.5f);
         }
 
         private void Start()
@@ -494,8 +549,10 @@ namespace Core.Presentation
 
         private static Vector3 CellToWorld(ushort cellX, ushort cellZ)
         {
-            float wx = Mathf.Clamp(-GridHalfExtent + (cellX + 0.5f), -PlayableClamp, PlayableClamp);
-            float wz = Mathf.Clamp(-GridHalfExtent + (cellZ + 0.5f), -PlayableClamp, PlayableClamp);
+            float tx = Mathf.Clamp01((cellX + 0.5f) / 64f);
+            float tz = Mathf.Clamp01((cellZ + 0.5f) / 64f);
+            float wx = Mathf.Lerp(ActivePlayableMinX, ActivePlayableMaxX, tx);
+            float wz = Mathf.Lerp(ActivePlayableMinZ, ActivePlayableMaxZ, tz);
             return new Vector3(wx, 0f, wz);
         }
 
@@ -503,8 +560,10 @@ namespace Core.Presentation
         {
             int col = charIdx % 8;
             int row = (charIdx / 8) % 8;
-            float x = Mathf.Clamp(-18f + col * 5.0f, -PlayableClamp, PlayableClamp);
-            float z = Mathf.Clamp(-18f + row * 5.0f, -PlayableClamp, PlayableClamp);
+            float tx = (col + 0.5f) / 8f;
+            float tz = (row + 0.5f) / 8f;
+            float x = Mathf.Lerp(ActivePlayableMinX, ActivePlayableMaxX, tx);
+            float z = Mathf.Lerp(ActivePlayableMinZ, ActivePlayableMaxZ, tz);
             return new Vector3(x, 0f, z);
         }
     }

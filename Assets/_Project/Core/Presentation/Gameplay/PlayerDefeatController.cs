@@ -338,6 +338,20 @@ namespace Core.Presentation
                 SecurityAdaptation.ApplyActiveBreaches();
             }
 
+            SoundField sf = Sound != null ? Sound : SoundField.Instance;
+            if (sf != null)
+            {
+                int guardCount = sf.RegisteredGuardCount;
+                for (int i = 0; i < guardCount; i++)
+                {
+                    GuardAwarenessController g = sf.GetGuard(i);
+                    if (g != null)
+                    {
+                        g.ResetAwarenessAfterTimeJump();
+                    }
+                }
+            }
+
             _lastBannerText = string.Empty;
 
             if (SaveLoad != null && !SaveLoad.IsBusy)

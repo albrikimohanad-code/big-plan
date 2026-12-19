@@ -1,6 +1,7 @@
 using Core.Data;
 using Core.Simulation;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Core.Presentation
 {
@@ -15,10 +16,26 @@ namespace Core.Presentation
     {
         public const float DistractResetSeconds = 90.0f;
         public const float PartnerCallRadius = 18.0f;
+        public const float LockdownShoutRadius = 24.0f;
         public const int PartnerCallThreshold = 2;
         public const float LockdownDelaySeconds = 8.0f;
+        public const float LoseSightSearchSeconds = 11.0f;
+        public const float LockdownDurationSeconds = 18.0f;
+        public const float OvershootDistance = 4.0f;
+        public const float PauseLookDuration = 2.4f;
+        public const float LocalSearchRadius = 7.0f;
+        public const int MaxLocalSearchPoints = 2;
         public const float CatchRadius = 1.65f;
         public const float FarFillSeconds = 1.6f;
+
+        private enum SearchSubState : byte
+        {
+            None = 0,
+            MoveToLastKnown = 1,
+            Overshoot = 2,
+            PauseAndLook = 3,
+            LocalRandomSearch = 4
+        }
 
         public CharacterViewRig Rig;
         public VisionConeSensor Sensor;
@@ -32,6 +49,8 @@ namespace Core.Presentation
         [SerializeField] private float _unawareTimer;
         [SerializeField] private float _suspicionMeter;
         [SerializeField] private float _activeAlertTimer;
+        [SerializeField] private float _timeSinceSawPlayer;
+        [SerializeField] private float _lockdownTimer;
         [SerializeField] private float _verbalLockTimer;
         [SerializeField] private bool _witnessReported;
         [SerializeField] private bool _partnerCalledForStreak;
@@ -45,6 +64,16 @@ namespace Core.Presentation
         [SerializeField] private CharacterViewRig _playerRig;
         private Vector3 _lastInvestigatePos;
         private bool _hasInvestigateTarget;
+        private Vector3 _lastKnownPlayerPos;
+        private Vector3 _lastSeenMoveDir;
+        private bool _hasLastKnownPlayerPos;
+        private bool _sawPlayerThisTick;
+        private SearchSubState _searchSubState;
+        private float _searchPhaseTimer;
+        private int _searchPointsVisited;
+        private Vector3 _searchTargetPos;
+        private float _lookBaseYaw;
+        private uint _searchRng = 0x9E3779B9u;
 
         public GuardAlertState State => _state;
         public int DistractCount => _distractCount;
@@ -160,17 +189,27 @@ namespace Core.Presentation
                 }
             }
 
+            _sawPlayerThisTick = (sight != VisionDetectionResult.None) && _playerTarget != null;
+
             if (sight == VisionDetectionResult.Near)
             {
+                RecordPlayerSighting(_playerTarget.position);
                 _lastInvestigatePos = _playerTarget.position;
                 _hasInvestigateTarget = true;
+                _timeSinceSawPlayer = 0f;
+                _lockdownTimer = 0f;
+                _searchSubState = SearchSubState.None;
                 _suspicionMeter = 1f;
                 TransitionTo(GuardAlertState.ActiveAlert, true);
             }
             else if (sight == VisionDetectionResult.Far)
             {
+                RecordPlayerSighting(_playerTarget.position);
                 _lastInvestigatePos = _playerTarget.position;
                 _hasInvestigateTarget = true;
+                _timeSinceSawPlayer = 0f;
+                _searchSubState = SearchSubState.None;
+                if (_state == GuardAlertState.Lockdown) _lockdownTimer = 0f;
                 _suspicionMeter = Mathf.Min(1f, _suspicionMeter + dt / FarFillSeconds);
                 if (_state == GuardAlertState.Unaware)
                 {
@@ -222,30 +261,65 @@ namespace Core.Presentation
                 case GuardAlertState.ActiveAlert:
                     _unawareTimer = 0f;
                     _activeAlertTimer += dt;
-                    if (_playerTarget != null)
+                    if (_sawPlayerThisTick && _playerTarget != null)
                     {
+                        _timeSinceSawPlayer = 0f;
+                        _searchSubState = SearchSubState.None;
+                        RecordPlayerSighting(_playerTarget.position);
                         QueueMove(_playerTarget.position);
                         if ((_playerTarget.position - transform.position).sqrMagnitude <= CatchRadius * CatchRadius)
                         {
                             TriggerPlayerCatch();
                         }
                     }
-
-                    if (_activeAlertTimer > LockdownDelaySeconds || CountAlertedGuards() >= 2)
+                    else
                     {
+                        _timeSinceSawPlayer += dt;
+                        bool finishedSearch = StepLostSightSearch(dt);
+                        if (finishedSearch || _timeSinceSawPlayer >= LoseSightSearchSeconds)
+                        {
+                            _searchSubState = SearchSubState.None;
+                            _activeAlertTimer = 0f;
+                            _suspicionMeter = 0.25f;
+                            TransitionTo(GuardAlertState.Suspicious, false);
+                            break;
+                        }
+                    }
+
+                    if ((_activeAlertTimer > LockdownDelaySeconds && _timeSinceSawPlayer < 2.0f) || CountAlertedGuards() >= 2)
+                    {
+                        Vector3 alertPos = _hasLastKnownPlayerPos ? _lastKnownPlayerPos : transform.position;
                         TransitionTo(GuardAlertState.Lockdown, false);
-                        EscalateVillageToLockdown();
+                        EscalateVillageToLockdown(alertPos);
                     }
                     break;
 
                 case GuardAlertState.Lockdown:
                     _unawareTimer = 0f;
-                    if (_playerTarget != null)
+                    if (_sawPlayerThisTick && _playerTarget != null)
                     {
+                        _lockdownTimer = 0f;
+                        _timeSinceSawPlayer = 0f;
+                        _searchSubState = SearchSubState.None;
+                        RecordPlayerSighting(_playerTarget.position);
                         QueueMove(_playerTarget.position);
                         if ((_playerTarget.position - transform.position).sqrMagnitude <= CatchRadius * CatchRadius)
                         {
                             TriggerPlayerCatch();
+                        }
+                    }
+                    else
+                    {
+                        _lockdownTimer += dt;
+                        _timeSinceSawPlayer += dt;
+                        bool finishedSearch = StepLostSightSearch(dt);
+                        if (finishedSearch || _lockdownTimer >= LockdownDurationSeconds)
+                        {
+                            _searchSubState = SearchSubState.None;
+                            _lockdownTimer = 0f;
+                            _activeAlertTimer = 0f;
+                            _suspicionMeter = 0.25f;
+                            TransitionTo(GuardAlertState.Suspicious, false);
                         }
                     }
                     break;
@@ -255,12 +329,15 @@ namespace Core.Presentation
         public void OnHearNoise(Vector3 pos, float effectiveRadius, NoiseKind kind, bool countsAsDistraction)
         {
             if (Rig != null && (Rig.IsUnconscious || Rig.IsBound || Rig.IsHidden)) return;
+            // Ignore a guard's own Alarm shout pulse.
+            if (kind == NoiseKind.Alarm && (pos - transform.position).sqrMagnitude < 0.04f) return;
 
             _lastInvestigatePos = pos;
             _hasInvestigateTarget = true;
             _unawareTimer = 0f;
 
-            if (countsAsDistraction)
+            // Only player-origin distractions advance the 2-distract partner call streak (never guard shouts).
+            if (countsAsDistraction && kind != NoiseKind.Alarm)
             {
                 RegisterDistraction(pos);
             }
@@ -269,7 +346,7 @@ namespace Core.Presentation
             {
                 TransitionTo(GuardAlertState.Suspicious, false);
             }
-            else
+            else if (kind != NoiseKind.Alarm || _searchSubState == SearchSubState.None)
             {
                 QueueMove(pos);
             }
@@ -302,7 +379,10 @@ namespace Core.Presentation
         public void OnFailedArmoredTakedown(Vector3 attackerPos)
         {
             _lastInvestigatePos = attackerPos;
+            _lastKnownPlayerPos = attackerPos;
             _hasInvestigateTarget = true;
+            _hasLastKnownPlayerPos = true;
+            _timeSinceSawPlayer = 0f;
             _suspicionMeter = 1f;
             TransitionTo(GuardAlertState.ActiveAlert, true);
         }
@@ -324,6 +404,49 @@ namespace Core.Presentation
             TransitionTo(newState, reportWitness);
         }
 
+        public void ForceLockdownAt(Vector3 lastKnownPos)
+        {
+            _lastKnownPlayerPos = lastKnownPos;
+            _hasLastKnownPlayerPos = true;
+            _lastInvestigatePos = lastKnownPos;
+            _hasInvestigateTarget = true;
+            _lockdownTimer = 0f;
+            _timeSinceSawPlayer = 0f;
+            _searchSubState = SearchSubState.None;
+            TransitionTo(GuardAlertState.Lockdown, false);
+        }
+
+        /// <summary>
+        /// Clears alert/lockdown memory after a 12-24h defeat recovery time jump so guards
+        /// do not chase the respawned player across the map immediately.
+        /// </summary>
+        public void ResetAwarenessAfterTimeJump()
+        {
+            _suspicionMeter = 0f;
+            _activeAlertTimer = 0f;
+            _timeSinceSawPlayer = 0f;
+            _lockdownTimer = 0f;
+            _unawareTimer = 0f;
+            _verbalLockTimer = 0f;
+            _distractCount = 0;
+            _partnerCalledForStreak = false;
+            _witnessReported = false;
+            _hasInvestigateTarget = false;
+            _hasLastKnownPlayerPos = false;
+            _sawPlayerThisTick = false;
+            _lastSeenMoveDir = Vector3.zero;
+            _searchSubState = SearchSubState.None;
+            _searchPhaseTimer = 0f;
+            _searchPointsVisited = 0;
+
+            TransitionTo(GuardAlertState.Unaware, false);
+
+            if (Rig != null && Rig.NavAgent != null && Rig.NavAgent.isActiveAndEnabled && Rig.NavAgent.isOnNavMesh)
+            {
+                Rig.NavAgent.ResetPath();
+            }
+        }
+
         private void RegisterDistraction(Vector3 targetPos)
         {
             _distractCount++;
@@ -339,7 +462,9 @@ namespace Core.Presentation
             if (_soundField == null) _soundField = SoundField.Instance;
             if (_soundField == null) return false;
 
-            float bestSq = PartnerCallRadius * PartnerCallRadius;
+            // Physical shout radius attenuated by NoiseMaskZone (Forge, Bell Tower, etc.).
+            float effectiveRadius = _soundField.ComputeEffectiveRadius(transform.position, PartnerCallRadius, GuardCharIdx, out _);
+            float bestSq = effectiveRadius * effectiveRadius;
             GuardAwarenessController best = null;
             int count = _soundField.RegisteredGuardCount;
 
@@ -360,6 +485,8 @@ namespace Core.Presentation
 
             if (best == null) return false;
 
+            // Emit Alarm pulse so nearby guards hear the shout without triggering recursive distraction streaks.
+            _soundField.EmitNoise(transform.position, PartnerCallRadius, GuardCharIdx, NoiseKind.Alarm);
             best.OnPartnerCallReceived(targetPos);
 
             if (_bridge != null)
@@ -390,6 +517,11 @@ namespace Core.Presentation
                 if (next == GuardAlertState.ActiveAlert)
                 {
                     _activeAlertTimer = 0f;
+                    _timeSinceSawPlayer = 0f;
+                }
+                else if (next == GuardAlertState.Lockdown)
+                {
+                    _lockdownTimer = 0f;
                 }
 
                 if (Rig != null)
@@ -461,18 +593,161 @@ namespace Core.Presentation
             return alerted;
         }
 
-        private void EscalateVillageToLockdown()
+        private void EscalateVillageToLockdown(Vector3 lastKnownPos)
         {
+            if (_soundField == null) _soundField = SoundField.Instance;
             if (_soundField == null) return;
+
+            // Shout-scoped escalation: only guards inside effective voice/alarm range react (no village-wide telepathy).
+            float effectiveRadius = _soundField.ComputeEffectiveRadius(transform.position, LockdownShoutRadius, GuardCharIdx, out _);
+            float rSq = effectiveRadius * effectiveRadius;
+            _soundField.EmitNoise(transform.position, LockdownShoutRadius, GuardCharIdx, NoiseKind.Alarm);
+
             int n = _soundField.RegisteredGuardCount;
             for (int i = 0; i < n; i++)
             {
                 GuardAwarenessController g = _soundField.GetGuard(i);
-                if (g != null && g.State != GuardAlertState.Lockdown)
+                if (g == null || g == this || g.State == GuardAlertState.Lockdown) continue;
+                if (g.Rig != null && (g.Rig.IsUnconscious || g.Rig.IsBound || g.Rig.IsHidden)) continue;
+                if ((g.transform.position - transform.position).sqrMagnitude <= rSq)
                 {
-                    g.ForceAlertState(GuardAlertState.Lockdown, false);
+                    g.ForceLockdownAt(lastKnownPos);
                 }
             }
+        }
+
+        private void RecordPlayerSighting(Vector3 worldPos)
+        {
+            if (_hasLastKnownPlayerPos)
+            {
+                Vector3 delta = worldPos - _lastKnownPlayerPos;
+                delta.y = 0f;
+                if (delta.sqrMagnitude > 0.01f)
+                {
+                    _lastSeenMoveDir = delta.normalized;
+                }
+            }
+            _lastKnownPlayerPos = worldPos;
+            _hasLastKnownPlayerPos = true;
+        }
+
+        /// <summary>
+        /// Realistic lost-sight sequence: MoveToLastKnown -> Overshoot -> PauseAndLook -> LocalRandomSearch.
+        /// Returns true once the local search finishes.
+        /// </summary>
+        private bool StepLostSightSearch(float dt)
+        {
+            if (!_hasLastKnownPlayerPos)
+            {
+                return true;
+            }
+
+            if (_searchSubState == SearchSubState.None)
+            {
+                _searchSubState = SearchSubState.MoveToLastKnown;
+                _searchPhaseTimer = 0f;
+                _searchPointsVisited = 0;
+                _searchTargetPos = _lastKnownPlayerPos;
+                QueueMove(_searchTargetPos);
+            }
+
+            _searchPhaseTimer += dt;
+
+            switch (_searchSubState)
+            {
+                case SearchSubState.MoveToLastKnown:
+                    if (ArrivedAtDestination() || _searchPhaseTimer >= 4.5f)
+                    {
+                        if (_lastSeenMoveDir.sqrMagnitude > 0.25f)
+                        {
+                            Vector3 candidate = _lastKnownPlayerPos + _lastSeenMoveDir * OvershootDistance;
+                            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 3.0f, NavMesh.AllAreas))
+                            {
+                                _searchSubState = SearchSubState.Overshoot;
+                                _searchPhaseTimer = 0f;
+                                _searchTargetPos = hit.position;
+                                QueueMove(_searchTargetPos);
+                                break;
+                            }
+                        }
+                        EnterPauseAndLook();
+                    }
+                    break;
+
+                case SearchSubState.Overshoot:
+                    if (ArrivedAtDestination() || _searchPhaseTimer >= 2.5f)
+                    {
+                        EnterPauseAndLook();
+                    }
+                    break;
+
+                case SearchSubState.PauseAndLook:
+                    float sweepYaw = Mathf.Sin((_searchPhaseTimer / PauseLookDuration) * Mathf.PI * 2f) * 55f;
+                    transform.rotation = Quaternion.Euler(0f, _lookBaseYaw + sweepYaw, 0f);
+                    if (_searchPhaseTimer >= PauseLookDuration)
+                    {
+                        if (_searchPointsVisited < MaxLocalSearchPoints && TryPickLocalSearchPoint(out Vector3 pt))
+                        {
+                            _searchPointsVisited++;
+                            _searchSubState = SearchSubState.LocalRandomSearch;
+                            _searchPhaseTimer = 0f;
+                            _searchTargetPos = pt;
+                            QueueMove(pt);
+                        }
+                        else
+                        {
+                            return true;
+                        }
+                    }
+                    break;
+
+                case SearchSubState.LocalRandomSearch:
+                    if (ArrivedAtDestination() || _searchPhaseTimer >= 3.2f)
+                    {
+                        EnterPauseAndLook();
+                    }
+                    break;
+            }
+
+            return false;
+        }
+
+        private void EnterPauseAndLook()
+        {
+            _searchSubState = SearchSubState.PauseAndLook;
+            _searchPhaseTimer = 0f;
+            _lookBaseYaw = transform.eulerAngles.y;
+            if (Rig != null && Rig.NavAgent != null && Rig.NavAgent.isActiveAndEnabled && Rig.NavAgent.isOnNavMesh)
+            {
+                Rig.NavAgent.ResetPath();
+            }
+        }
+
+        private bool TryPickLocalSearchPoint(out Vector3 result)
+        {
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                float angle = NextUnitFloat() * Mathf.PI * 2f;
+                float radius = 3.5f + NextUnitFloat() * (LocalSearchRadius - 3.5f);
+                Vector3 candidate = _lastKnownPlayerPos + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+                {
+                    result = hit.position;
+                    return true;
+                }
+            }
+            result = _lastKnownPlayerPos;
+            return false;
+        }
+
+        private float NextUnitFloat()
+        {
+            uint x = _searchRng == 0u ? (uint)(GuardCharIdx + 17) * 0x9E3779B9u : _searchRng;
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            _searchRng = x;
+            return (x & 0x00FFFFFFu) / 16777216f;
         }
 
         private void TriggerPlayerCatch()

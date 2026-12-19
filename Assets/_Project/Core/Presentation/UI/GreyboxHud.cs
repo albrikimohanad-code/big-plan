@@ -485,6 +485,7 @@ namespace Core.Presentation
 
         private void EnsureHudUi()
         {
+            SocialWebController.EnsureUiEventSystem();
             if (HudText != null) return;
 
             Canvas canvas = transform.Find("HudCanvas") != null ? transform.Find("HudCanvas").GetComponent<Canvas>() : null;
@@ -573,6 +574,10 @@ namespace Core.Presentation
                 bannerGo.SetActive(false);
                 StatusBannerText = btxt;
             }
+
+            ContextualInteractPrompt prompt = GetComponent<ContextualInteractPrompt>();
+            if (prompt == null) prompt = gameObject.AddComponent<ContextualInteractPrompt>();
+            prompt.Initialize(canvas, ActionExecutor, Party, Input);
         }
 
         private static Button CreateActionButton(

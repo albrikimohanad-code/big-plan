@@ -26,6 +26,8 @@ namespace Core.Presentation
         private const int FarSegments = 18;
         private const float ConeHeightOffset = 0.08f;
         private const float EyeHeightOffset = 1.45f;
+        private const float ConeRaycastHeight = 0.85f; // Hits both walls and 1.1m low cover blocks.
+        private const float StationaryRefreshInterval = 0.25f;
 
         public float NearRange = DefaultNearRange;
         public float NearHalfAngle = DefaultNearHalfAngle;
@@ -46,6 +48,11 @@ namespace Core.Presentation
         private Material[] _sharedMatPair;
         private bool _meshReady;
         private bool _conesVisible = true;
+        private Vector3 _lastConePos;
+        private Quaternion _lastConeRot;
+        private float _lastConeNear;
+        private float _lastConeFar;
+        private float _coneRefreshTimer;
 
         public bool ConesVisible
         {
@@ -63,6 +70,27 @@ namespace Core.Presentation
         private void Awake()
         {
             EnsureMesh();
+        }
+
+        private void LateUpdate()
+        {
+            if (!_meshReady || !_conesVisible || ConeMeshRenderer == null || !ConeMeshRenderer.enabled)
+            {
+                return;
+            }
+
+            _coneRefreshTimer += Time.unscaledDeltaTime;
+            Vector3 pos = transform.position;
+            Quaternion rot = transform.rotation;
+            bool moved = (pos - _lastConePos).sqrMagnitude > 0.0004f
+                || Quaternion.Angle(rot, _lastConeRot) > 0.4f
+                || Mathf.Abs(NearRange - _lastConeNear) > 0.01f
+                || Mathf.Abs(FarRange - _lastConeFar) > 0.01f;
+
+            if (moved || _coneRefreshTimer >= StationaryRefreshInterval)
+            {
+                RebuildConeVertices(NearRange, FarRange);
+            }
         }
 
         private void OnDestroy()
@@ -174,15 +202,25 @@ namespace Core.Presentation
         {
             if (_vertices == null) return;
 
+            _lastConePos = transform.position;
+            _lastConeRot = transform.rotation;
+            _lastConeNear = activeNearRange;
+            _lastConeFar = activeFarRange;
+            _coneRefreshTimer = 0f;
+
+            Vector3 rayOrigin = _lastConePos + Vector3.up * ConeRaycastHeight;
+
             _vertices[0] = new Vector3(0f, ConeHeightOffset, 0f);
             float nearStep = (NearHalfAngle * 2f) / NearSegments;
             for (int i = 0; i <= NearSegments; i++)
             {
                 float angleRad = (-NearHalfAngle + nearStep * i) * Mathf.Deg2Rad;
+                Vector3 localDir = new Vector3(Mathf.Sin(angleRad), 0f, Mathf.Cos(angleRad));
+                float hitDist = CastConeRayDistance(rayOrigin, _lastConeRot * localDir, activeNearRange);
                 _vertices[1 + i] = new Vector3(
-                    Mathf.Sin(angleRad) * activeNearRange,
+                    localDir.x * hitDist,
                     ConeHeightOffset,
-                    Mathf.Cos(angleRad) * activeNearRange);
+                    localDir.z * hitDist);
             }
 
             int farOffset = NearSegments + 2;
@@ -191,10 +229,12 @@ namespace Core.Presentation
             for (int i = 0; i <= FarSegments; i++)
             {
                 float angleRad = (-FarHalfAngle + farStep * i) * Mathf.Deg2Rad;
+                Vector3 localDir = new Vector3(Mathf.Sin(angleRad), 0f, Mathf.Cos(angleRad));
+                float hitDist = CastConeRayDistance(rayOrigin, _lastConeRot * localDir, activeFarRange);
                 _vertices[farOffset + 1 + i] = new Vector3(
-                    Mathf.Sin(angleRad) * activeFarRange,
+                    localDir.x * hitDist,
                     ConeHeightOffset - 0.015f,
-                    Mathf.Cos(angleRad) * activeFarRange);
+                    localDir.z * hitDist);
             }
 
             if (_coneMesh != null)
@@ -202,6 +242,25 @@ namespace Core.Presentation
                 _coneMesh.vertices = _vertices;
                 _coneMesh.RecalculateBounds();
             }
+        }
+
+        private float CastConeRayDistance(Vector3 originWorld, Vector3 dirWorld, float maxRange)
+        {
+            if (maxRange <= 0.01f) return 0f;
+
+            int hits = Physics.RaycastNonAlloc(originWorld, dirWorld, _rayHits, maxRange, ObstacleMask, QueryTriggerInteraction.Ignore);
+            float best = maxRange;
+            for (int i = 0; i < hits; i++)
+            {
+                RaycastHit h = _rayHits[i];
+                Collider col = h.collider;
+                if (col == null) continue;
+                Transform ht = col.transform;
+                if (ht == transform || ht.IsChildOf(transform)) continue;
+                if (col.GetComponentInParent<CharacterViewRig>() != null) continue;
+                if (h.distance < best) best = h.distance;
+            }
+            return best;
         }
 
         /// <summary>

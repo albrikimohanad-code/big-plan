@@ -211,6 +211,11 @@ namespace Core.Simulation
                 MixU8(ref h, n.PriceSalt);
                 MixU8(ref h, n.TaxPct);
                 MixU8(ref h, n.UnpaidDays);
+                MixI32(ref h, n.PatrolIssuerId);
+                MixU8(ref h, n.PatrolZone);
+                MixU8(ref h, n.PatrolReason);
+                MixU8(ref h, n.PatrolUrgency);
+                MixI64(ref h, n.PatrolExpiryTick);
             }
 
             for (int i = 0; i < w.CaravanCount; i++)
@@ -283,6 +288,8 @@ namespace Core.Simulation
                 MixU16(ref h, c.WorkMin);
                 MixU8(ref h, c.ToolDur);
                 MixU8(ref h, c.JobSite);
+                MixF32(ref h, c.Energy);
+                MixU8(ref h, c.LastReason);
                 MixU8(ref h, c.RumorCount);
                 MixU8(ref h, c.MemoryCount);
                 MixI32(ref h, c.DeprivedTicks);

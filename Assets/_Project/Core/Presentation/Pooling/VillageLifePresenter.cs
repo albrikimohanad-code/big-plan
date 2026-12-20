@@ -37,16 +37,22 @@ namespace Core.Presentation
         private readonly float[] _markerPhase = new float[CharacterViewPool.Capacity];
         private readonly GameObject[] _carryDots = new GameObject[CharacterViewPool.Capacity];
         private readonly Renderer[] _carryRenderers = new Renderer[CharacterViewPool.Capacity];
+        private readonly Vector3[] _bodyRestPos = new Vector3[CharacterViewPool.Capacity];
+        private readonly Quaternion[] _bodyRestRot = new Quaternion[CharacterViewPool.Capacity];
+        private readonly bool[] _hasBodyRest = new bool[CharacterViewPool.Capacity];
+        private readonly bool[] _wasWorking = new bool[CharacterViewPool.Capacity];
         private Material[] _zoneCarryMats;
         private bool _carryMatsCached;
 
         private float _lastSunMinute = -999f;
         private int _activeCivilianCount;
         private int _movingCivilianCount;
+        private int _workingVisualCount;
 
         public int AssignedFamilyCount => SimZones.FamilyCount;
         public int ActiveCivilianCount => _activeCivilianCount;
         public int MovingCivilianCount => _movingCivilianCount;
+        public int WorkingVisualCount => _workingVisualCount;
 
         public int GetFamilyIdForSlot(int poolSlot)
         {
@@ -184,6 +190,7 @@ namespace Core.Presentation
 
             int activeCivs = 0;
             int movingCivs = 0;
+            int workingVisuals = 0;
 
             for (int s = 0; s < CharacterViewPool.Capacity; s++)
             {
@@ -199,6 +206,8 @@ namespace Core.Presentation
                     {
                         rig.StateQuadRenderer.enabled = false;
                     }
+                    UpdateWorkAnimation(s, rig, false, now);
+                    if (_carryDots[s] != null && _carryDots[s].activeSelf) _carryDots[s].SetActive(false);
                     continue;
                 }
 
@@ -211,6 +220,8 @@ namespace Core.Presentation
                 ref readonly CharacterRecord ch = ref Bridge.GetCharacter(charIdx);
                 if (ch.CharacterId < 0 || (LifeState)ch.Life != LifeState.Alive)
                 {
+                    UpdateWorkAnimation(s, rig, false, now);
+                    if (_carryDots[s] != null && _carryDots[s].activeSelf) _carryDots[s].SetActive(false);
                     continue;
                 }
 
@@ -232,16 +243,29 @@ namespace Core.Presentation
                     }
                 }
 
-                UpdateCarryDot(s, rig, in ch, isRuler);
+                // Strictly mirror simulation truth — zero fake visual override.
+                bool isWorking = ch.CurrentAction == (byte)ActionId.Work;
+                if (isWorking)
+                {
+                    workingVisuals++;
+                }
+
+                float workBob = UpdateWorkAnimation(s, rig, isWorking, now);
+                UpdateCarryDot(s, rig, in ch, isRuler, isWorking, workBob);
 
                 ref readonly BlockedGoal goal = ref Bridge.GetGoal(charIdx);
                 CivilianActivity act = MapActionToActivity((ActionId)ch.CurrentAction, in ch, in goal);
+                if (isWorking && act == CivilianActivity.Resting)
+                {
+                    act = CivilianActivity.Working;
+                }
                 _activities[s] = act;
                 UpdateStateMarker(s, rig, act, now, camRot);
             }
 
             _activeCivilianCount = activeCivs;
             _movingCivilianCount = movingCivs;
+            _workingVisualCount = workingVisuals;
         }
 
         private static CivilianActivity MapActionToActivity(ActionId action, in CharacterRecord ch, in BlockedGoal goal)
@@ -301,9 +325,41 @@ namespace Core.Presentation
             _carryMatsCached = true;
         }
 
-        private void UpdateCarryDot(int slot, CharacterViewRig rig, in CharacterRecord ch, bool isRuler)
+        private float UpdateWorkAnimation(int slot, CharacterViewRig rig, bool isWorking, float now)
         {
-            bool show = isRuler || (ch.CurrentAction == (byte)ActionId.Work && ch.WorkMin > 0);
+            if (rig.BodyRenderer == null) return 0f;
+            Transform bt = rig.BodyRenderer.transform;
+            if (!_hasBodyRest[slot])
+            {
+                _bodyRestPos[slot] = bt.localPosition;
+                _bodyRestRot[slot] = bt.localRotation;
+                _hasBodyRest[slot] = true;
+            }
+
+            if (!isWorking)
+            {
+                if (_wasWorking[slot])
+                {
+                    bt.localPosition = _bodyRestPos[slot];
+                    bt.localRotation = _bodyRestRot[slot];
+                    _wasWorking[slot] = false;
+                }
+                return 0f;
+            }
+
+            _wasWorking[slot] = true;
+            float phase = _markerPhase[slot];
+            float wave = Mathf.Sin(now * 4.5f + phase);
+            float bob = Mathf.Abs(wave) * 0.14f;
+            float tilt = wave * 9.0f;
+            bt.localPosition = _bodyRestPos[slot] + new Vector3(0f, bob, 0f);
+            bt.localRotation = _bodyRestRot[slot] * Quaternion.Euler(tilt, 0f, 0f);
+            return bob;
+        }
+
+        private void UpdateCarryDot(int slot, CharacterViewRig rig, in CharacterRecord ch, bool isRuler, bool isWorking, float workBob)
+        {
+            bool show = isRuler || isWorking;
             if (!show)
             {
                 if (_carryDots[slot] != null && _carryDots[slot].activeSelf)
@@ -340,11 +396,11 @@ namespace Core.Presentation
             }
 
             if (!dot.activeSelf) dot.SetActive(true);
-            float sz = isRuler ? 0.24f : 0.18f;
+            float sz = isRuler ? 0.32f : 0.28f;
             dot.transform.localScale = new Vector3(sz, sz, sz);
             dot.transform.position = isRuler
-                ? rig.transform.position + new Vector3(0f, 2.25f, 0f)
-                : rig.transform.position + rig.transform.right * 0.42f + new Vector3(0f, 1.0f, 0f);
+                ? rig.transform.position + new Vector3(0f, 2.30f + workBob, 0f)
+                : rig.transform.position + rig.transform.right * 0.48f + new Vector3(0f, 1.05f + workBob * 1.4f, 0f);
             if (_carryRenderers[slot] != null && mat != null && _carryRenderers[slot].sharedMaterial != mat)
             {
                 _carryRenderers[slot].sharedMaterial = mat;
@@ -410,7 +466,7 @@ namespace Core.Presentation
                     zRot = 45f;
                     break;
                 case CivilianActivity.Working:
-                    scale = 0.19f + 0.025f * Mathf.Sin(now * 2.2f + p);
+                    scale = 0.32f + 0.05f * Mathf.Sin(now * 3.8f + p);
                     zRot = 45f;
                     break;
                 case CivilianActivity.Errand:

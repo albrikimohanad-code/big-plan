@@ -319,7 +319,7 @@ namespace Core.Simulation.Tests
             };
 
             float bestU;
-            ActionId pick = UtilityBrain.Decide(in c, in n, in k, 12345UL, 100L, out bestU);
+            ActionId pick = UtilityBrain.Decide(in c, in n, in k, 12345UL, 100L, out bestU, out _);
             Check.True(UtilityBrain.IsSurvival(pick), "hard survival floor forces survival set, got " + pick);
             Check.True(bestU > 0f, "chosen survival action has positive utility");
         }

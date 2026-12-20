@@ -73,15 +73,11 @@ namespace Core.Simulation
             cz = ZoneCenterZ[zoneId];
         }
 
-        public static int ResolveTargetZone(in CharacterRecord ch, ActionId action, long tick)
+        public static int ResolveTargetZone(in CharacterRecord ch, in WorldNodeRecord node, ActionId action, long tick, out DecisionReason overrideReason)
         {
+            overrideReason = DecisionReason.None;
             int homeZone = ch.FamilyId % FamilyCount;
-            int minOfDay = (int)(tick % 1440L);
-            if (minOfDay < 0)
-            {
-                minOfDay += 1440;
-            }
-            bool isNight = (minOfDay >= 1320 || minOfDay < 330);
+            bool isDark = CausalUtility.ComputeDarkness(tick) >= 0.55f;
 
             switch (action)
             {
@@ -105,12 +101,7 @@ namespace Core.Simulation
                     return ((ch.CharacterId % 3) == 0) ? ZoneRestInn : ZonePlaza;
 
                 case ActionId.Patrol:
-                {
-                    long leg = (tick / 15L) + ch.CharacterId;
-                    int idx = (int)(leg % 6L);
-                    if (idx < 0) idx += 6;
-                    return ZoneWork + idx; // Cycles Work, Buy, Sell, BlackMarket, RestInn, Plaza
-                }
+                    return CommandChain.ResolvePatrolZone(in ch, in node, tick, out overrideReason);
 
                 case ActionId.PursueGoal:
                 {
@@ -124,7 +115,7 @@ namespace Core.Simulation
                     return (homeZone + 3) % FamilyCount;
 
                 default: // Idle
-                    return isNight ? homeZone : ZonePlaza;
+                    return isDark ? homeZone : ZonePlaza;
             }
         }
 
@@ -156,14 +147,19 @@ namespace Core.Simulation
         /// by up to <see cref="MaxCellsPerMinute"/> cells along each axis and updates <see cref="CharacterRecord.Zone"/>
         /// once the character arrives inside the destination zone.
         /// </summary>
-        public static void StepMovement(ref CharacterRecord ch, ActionId action, long tick)
+        public static void StepMovement(ref CharacterRecord ch, in WorldNodeRecord node, ActionId action, long tick)
         {
             if (ch.Life != (byte)LifeState.Alive)
             {
                 return;
             }
 
-            int targetZone = ResolveTargetZone(in ch, action, tick);
+            int targetZone = ResolveTargetZone(in ch, in node, action, tick, out DecisionReason overrideReason);
+            if (action == ActionId.Patrol && overrideReason != DecisionReason.None)
+            {
+                ch.LastReason = (byte)overrideReason;
+            }
+
             ushort tx;
             ushort tz;
             ResolveTargetCell(targetZone, ch.CharacterId, out tx, out tz);

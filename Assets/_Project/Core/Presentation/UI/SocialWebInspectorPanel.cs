@@ -54,7 +54,20 @@ namespace Core.Presentation
             _sb.Append("Life: ").Append(LifeName((LifeState)ch.Life));
             _sb.Append("  |  Bond: ").Append(BondName((BondState)rel.Bond)).Append('\n');
             _sb.Append("Traits: ").Append(ch.Trait0).Append(", ").Append(ch.Trait1);
-            _sb.Append("  |  Zone: ").Append(ch.Zone).Append('\n');
+            _sb.Append("  |  Zone: ").Append(CausalLabels.GetZoneName(ch.Zone)).Append('\n');
+            _sb.Append("Action: ").Append((ActionId)ch.CurrentAction);
+            _sb.Append("  |  Energy: ").Append(Mathf.RoundToInt(ch.Energy)).Append("%\n");
+            _sb.Append("Why: ").Append(CausalLabels.GetReason(ch.LastReason)).Append('\n');
+            if (bridge.ActiveNodeIndex >= 0 && bridge.ActiveNodeIndex < bridge.NodeCount)
+            {
+                ref readonly WorldNodeRecord curNode = ref bridge.GetActiveNode();
+                _sb.Append("Order: ").Append(CausalLabels.GetZoneName(curNode.PatrolZone));
+                if (curNode.PatrolIssuerId >= 0)
+                {
+                    _sb.Append(" by #").Append(curNode.PatrolIssuerId);
+                }
+                _sb.Append(" (").Append(CausalLabels.GetDirective(curNode.PatrolReason)).Append(")\n");
+            }
             _sb.Append("I_init: ").Append(rel.IInit.ToString("0.0"));
             _sb.Append("  T_deep: ").Append(rel.TDeep.ToString("0.0")).Append('\n');
             _sb.Append("B_faith: ").Append(rel.BFaith.ToString("0.0"));

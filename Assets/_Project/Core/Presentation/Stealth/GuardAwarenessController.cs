@@ -932,9 +932,40 @@ namespace Core.Presentation
             if (_verbalLockTimer > 0f || PatrolWaypoints == null || PatrolWaypoints.Length == 0) return;
             if (!ArrivedAtDestination()) return;
 
+            // Follow autonomous Ruler/Officer PatrolDirective when urgency is elevated.
+            if (_bridge != null && _bridge.IsInitialized && _bridge.ActiveNodeIndex >= 0)
+            {
+                ref readonly WorldNodeRecord node = ref _bridge.GetActiveNode();
+                if (node.PatrolIssuerId >= 0 && node.UnpaidDays < 2)
+                {
+                    if (TryGetDirectiveWorldPoint(node.PatrolZone, _patrolIndex, out Vector3 cmdPos))
+                    {
+                        _patrolIndex++;
+                        QueueMove(cmdPos);
+                        return;
+                    }
+                }
+            }
+
             Vector3 next = PatrolWaypoints[_patrolIndex % PatrolWaypoints.Length];
             _patrolIndex = (_patrolIndex + 1) % PatrolWaypoints.Length;
             QueueMove(next);
+        }
+
+        private bool TryGetDirectiveWorldPoint(int zoneId, int step, out Vector3 pos)
+        {
+            for (int i = 0; i < ActivityRegistry.ZoneCount; i++)
+            {
+                ActivityZone z = ActivityRegistry.Zones[i];
+                if (z != null && z.SimZoneId == zoneId)
+                {
+                    float ang = ((step + GuardCharIdx) & 3) * (Mathf.PI * 0.5f);
+                    pos = z.transform.position + new Vector3(Mathf.Cos(ang) * 3.5f, 0f, Mathf.Sin(ang) * 3.5f);
+                    return true;
+                }
+            }
+            pos = Vector3.zero;
+            return false;
         }
 
         private void QueueMove(Vector3 dest)

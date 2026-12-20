@@ -88,8 +88,9 @@ namespace Core.Simulation
                 {
                     toDecide = cadence - 1;
                     float bestU;
-                    ActionId action = UtilityBrain.Decide(in ch, in node, in cfg, seed, nextTick, out bestU);
+                    ActionId action = UtilityBrain.Decide(in ch, in node, in cfg, seed, nextTick, out bestU, out DecisionReason reason);
                     ch.CurrentAction = (byte)action;
+                    ch.LastReason = (byte)reason;
 
                     switch (action)
                     {
@@ -177,7 +178,8 @@ namespace Core.Simulation
                 ch.Stress = stress;
                 ch.Despair = despair;
 
-                SimZones.StepMovement(ref ch, (ActionId)ch.CurrentAction, nextTick);
+                SimZones.StepMovement(ref ch, in node, (ActionId)ch.CurrentAction, nextTick);
+                CausalUtility.StepEnergyMinute(ref ch, (ActionId)ch.CurrentAction);
                 EconomySystem.TickWorkMinute(ref ch);
 
                 steps++;
@@ -251,8 +253,9 @@ namespace Core.Simulation
             if (((nextTick + ch.CharacterId) % cadence) == 0)
             {
                 float bestU;
-                action = UtilityBrain.Decide(in ch, in node, in w.Config, w.Rng.WorldSeed, nextTick, out bestU);
+                action = UtilityBrain.Decide(in ch, in node, in w.Config, w.Rng.WorldSeed, nextTick, out bestU, out DecisionReason reason);
                 ch.CurrentAction = (byte)action;
+                ch.LastReason = (byte)reason;
             }
 
             byte prevLife = ch.Life;
@@ -265,7 +268,8 @@ namespace Core.Simulation
             ch.Stress = SimMath.Clamp(ch.Stress, 0f, 100f);
             ch.Despair = SimMath.Clamp(ch.Despair, 0f, 100f);
 
-            SimZones.StepMovement(ref ch, (ActionId)ch.CurrentAction, nextTick);
+            SimZones.StepMovement(ref ch, in node, (ActionId)ch.CurrentAction, nextTick);
+            CausalUtility.StepEnergyMinute(ref ch, (ActionId)ch.CurrentAction);
             EconomySystem.TickWorkMinute(ref ch);
 
             int localSeq = 0;

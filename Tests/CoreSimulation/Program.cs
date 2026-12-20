@@ -25,6 +25,7 @@ namespace Core.Simulation.Tests
             ZeroGcTests.Register(registry);
             SnapshotAndDefeatTests.Register(registry);
             EconomyTests.Register(registry);
+            CausalRoutineTests.Register(registry);
 
             int passed = 0;
             int failed = 0;

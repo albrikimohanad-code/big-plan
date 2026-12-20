@@ -52,6 +52,7 @@ namespace Core.Simulation
             RumorPropagation.HourStep(w);
             _economy.Hour(w);
             CaravanSystem.Hour(w);
+            CommandChain.EvaluateAll(w, now);
         }
 
         public void Day(SimWorld w, EventQueue q)
@@ -207,6 +208,8 @@ namespace Core.Simulation
                         newcomer.Fear = 10f;
                         newcomer.Stress = 10f;
                         newcomer.Despair = 0f;
+                        newcomer.Energy = 80f;
+                        newcomer.LastReason = (byte)DecisionReason.None;
                         newcomer.DeprivedTicks = 0;
                         newcomer.CBase = 40f + (float)(w.Rng.NextU64() % 40UL);
                         newcomer.LastSimTick = now;

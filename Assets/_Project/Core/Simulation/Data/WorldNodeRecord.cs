@@ -63,6 +63,11 @@ namespace Core.Simulation
         public byte PriceSalt;
         public byte TaxPct;
         public byte UnpaidDays;
+        public int PatrolIssuerId;
+        public byte PatrolZone;
+        public byte PatrolReason;
+        public byte PatrolUrgency;
+        public long PatrolExpiryTick;
     }
 
     public struct WorldLink

@@ -43,6 +43,8 @@ namespace Core.Simulation
         public ushort WorkMin;
         public byte ToolDur;
         public byte JobSite;
+        public float Energy;
+        public byte LastReason;
         public byte RumorCount;
         public byte MemoryCount;
         public int DeprivedTicks;

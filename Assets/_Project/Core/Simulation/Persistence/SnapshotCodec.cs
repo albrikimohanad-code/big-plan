@@ -8,7 +8,7 @@ namespace Core.Simulation
     public static class SnapshotCodec
     {
         public const uint Magic = 0x4D495343U;
-        public const ushort Version = 3;
+        public const ushort Version = 4;
 
         internal const ulong FnvOffsetBasis = 14695981039346656037UL;
         internal const ulong FnvPrime = 1099511628211UL;
@@ -890,6 +890,11 @@ namespace Core.Simulation
             w.Write(n.PriceSalt);
             w.Write(n.TaxPct);
             w.Write(n.UnpaidDays);
+            w.Write(n.PatrolIssuerId);
+            w.Write(n.PatrolZone);
+            w.Write(n.PatrolReason);
+            w.Write(n.PatrolUrgency);
+            w.Write(n.PatrolExpiryTick);
         }
 
         private static WorldNodeRecord ReadNode(BinaryReader r)
@@ -943,6 +948,11 @@ namespace Core.Simulation
             n.PriceSalt = r.ReadByte();
             n.TaxPct = r.ReadByte();
             n.UnpaidDays = r.ReadByte();
+            n.PatrolIssuerId = r.ReadInt32();
+            n.PatrolZone = r.ReadByte();
+            n.PatrolReason = r.ReadByte();
+            n.PatrolUrgency = r.ReadByte();
+            n.PatrolExpiryTick = r.ReadInt64();
             return n;
         }
 
@@ -989,6 +999,8 @@ namespace Core.Simulation
             w.Write(c.WorkMin);
             w.Write(c.ToolDur);
             w.Write(c.JobSite);
+            w.Write(c.Energy);
+            w.Write(c.LastReason);
             w.Write(c.RumorCount);
             w.Write(c.MemoryCount);
             w.Write(c.DeprivedTicks);
@@ -1039,6 +1051,8 @@ namespace Core.Simulation
             c.WorkMin = r.ReadUInt16();
             c.ToolDur = r.ReadByte();
             c.JobSite = r.ReadByte();
+            c.Energy = r.ReadSingle();
+            c.LastReason = r.ReadByte();
             c.RumorCount = r.ReadByte();
             c.MemoryCount = r.ReadByte();
             c.DeprivedTicks = r.ReadInt32();

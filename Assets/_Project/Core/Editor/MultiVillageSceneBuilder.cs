@@ -49,12 +49,6 @@ namespace Core.Editor
             public Vector3 SunEuler;
             public Color BgColor;
             public int LayoutKind; // 0=Port, 1=Mine, 2=Citadel, 3=Timber, 4=Oasis
-            public Vector3 WorkPos;
-            public Vector3 BuyPos;
-            public Vector3 SellPos;
-            public Vector3 BlackPos;
-            public Vector3 RestPos;
-            public Vector3 BellPos;
         }
 
         private static readonly VillageSpec[] Specs = new VillageSpec[]
@@ -64,50 +58,35 @@ namespace Core.Editor
                 NodeIndex = 1, SceneName = "Whitebox_Village02", DisplayName = "River Port",
                 Size = 72f, FloorColor = new Color(0.16f, 0.30f, 0.38f, 1f),
                 SunColor = new Color(0.92f, 0.88f, 0.78f, 1f), SunIntensity = 1.15f, SunEuler = new Vector3(44f, -35f, 0f),
-                BgColor = new Color(0.06f, 0.14f, 0.20f, 1f), LayoutKind = 0,
-                WorkPos = new Vector3(-16f, 0.04f, -18f), BuyPos = new Vector3(14f, 0.04f, -18f),
-                SellPos = new Vector3(20f, 0.04f, -4f), BlackPos = new Vector3(-20f, 0.04f, 22f),
-                RestPos = new Vector3(0f, 0.04f, 22f), BellPos = new Vector3(2f, 1.3f, 2f)
+                BgColor = new Color(0.06f, 0.14f, 0.20f, 1f), LayoutKind = 0
             },
             new VillageSpec
             {
                 NodeIndex = 2, SceneName = "Whitebox_Village03", DisplayName = "Iron Mine",
                 Size = 68f, FloorColor = new Color(0.32f, 0.20f, 0.16f, 1f),
                 SunColor = new Color(1.0f, 0.76f, 0.56f, 1f), SunIntensity = 1.05f, SunEuler = new Vector3(38f, 48f, 0f),
-                BgColor = new Color(0.14f, 0.08f, 0.06f, 1f), LayoutKind = 1,
-                WorkPos = new Vector3(-14f, 0.04f, -14f), BuyPos = new Vector3(12f, 0.04f, -16f),
-                SellPos = new Vector3(16f, 0.04f, 4f), BlackPos = new Vector3(-18f, 0.04f, 16f),
-                RestPos = new Vector3(0f, 0.04f, 20f), BellPos = new Vector3(0f, 1.3f, 0f)
+                BgColor = new Color(0.14f, 0.08f, 0.06f, 1f), LayoutKind = 1
             },
             new VillageSpec
             {
                 NodeIndex = 3, SceneName = "Whitebox_Village04", DisplayName = "Watch Citadel",
                 Size = 80f, FloorColor = new Color(0.56f, 0.56f, 0.52f, 1f),
                 SunColor = new Color(0.96f, 0.98f, 1.0f, 1f), SunIntensity = 1.25f, SunEuler = new Vector3(58f, -18f, 0f),
-                BgColor = new Color(0.20f, 0.22f, 0.26f, 1f), LayoutKind = 2,
-                WorkPos = new Vector3(-22f, 0.04f, -20f), BuyPos = new Vector3(18f, 0.04f, -20f),
-                SellPos = new Vector3(24f, 0.04f, 6f), BlackPos = new Vector3(-24f, 0.04f, 24f),
-                RestPos = new Vector3(0f, 0.04f, 28f), BellPos = new Vector3(0f, 1.3f, 6f)
+                BgColor = new Color(0.20f, 0.22f, 0.26f, 1f), LayoutKind = 2
             },
             new VillageSpec
             {
                 NodeIndex = 4, SceneName = "Whitebox_Village05", DisplayName = "Timber Valley",
                 Size = 76f, FloorColor = new Color(0.22f, 0.34f, 0.20f, 1f),
                 SunColor = new Color(1.0f, 0.92f, 0.72f, 1f), SunIntensity = 1.10f, SunEuler = new Vector3(42f, -62f, 0f),
-                BgColor = new Color(0.08f, 0.14f, 0.08f, 1f), LayoutKind = 3,
-                WorkPos = new Vector3(-18f, 0.04f, -16f), BuyPos = new Vector3(16f, 0.04f, -16f),
-                SellPos = new Vector3(22f, 0.04f, 0f), BlackPos = new Vector3(-22f, 0.04f, 20f),
-                RestPos = new Vector3(0f, 0.04f, 24f), BellPos = new Vector3(-2f, 1.3f, 2f)
+                BgColor = new Color(0.08f, 0.14f, 0.08f, 1f), LayoutKind = 3
             },
             new VillageSpec
             {
                 NodeIndex = 5, SceneName = "Whitebox_Village06", DisplayName = "Salt Oasis",
                 Size = 84f, FloorColor = new Color(0.72f, 0.64f, 0.44f, 1f),
                 SunColor = new Color(1.0f, 0.95f, 0.80f, 1f), SunIntensity = 1.30f, SunEuler = new Vector3(64f, 28f, 0f),
-                BgColor = new Color(0.32f, 0.28f, 0.20f, 1f), LayoutKind = 4,
-                WorkPos = new Vector3(-20f, 0.04f, -20f), BuyPos = new Vector3(20f, 0.04f, -20f),
-                SellPos = new Vector3(26f, 0.04f, 2f), BlackPos = new Vector3(-26f, 0.04f, 26f),
-                RestPos = new Vector3(0f, 0.04f, 26f), BellPos = new Vector3(0f, 1.3f, -2f)
+                BgColor = new Color(0.32f, 0.28f, 0.20f, 1f), LayoutKind = 4
             }
         };
 
@@ -202,13 +181,13 @@ namespace Core.Editor
             if (oldEcon != null) Object.DestroyImmediate(oldEcon);
 
             GameObject actRoot = new GameObject("ActivityZones_V1");
-            CreateActivityZone(actRoot.transform, "Zone_Work_V1", ActivityKind.Work, "Work Shift", new Vector3(-16f, 0.05f, -14f), 15, 0, matWork);
-            CreateActivityZone(actRoot.transform, "Zone_Buy_V1", ActivityKind.MarketBuy, "Buy Supply", new Vector3(12f, 0.05f, -14f), -10, 1, matBuy);
-            CreateActivityZone(actRoot.transform, "Zone_Sell_V1", ActivityKind.MarketSell, "Sell Goods", new Vector3(16f, 0.05f, -2f), 14, -1, matSell);
-            CreateActivityZone(actRoot.transform, "Zone_BlackMarket_V1", ActivityKind.BlackMarket, "Black Market", new Vector3(-20f, 0.05f, 18f), 0, 0, matBlack);
-            CreateActivityZone(actRoot.transform, "Zone_Rest_V1", ActivityKind.RestInn, "Rest Inn", new Vector3(0f, 0.05f, -22f), 0, 0, matRest);
+            CreateActivityZone(actRoot.transform, "Zone_Work_V1", ActivityKind.Work, "Work Shift", new Vector3(-21f, 0.05f, -14f), 15, 0, matWork, SimZones.ZoneWork);
+            CreateActivityZone(actRoot.transform, "Zone_Buy_V1", ActivityKind.MarketBuy, "Buy Supply", new Vector3(14f, 0.05f, -16.5f), -10, 1, matBuy, SimZones.ZoneMarketBuy);
+            CreateActivityZone(actRoot.transform, "Zone_Sell_V1", ActivityKind.MarketSell, "Sell Goods", new Vector3(26.5f, 0.05f, -2f), 14, -1, matSell, SimZones.ZoneMarketSell);
+            CreateActivityZone(actRoot.transform, "Zone_BlackMarket_V1", ActivityKind.BlackMarket, "Black Market", new Vector3(-16.5f, 0.05f, 19f), 0, 0, matBlack, SimZones.ZoneBlackMarket);
+            CreateActivityZone(actRoot.transform, "Zone_Rest_V1", ActivityKind.RestInn, "Rest Inn", new Vector3(0f, 0.05f, -22f), 0, 0, matRest, SimZones.ZoneRestInn);
 
-            CreateFamilyHomes(new GameObject("FamilyHomes_V1").transform, 34f, matHome);
+            CreateFamilyHomesV1(new GameObject("FamilyHomes_V1").transform, 34f, matHome);
 
             GameObject bell = CreateBox("AlarmBell_V1", null, new Vector3(0f, 1.3f, 2f), new Vector3(0.9f, 2.6f, 0.9f), palette.GuardAlert);
             AlarmNode alarm = bell.AddComponent<AlarmNode>();
@@ -220,8 +199,8 @@ namespace Core.Editor
             rz.HalfExtentZ = 5f;
             rz.ZoneLabel = "Guard Post (Restricted)";
 
-            CreateVillageProps(new GameObject("VillageProps_V1").transform, new Vector3(0f, 0f, 2f), new Vector3(8f, 0f, -14f), matChest, matPoison, matHide, palette.GuardAlert);
-            CreateEconomyZones(new GameObject("EconomyZones_V1").transform, 100f);
+            CreateVillageProps(new GameObject("VillageProps_V1").transform, new Vector3(0f, 0f, 2f), new Vector3(18.5f, 0f, -16f), matChest, matPoison, matHide, palette.GuardAlert);
+            CreateEconomyZones(new GameObject("EconomyZones_V1").transform, 100f, true);
 
             // Ensure TravelController + CampaignGameLoop + CampaignHudOverlay exist on CoreSystems.
             SimBridge bridge = Object.FindAnyObjectByType<SimBridge>();
@@ -312,12 +291,17 @@ namespace Core.Editor
             // Distinct interior layout per biome!
             BuildBiomeLayout(spec.LayoutKind, wallsRoot.transform, palette);
 
-            // Stealth Volumes + 6 shadow-free Lanterns + Bell
+            // Stealth Volumes + 6 shadow-free Lanterns + Bell (derived from SimZones scale to avoid overlaps)
+            float simScale = spec.Size / 64f;
+            Vector3 bellPos = new Vector3(0f, 1.3f, 11.5f * simScale);
             GameObject stealthRoot = new GameObject("StealthVolumes");
             Vector3[] coverPos = new Vector3[]
             {
-                new Vector3(-10f, 0.55f, -12f), new Vector3(10f, 0.55f, -12f),
-                new Vector3(0f, 0.55f, 8f), new Vector3(-14f, 0.55f, 14f), new Vector3(14f, 0.55f, 14f)
+                new Vector3(-9.5f * simScale, 0.55f, -22f * simScale),
+                new Vector3(9.5f * simScale, 0.55f, -22f * simScale),
+                new Vector3(15f * simScale, 0.55f, 8f * simScale),
+                new Vector3(-6f * simScale, 0.55f, 17f * simScale),
+                new Vector3(6f * simScale, 0.55f, 17f * simScale)
             };
             for (int i = 0; i < coverPos.Length; i++)
             {
@@ -325,37 +309,39 @@ namespace Core.Editor
                 cGo.AddComponent<CoverVolume>();
             }
 
-            GameObject plaza = CreateMarker("Crowd_Plaza", stealthRoot.transform, new Vector3(0f, 0.03f, -4f), new Vector3(14f, 0.04f, 10f), palette.CrowdZone);
-            plaza.AddComponent<CrowdZone>().Radius = 6.5f;
+            GameObject plaza = CreateMarker("Crowd_Plaza", stealthRoot.transform, new Vector3(0f, 0.03f, 0f), new Vector3(8f, 0.04f, 6f), palette.CrowdZone);
+            plaza.AddComponent<CrowdZone>().Radius = 5.0f;
 
-            GameObject mask = CreateMarker("NoiseMask_District", stealthRoot.transform, new Vector3(0f, 0.03f, -half + 8f), new Vector3(spec.Size * 0.55f, 0.04f, 7f), palette.NoiseMaskZone);
+            GameObject mask = CreateMarker("NoiseMask_District", stealthRoot.transform, new Vector3(0f, 0.03f, -half + 5.5f), new Vector3(spec.Size * 0.40f, 0.04f, 5f), palette.NoiseMaskZone);
             NoiseMaskZone nm = mask.AddComponent<NoiseMaskZone>();
             nm.Radius = 15f;
             nm.ZoneLabel = spec.DisplayName;
 
-            GameObject bellGo = CreateBox("AlarmBell_" + spec.SceneName, stealthRoot.transform, spec.BellPos, new Vector3(0.9f, 2.6f, 0.9f), palette.GuardAlert);
+            GameObject bellGo = CreateBox("AlarmBell_" + spec.SceneName, stealthRoot.transform, bellPos, new Vector3(0.9f, 2.6f, 0.9f), palette.GuardAlert);
             bellGo.AddComponent<AlarmNode>().AlarmLabel = spec.DisplayName + " Bell";
 
-            GameObject restrGo = CreateMarker("RestrictedZone_" + spec.SceneName, stealthRoot.transform, new Vector3(spec.BellPos.x, 0.04f, spec.BellPos.z), new Vector3(10f, 0.05f, 10f), matRestricted);
+            GameObject restrGo = CreateMarker("RestrictedZone_" + spec.SceneName, stealthRoot.transform, new Vector3(bellPos.x, 0.04f, bellPos.z), new Vector3(8f, 0.05f, 8f), matRestricted);
             RestrictedZone rzGo = restrGo.AddComponent<RestrictedZone>();
-            rzGo.HalfExtentX = 5f;
-            rzGo.HalfExtentZ = 5f;
+            rzGo.HalfExtentX = 4f;
+            rzGo.HalfExtentZ = 4f;
             rzGo.ZoneLabel = spec.DisplayName + " Guard Post";
 
-            CreateVillageProps(stealthRoot.transform, new Vector3(spec.BellPos.x, 0f, spec.BellPos.z), new Vector3(spec.BuyPos.x - 4f, 0f, spec.BuyPos.z), matChest, matPoison, matHide, palette.GuardAlert);
-            CreateEconomyZones(new GameObject("EconomyZones_" + spec.SceneName).transform, spec.Size);
+            Vector3 buyWorld = SimZoneToWorld(SimZones.ZoneMarketBuy, spec.Size, 0f);
+            CreateVillageProps(stealthRoot.transform, new Vector3(bellPos.x, 0f, bellPos.z), buyWorld + new Vector3(4.5f, 0f, 0f), matChest, matPoison, matHide, palette.GuardAlert);
+            CreateEconomyZones(new GameObject("EconomyZones_" + spec.SceneName).transform, spec.Size, false);
 
             Vector3[] lPos = new Vector3[]
             {
-                new Vector3(-14f, 0f, -8f), new Vector3(14f, 0f, -8f), new Vector3(0f, 0f, 12f),
-                new Vector3(-14f, 0f, 18f), new Vector3(14f, 0f, 18f), new Vector3(0f, 0f, -18f)
+                new Vector3(-5.2f, 0f, -4.2f), new Vector3(5.2f, 0f, -4.2f),
+                new Vector3(-5.2f, 0f, 4.2f), new Vector3(5.2f, 0f, 4.2f),
+                new Vector3(-16.5f * simScale, 0f, 20f * simScale), new Vector3(16.5f * simScale, 0f, 20f * simScale)
             };
             for (int i = 0; i < lPos.Length; i++)
             {
                 GameObject lGo = new GameObject("Lantern_" + i);
                 lGo.transform.SetParent(stealthRoot.transform, false);
                 lGo.transform.position = lPos[i];
-                GameObject post = CreateBox("Post", lGo.transform, new Vector3(0f, 1.1f, 0f), new Vector3(0.22f, 2.2f, 0.22f), palette.WallCutout);
+                GameObject post = CreateBox("Post", lGo.transform, lPos[i] + new Vector3(0f, 1.1f, 0f), new Vector3(0.22f, 2.2f, 0.22f), palette.WallCutout);
                 post.GetComponent<Collider>().enabled = false;
                 Light pt = lGo.AddComponent<Light>();
                 pt.type = LightType.Point;
@@ -366,16 +352,16 @@ namespace Core.Editor
                 lGo.AddComponent<LanternNode>().PointLight = pt;
             }
 
-            // 5 Flat ActivityZones (vivid distinct colors)
+            // 5 Flat ActivityZones derived strictly from SimZones SSoT (zero overlap with Homes/Manor/Plaza!)
             GameObject actRoot = new GameObject("ActivityZones");
-            CreateActivityZone(actRoot.transform, "Zone_Work", ActivityKind.Work, spec.DisplayName + " Work", spec.WorkPos, 15, 0, matWork);
-            CreateActivityZone(actRoot.transform, "Zone_Buy", ActivityKind.MarketBuy, "Buy Supply", spec.BuyPos, -10, 1, matBuy);
-            CreateActivityZone(actRoot.transform, "Zone_Sell", ActivityKind.MarketSell, "Sell Goods", spec.SellPos, 14, -1, matSell);
-            CreateActivityZone(actRoot.transform, "Zone_BlackMarket", ActivityKind.BlackMarket, "Black Market", spec.BlackPos, 0, 0, matBlack);
-            CreateActivityZone(actRoot.transform, "Zone_Rest", ActivityKind.RestInn, "Rest Inn", spec.RestPos, 0, 0, matRest);
+            CreateActivityZone(actRoot.transform, "Zone_Work", ActivityKind.Work, spec.DisplayName + " Work", SimZoneToWorld(SimZones.ZoneWork, spec.Size, 0.04f), 15, 0, matWork, SimZones.ZoneWork);
+            CreateActivityZone(actRoot.transform, "Zone_Buy", ActivityKind.MarketBuy, "Buy Supply", SimZoneToWorld(SimZones.ZoneMarketBuy, spec.Size, 0.04f), -10, 1, matBuy, SimZones.ZoneMarketBuy);
+            CreateActivityZone(actRoot.transform, "Zone_Sell", ActivityKind.MarketSell, "Sell Goods", SimZoneToWorld(SimZones.ZoneMarketSell, spec.Size, 0.04f), 14, -1, matSell, SimZones.ZoneMarketSell);
+            CreateActivityZone(actRoot.transform, "Zone_BlackMarket", ActivityKind.BlackMarket, "Black Market", SimZoneToWorld(SimZones.ZoneBlackMarket, spec.Size, 0.04f), 0, 0, matBlack, SimZones.ZoneBlackMarket);
+            CreateActivityZone(actRoot.transform, "Zone_Rest", ActivityKind.RestInn, "Rest Inn", SimZoneToWorld(SimZones.ZoneRestInn, spec.Size, 0.04f), 0, 0, matRest, SimZones.ZoneRestInn);
 
-            // 6 shared Family Home flat floor squares (grouped by real RelationType.Kin edges)
-            CreateFamilyHomes(new GameObject("FamilyHomes").transform, half * 0.68f, matHome);
+            // 6 shared Family Home flat floor squares derived strictly from SimZones 0..5
+            CreateFamilyHomesFromSim(new GameObject("FamilyHomes").transform, spec.Size, matHome);
 
             // Recovery Anchors
             GameObject anchorRoot = new GameObject("RecoveryAnchors");
@@ -414,7 +400,7 @@ namespace Core.Editor
 
             SecurityAdaptationController secAdapt = systemsGo.AddComponent<SecurityAdaptationController>();
             secAdapt.Bridge = bridge;
-            secAdapt.Slots = CreateSecuritySlots(stealthRoot.transform, new Vector3(spec.BellPos.x, 0f, spec.BellPos.z), palette.WallCutout);
+            secAdapt.Slots = CreateSecuritySlots(stealthRoot.transform, new Vector3(bellPos.x, 0f, bellPos.z), palette.WallCutout);
 
             SaveLoadController saveLoad = systemsGo.AddComponent<SaveLoadController>();
             saveLoad.Bridge = bridge;
@@ -503,36 +489,35 @@ namespace Core.Editor
         {
             switch (kind)
             {
-                case 0: // River Port: warehouse + tavern + dock office
-                    CreateBox("Warehouse_N", walls, new Vector3(-18f, 2.4f, 10f), new Vector3(12f, 4.8f, 1.2f), palette.WallCutout);
-                    CreateBox("Warehouse_S", walls, new Vector3(-18f, 2.4f, -2f), new Vector3(12f, 4.8f, 1.2f), palette.WallCutout);
-                    CreateBox("Warehouse_W", walls, new Vector3(-24f, 2.4f, 4f), new Vector3(1.2f, 4.8f, 13.2f), palette.WallCutout);
-                    CreateBox("Tavern_S", walls, new Vector3(0f, 2.6f, 18f), new Vector3(16f, 5.2f, 1.2f), palette.WallCutout);
-                    CreateBox("DockOffice_E", walls, new Vector3(22f, 2.2f, 4f), new Vector3(1.2f, 4.4f, 14f), palette.WallCutout);
+                case 0: // River Port (size=72, half=36): NW warehouse, NE dock office, S tavern wall
+                    CreateBox("Warehouse_N", walls, new Vector3(-25f, 2.4f, 26f), new Vector3(10f, 4.8f, 1.2f), palette.WallCutout);
+                    CreateBox("Warehouse_W", walls, new Vector3(-29.5f, 2.4f, 21f), new Vector3(1.2f, 4.8f, 10f), palette.WallCutout);
+                    CreateBox("Tavern_S", walls, new Vector3(0f, 2.6f, -25.5f), new Vector3(12f, 5.2f, 1.2f), palette.WallCutout);
+                    CreateBox("DockOffice_E", walls, new Vector3(26f, 2.2f, 21f), new Vector3(1.2f, 4.4f, 10f), palette.WallCutout);
                     break;
-                case 1: // Iron Mine: twin smelter pillars + central rail wall
-                    CreateBox("Smelter_L", walls, new Vector3(-12f, 3.0f, 4f), new Vector3(8f, 6.0f, 6f), palette.WallCutout);
-                    CreateBox("Smelter_R", walls, new Vector3(12f, 3.0f, 4f), new Vector3(8f, 6.0f, 6f), palette.WallCutout);
-                    CreateBox("MineGate_N", walls, new Vector3(0f, 3.2f, 16f), new Vector3(18f, 6.4f, 2.0f), palette.WallCutout);
+                case 1: // Iron Mine (size=68, half=34): twin smelter blocks + north gate
+                    CreateBox("Smelter_L", walls, new Vector3(-21f, 3.0f, 15f), new Vector3(6f, 6.0f, 5f), palette.WallCutout);
+                    CreateBox("Smelter_R", walls, new Vector3(21f, 3.0f, 15f), new Vector3(6f, 6.0f, 5f), palette.WallCutout);
+                    CreateBox("MineGate_N", walls, new Vector3(-19f, 3.2f, 26f), new Vector3(10f, 6.4f, 1.6f), palette.WallCutout);
                     break;
-                case 2: // Watch Citadel: concentric inner keep walls
-                    CreateBox("Keep_W", walls, new Vector3(-14f, 3.5f, 8f), new Vector3(1.6f, 7.0f, 20f), palette.WallCutout);
-                    CreateBox("Keep_E", walls, new Vector3(14f, 3.5f, 8f), new Vector3(1.6f, 7.0f, 20f), palette.WallCutout);
-                    CreateBox("Keep_S_L", walls, new Vector3(-9f, 3.5f, -2f), new Vector3(10f, 7.0f, 1.6f), palette.WallCutout);
-                    CreateBox("Keep_S_R", walls, new Vector3(9f, 3.5f, -2f), new Vector3(10f, 7.0f, 1.6f), palette.WallCutout);
+                case 2: // Watch Citadel (size=80, half=40): outer keep curtain walls clear of SimZones
+                    CreateBox("Keep_W", walls, new Vector3(-30f, 3.5f, 10f), new Vector3(1.6f, 7.0f, 16f), palette.WallCutout);
+                    CreateBox("Keep_E", walls, new Vector3(30f, 3.5f, 10f), new Vector3(1.6f, 7.0f, 16f), palette.WallCutout);
+                    CreateBox("Keep_N_L", walls, new Vector3(-25f, 3.5f, 25f), new Vector3(9f, 7.0f, 1.6f), palette.WallCutout);
+                    CreateBox("Keep_N_R", walls, new Vector3(25f, 3.5f, 25f), new Vector3(9f, 7.0f, 1.6f), palette.WallCutout);
                     break;
-                case 3: // Timber Valley: staggered sawmill halls
-                    CreateBox("Sawmill_1", walls, new Vector3(-16f, 2.0f, 8f), new Vector3(10f, 4.0f, 4f), palette.WallCutout);
-                    CreateBox("Sawmill_2", walls, new Vector3(16f, 2.0f, -4f), new Vector3(10f, 4.0f, 4f), palette.WallCutout);
-                    CreateBox("LumberYard_W", walls, new Vector3(-6f, 1.8f, 16f), new Vector3(14f, 3.6f, 2.5f), palette.WallCutout);
-                    CreateBox("RangerPost_E", walls, new Vector3(12f, 2.4f, 16f), new Vector3(8f, 4.8f, 6f), palette.WallCutout);
+                case 3: // Timber Valley (size=76, half=38): perimeter sawmills & ranger post
+                    CreateBox("Sawmill_1", walls, new Vector3(-24f, 2.0f, 18f), new Vector3(8f, 4.0f, 3.5f), palette.WallCutout);
+                    CreateBox("Sawmill_2", walls, new Vector3(24f, 2.0f, -24f), new Vector3(8f, 4.0f, 3.5f), palette.WallCutout);
+                    CreateBox("LumberYard_W", walls, new Vector3(-24f, 1.8f, -18f), new Vector3(8f, 3.6f, 2.2f), palette.WallCutout);
+                    CreateBox("RangerPost_E", walls, new Vector3(23f, 2.4f, 18f), new Vector3(7f, 4.8f, 4.5f), palette.WallCutout);
                     break;
-                default: // Salt Oasis: 4 corner courtyard arches
-                    CreateBox("Arch_NW", walls, new Vector3(-16f, 2.5f, 14f), new Vector3(10f, 5.0f, 1.6f), palette.WallCutout);
-                    CreateBox("Arch_NE", walls, new Vector3(16f, 2.5f, 14f), new Vector3(10f, 5.0f, 1.6f), palette.WallCutout);
-                    CreateBox("Arch_SW", walls, new Vector3(-16f, 2.5f, -10f), new Vector3(10f, 5.0f, 1.6f), palette.WallCutout);
-                    CreateBox("Arch_SE", walls, new Vector3(16f, 2.5f, -10f), new Vector3(10f, 5.0f, 1.6f), palette.WallCutout);
-                    CreateBox("Vault_N", walls, new Vector3(0f, 3.0f, 22f), new Vector3(12f, 6.0f, 4f), palette.WallCutout);
+                default: // Salt Oasis (size=84, half=42): outer courtyard arches + north vault
+                    CreateBox("Arch_NW", walls, new Vector3(-26f, 2.5f, 24f), new Vector3(9f, 5.0f, 1.6f), palette.WallCutout);
+                    CreateBox("Arch_NE", walls, new Vector3(26f, 2.5f, 24f), new Vector3(9f, 5.0f, 1.6f), palette.WallCutout);
+                    CreateBox("Arch_SW", walls, new Vector3(-26f, 2.5f, -18f), new Vector3(9f, 5.0f, 1.6f), palette.WallCutout);
+                    CreateBox("Arch_SE", walls, new Vector3(26f, 2.5f, -22f), new Vector3(9f, 5.0f, 1.6f), palette.WallCutout);
+                    CreateBox("Vault_N", walls, new Vector3(0f, 3.0f, 35.5f), new Vector3(10f, 6.0f, 3f), palette.WallCutout);
                     break;
             }
         }
@@ -573,24 +558,37 @@ namespace Core.Editor
             return go;
         }
 
-        private static ActivityZone CreateActivityZone(Transform parent, string name, ActivityKind kind, string label, Vector3 pos, int coinDelta, int supplyDelta, Material mat)
+        private static Vector3 SimZoneToWorld(int simZoneId, float villageSize, float y)
+        {
+            SimZones.GetZoneCenterCell(simZoneId, out ushort cx, out ushort cz);
+            float scale = villageSize / 64f;
+            return new Vector3((cx - 32f) * scale, y, (cz - 32f) * scale);
+        }
+
+        private static ActivityZone CreateActivityZone(Transform parent, string name, ActivityKind kind, string label, Vector3 pos, int coinDelta, int supplyDelta, Material mat, int simZoneId = -1)
         {
             GameObject go = CreateMarker(name, parent, pos, new Vector3(4.0f, 0.08f, 4.0f), mat);
             ActivityZone z = go.AddComponent<ActivityZone>();
             z.Kind = kind;
             z.Label = label;
+            z.SimZoneId = simZoneId;
             z.CoinDelta = coinDelta;
             z.SupplyDelta = supplyDelta;
             z.RestMinutes = 120;
             return z;
         }
 
-        private static void CreateFamilyHomes(Transform parent, float radius, Material mat)
+        private static void CreateFamilyHomesV1(Transform parent, float radius, Material mat)
         {
             for (int i = 0; i < 6; i++)
             {
                 float ang = (i / 6f) * Mathf.PI * 2f;
                 Vector3 pos = new Vector3(Mathf.Cos(ang) * radius, 0.05f, Mathf.Sin(ang) * radius);
+                // Nudge FamilyHome_4 clear of user's Building_Forge_S in Whitebox_Village01.
+                if (i == 3)
+                {
+                    pos = new Vector3(-31f, 0.05f, -6.5f);
+                }
                 GameObject go = CreateMarker("FamilyHome_" + (i + 1), parent, pos, new Vector3(5.6f, 0.06f, 5.6f), mat);
                 FamilyHomeZone hz = go.AddComponent<FamilyHomeZone>();
                 hz.FamilyId = i;
@@ -598,7 +596,20 @@ namespace Core.Editor
             }
         }
 
-        private static void CreateEconomyZones(Transform parent, float villageSize)
+        private static void CreateFamilyHomesFromSim(Transform parent, float villageSize, Material mat)
+        {
+            float sz = Mathf.Clamp(villageSize / 100f * 6.0f, 4.6f, 5.6f);
+            for (int i = 0; i < SimZones.FamilyCount; i++)
+            {
+                Vector3 pos = SimZoneToWorld(i, villageSize, 0.05f);
+                GameObject go = CreateMarker("FamilyHome_" + (i + 1), parent, pos, new Vector3(sz, 0.06f, sz), mat);
+                FamilyHomeZone hz = go.AddComponent<FamilyHomeZone>();
+                hz.FamilyId = i;
+                hz.FamilyLabel = "Family House #" + (i + 1);
+            }
+        }
+
+        private static void CreateEconomyZones(Transform parent, float villageSize, bool isV1)
         {
             // Single source of truth: derive every flat greybox zone strictly from SimZones 64x64 cell table.
             float scale = villageSize / 64f;
@@ -623,6 +634,15 @@ namespace Core.Editor
                 float wx = (cx - 32f) * scale;
                 float wz = (cz - 32f) * scale;
                 Vector3 pos = new Vector3(wx, 0.05f, wz);
+                if (isV1)
+                {
+                    // Preserve user's manual V1 buildings/noise masks by nudging only auto-injected zones.
+                    if (d.simZone == SimZones.ZoneBakery) pos = new Vector3(-10.5f, 0.05f, -14.5f);
+                    else if (d.simZone == SimZones.ZoneSmithy) pos = new Vector3(-32.8f, 0.05f, -15.0f);
+                    else if (d.simZone == SimZones.ZoneClinic) pos = new Vector3(15f, 0.05f, 14.5f);
+                    else if (d.simZone == SimZones.ZoneBarracks) pos = new Vector3(-26f, 0.05f, 4.5f);
+                    else if (d.simZone == SimZones.ZoneManor) pos = new Vector3(0f, 0.05f, 29.8f);
+                }
                 Vector3 scl = new Vector3(d.size.x * szMul, 0.06f, d.size.y * szMul);
                 Material mat = EnsureLitMat("Mat_Econ_" + d.name, d.col);
 
@@ -662,10 +682,10 @@ namespace Core.Editor
             well.Kind = VillageInteractableKind.PoisonWell;
             well.Label = "Village Well";
 
-            // Two Hiding Lockers along stealth approach routes
-            GameObject h1 = CreateBox("Prop_HidingLocker_1", parent, bellPos + new Vector3(-8f, 0.9f, -6f), new Vector3(1.2f, 1.8f, 1.2f), matHide);
+            // Two Hiding Lockers placed cleanly outside the RestrictedZone (8x8 / 10x10)
+            GameObject h1 = CreateBox("Prop_HidingLocker_1", parent, bellPos + new Vector3(-6.2f, 0.9f, -1.2f), new Vector3(1.2f, 1.8f, 1.2f), matHide);
             h1.AddComponent<VillageInteractable>().Kind = VillageInteractableKind.HidingLocker;
-            GameObject h2 = CreateBox("Prop_HidingLocker_2", parent, bellPos + new Vector3(8f, 0.9f, 6f), new Vector3(1.2f, 1.8f, 1.2f), matHide);
+            GameObject h2 = CreateBox("Prop_HidingLocker_2", parent, bellPos + new Vector3(6.2f, 0.9f, -1.2f), new Vector3(1.2f, 1.8f, 1.2f), matHide);
             h2.AddComponent<VillageInteractable>().Kind = VillageInteractableKind.HidingLocker;
 
             // Dynamic Traitor Evidence orb (hidden until a Compromised ally hits PlotProgress >= 25)

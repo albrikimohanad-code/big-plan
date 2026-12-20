@@ -182,6 +182,7 @@ namespace Core.Simulation
             }
             CaravanSystem.Init(w);
             EconomyInit.LockMoneySupply(w);
+            CommandChain.EvaluateAll(w, w.Clock.Tick);
             return w;
         }
 
@@ -259,6 +260,7 @@ namespace Core.Simulation
             EconomyInit.InitializeNode(this, nodeIdx);
             CaravanSystem.Init(this);
             EconomyInit.LockMoneySupply(this);
+            CommandChain.EvaluateNode(this, nodeIdx, Clock.Tick);
             return nodeIdx;
         }
 
@@ -569,6 +571,8 @@ namespace Core.Simulation
             SimZones.ResolveTargetCell(cr.FamilyId, c, out cr.CellX, out cr.CellZ);
             cr.RumorCount = 0;
             cr.MemoryCount = 0;
+            cr.Energy = 72f + DetRng.Unit(seed, c, tick, 114) * 24f;
+            cr.LastReason = (byte)DecisionReason.None;
             cr.DeprivedTicks = 0;
             cr.LastSimTick = tick;
             Characters[c] = cr;

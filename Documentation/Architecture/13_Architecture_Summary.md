@@ -1,63 +1,55 @@
-# 13 — الملخص المعماري للوكلاء والمطورين مستقبلًا (`Architecture Summary`)
+# 13 — الملخص المعماري المرجعي (`Architecture Summary` — As-Is @ `835abe5`)
 
-> **الروابط المرتبطة:** [00_Index.md](00_Index.md) | [06_Data_Flow.md](06_Data_Flow.md) | [10_Technical_Debt.md](10_Technical_Debt.md) | [11_System_Status.md](11_System_Status.md)
-
-هذا المستند هو **المرجع السريع الإلزامي** قبل تعديل أي سطر برمجي أو مشهد أو أصل في المشروع.
-
----
-
-## 1. الصورة الكاملة في 60 ثانية
-
-- **المحرك والبيئة:** `Unity 6000.6.11f1` + `URP 17.6.0` (`PC_RPAsset`) + `New Input System` فقط (`activeInputHandler: 1`) + `uGUI` للواجهات.
-- **التجميعات الفاعلة (`big plan.slnx`):**
-  1. `WorldFoundation.Kernel` (C# نقي، 0 مراجع Unity) — تحوي الساعة والمناخ (`WorldClockClimate`)، والملاحة (`CrowdNavigation`)، ونواة المحاكاة العملاقة (`SurvivalSimulation` `partial` في 3 ملفات: `SurvivalSimulation.cs`, `SurvivalSocial.cs`, `SurvivalSocialDecisions.cs`).
-  2. `WorldFoundation.Runtime` — التنسيق (`WorldFoundationRunner`, `VillageSceneRouter`, `FoundationPersistence`, `VillageEnvironment`)، العرض (`SurvivorView`, `FactionTerritoryView`, `VisionConeView`, `ModularCharacterView`)، والواجهات الـ 6.
-  3. `WorldFoundation.Editor` — مولدات المشاهد (`PrototypePlaygroundBuilder`, `SandyanLevelBuilder`, `CharacterSetupBuilder`) وخباز الملاحة (`WorldNavigationBaker`).
-- **الحقيقة التشغيلية الراهنة (انتبه!):**
-  - يوجد **خطّان منفصلان**: خط المحاكاة (`SurvivalSimulation` $\leftrightarrow$ `SurvivorView`) وخط المشاهد المعيارية (`Proto_01..10.unity` / `Sandyan.unity` $\leftrightarrow$ `ModularCharacterView` + `PlayerCharacterController` + `VillageNPCController`). **لا يوجد رابط بينهما حاليًا.**
-  - المشهد الأساسي `WorldFoundation.unity` مرتبط بـ `WorldDefinition.asset` (`V_Proto_01..10`) و`SurvivalExperiment.asset` الذي يحوي حاليًا قرية `Omar` فقط و`Profiles: []` — لذا تبدأ المحاكاة الحية بـ **10 قرى فارغة منطقيًا**.
+> **آخر تحديث:** `2026-12-20` عند commit `835abe5` (بعد إزالة أصول الـ 3D، والتحول إلى نواة `Core.*` السببية والاقتصاد الحي والقوافل والقرى الست).
+> **تنبيه للوكلاء:** استخدم **Graphify** أولًا (`graphify_find`, `graphify_callers`, `graphify_impact`) للاستعلام عن الكود المرفوع على `main` (`albrikimohanad-code/big-plan`) قبل `rg` أو `read_file`.
 
 ---
 
-## 2. خريطة الحقيقة الأساسية (`SSoT Cheat Sheet`)
+## 1. الصورة الكاملة في 30 ثانية
 
-| المجال | مصدر الحقيقة (`SSoT`) الفعلي | تحذير حرج |
-|---|---|---|
-| الزمن والمناخ والطقس | `WorldClockClimate` (`villages`, `Minutes`) | `WorldDefinition.asset` يُنسخ عند الإقلاع فقط؛ تعديله أثناء اللعب لا يغيّر الجلسة الجارية |
-| فيزيولوجيا السكان ومواقعهم | `SurvivalSimulation.states[v].Residents[p]` | `SurvivorView` يخالف القاعدة ويعدّل `Stamina` و`Posture` و`IsPossessed` و`X/Z` مباشرًة! |
-| المعرفة، العلاقات، الفصائل، الأراضي، المخزون | `SurvivalSimulation.social[v]` (`SocialHabitatState`) | عند `DiscoveryEnabled == true` يكون `Stock[]` هو SSoT ويُجمع إلى `HabitatState.Food/Water` عبر `SumStocks` |
-| البيئة والمرافق والمهام والفرقة والنقل | `HabitatState` (للبيئة/الملكية) و`SurvivalSimulation` (`Quests`, `Squad`, `WorldTransit`) | **تجاهل** الحقول المماثلة المنسوخة في `SocialHabitatState` (`SocialModels.cs:392-404`) و`HabitatState.Quests` — إنها ميتة! |
-| مظهر الشخصيات ثلاثية الأبعاد | `ModularCharacterView.DNA` + `ModularWardrobeCatalog.asset` | معزول كليًا عن `SurvivorTraits` و`ClothingProfile` |
-
----
-
-## 3. القواعد الحمراء ومناطق الخطر (`Landmines — Do Not Break`)
-
-1. **لا تفترض أن التعديلات على `Habitats` أو `NavigationGrid` آمنة من تلويث الأصول:**
-   - `SurvivalExperiment.Create()` يشارك `VillageNavigationData.Grid` بالمرجع دون `.Copy()`، و`Apply500BenchmarkConfiguration()` يعدل `Habitats` مباشرة على الأصل!
-2. **لا تخلط بين `Profiles[]` (المرتبة أبجديًا عالميًا) ومؤشر الساكن `ResidentIndex`:**
-   - عند تفعيل `homogeneousCohort == true` (`SurvivalSimulation.cs:61`)، تشير كل `villageProfiles[i]` إلى `this.profiles` نفسها! احذر أي كتابة داخل `villageProfiles[v][p]` (عطل قائم حاليًا في `CompleteTransitArrival:2545`).
-3. **لا تستدعِ `SandyanLevelBuilder.BuildMasterLevel()` دون إدراك خلل `L99`:**
-   - يستدعي `CharacterSetupBuilder.SetupPlayerAndNPC()` (التي تعيد فتح `Sandyan.unity` عبر `OpenSceneMode.Single`) **قبل** `SaveScene`، مما يمحو التضاريس والمباني ويراكم نسخ اللاعب والـ NPCs! كما أنه مربوط بـ `[InitializeOnLoad]` عبر `EditorPrefs` (`"Sandyan_Scale_Fix_Done_v2"`).
-4. **احذر مزامنة `EditorBuildSettings.asset` وغياب `Assets/Resources/` للبناء المستقل:**
-   - بعد مزامنة المحرر بتاريخ `2026-12-01 21:56` أصبح `EditorBuildSettings.asset` على القرص يضم `12` مشهدًا مفعّلًا (بما فيها `Sandyan.unity` اليتيم عن `WorldDefinition.asset`)، لكن التنقل في المحرر يعتمد على حقن `#if UNITY_EDITOR` (`VillageSceneRouter.cs:103-116`) ومسار البوتستراب يعتمد في Build على `Assets/Resources/` الفارغ.
-5. **احذر `link.xml` عند أي تعديل في حفظ البيانات (`SurvivalSnapshot`):**
-   - أضف أي نوع متسلسل جديد داخل `Kernel`/`Runtime` إلى `link.xml` (الموجود حاليًا يفتقد 17+ نوعًا متداخلًا في `SurvivalSnapshot`).
-6. **تجنب توسيع `SurvivalSimulation` أو `SocialJournalHud` بمزيد من المسؤوليات:**
-   - كلاهما متضخمان (`6,956` و`1,216` سطرًا)؛ أي ميزة جديدة يجب عزلها في وحدات صافية تتصل بحدود واضحة.
-7. **انتبه لتضارب المفاتيح والـ UI قبل إضافة اختصارات:**
-   - مفاتيح `WASD`, `Q`, `E`, `F`, `C`, `X`, `Space`, `Tab`, `Esc`, `1..6`, `Ctrl+1..4`, `F1..F4`, `Z`, `Enter`, `T` مأخوذة عبر 6 سكربتات متداخلة بدون Input Action Map موحد (`InputSystem_Actions.inputactions` غير مستخدم).
-8. **انتبه عند العمل في المشاهد الخالية من `Terrain` (`Proto_*` و`Sandyan` الحالي):**
-   - `Terrain.activeTerrain == null` يجعل `FactionTerritoryAuthoring.GetTerrainHeight()` يسقط لـ `Physics.RaycastAll` كل إطار في `FactionTerritoryView.Update()`, ويجمد ارتفاع Y في `PlayerCharacterController` و`VillageNPCController`.
+- **المحرك والبيئة:** `Unity 6000.7.0f1` + `URP 17.7.0` + `Input System` (`Assets/InputSystem_Actions.inputactions`, `activeInputHandler: 1`) + `uGUI` + `com.unity.pipeline`.
+- **الحل (`big plan.slnx`) — 4 تجميعات فقط:**
+  1. **`Core.Simulation`** (`Assets/_Project/Core/Simulation/`, C# نقي، صفر `UnityEngine`، صفر GC في المسارات الساخنة):
+     - **Data:** `SimConfig`, `WorldNodeRecord` (يشمل `Treasury`, `Till`, `Stock*`, `Price*`, `UnpaidDays`, `B0..B2`, `PatrolIssuerId/Zone/Reason/Urgency/ExpiryTick`), `CharacterRecord` (يشمل `FamilyId`, `Profession`, `JobSite`, `Coins`, `FoodPts`, `WorkMin`, `ToolDur`, `Energy`, `LastReason`, `CurrentAction`), `CaravanRecord`, `GoodId` (8 سلع بما فيها `Timber` و`Salt`), `ProfessionId` (11 مهنة), `RelationRecords`, `MemoryRecords`, `SecuritySlotState`, `WorldChronicle`.
+     - **State & Time & RNG:** `SimWorld`, `SimClock`, `DetRng`.
+     - **AI & Causality:** `UtilityBrain` (`Score()` و`Decide()` موحّدان عبر `ScoreSingle` + `DecisionContext` + `AggressiveInlining`)، `CausalEnums` (`DecisionReason`, `DirectiveReason`, `CausalLabels`), `CausalUtility` (`Energy`, `DarkRisk`, طلب كل مهنة، الغياب/التأخر السببي، حفظ `skipReason`)، `CommandChain` (أوامر `PatrolDirective` من `LeaderId` أو أقدم `Guard`، احترام `PatrolExpiryTick`، وطاعة الحراس وفق الأخلاق والرواتب والطاقة)، `BlockedGoalSystem`, `TacticalModifiers`, `ImpulseDamper`, `LeaderScoring`, `LeadershipVacuum`.
+     - **Economy:** `EconomyRules`, `EconomyInit`, `EconomySystem`, `CaravanSystem` (14 مسارًا و`EscrowCoins` لحفظ الكتلة النقدية `100000/100000`).
+     - **Psyche / Social / Info:** `Physiology`, `PsycheMath`, `FriendshipModel`, `BetrayalModel`, `RumorPropagation`.
+     - **Space:** `SimZones` (19 منطقة `0..18`: `0..5` منازل عائلية، `6..11` الأساسية، `12..18` `Bakery/Mine/Smithy/Clinic/Barracks/Manor/TradeGate`)، `NodeGrid`, `WorldTravel`.
+     - **Sim:** `SimScheduler`, `CharacterStepper` (`StepSpan` == `StepOne` بتًا)، `BarrierSystems` (`Hour` يستدعي `RumorPropagation`, `_economy`, `CaravanSystem`, `CommandChain.EvaluateAll`)، `EnemyAdaptation`, `EventQueue`, `SimCommands`.
+     - **Persistence:** `SnapshotBuffer`, `SnapshotCodec` (**`Version = 4`**)، `SnapshotStore` (`StateHash`).
+     - **Content / Tools:** `ContentManifest`, `ContentValidator`, `HeadlessWorldSimulator`.
+  2. **`Core.Data`** (`Assets/_Project/Core/Data/`): `GreyboxMaterialPalette`, `SimConfigAsset`, `SkillCatalogAsset`, `SpecialistSkillCatalog`, `StoryChapterCatalog`, `VillageWhiteboxAsset`, `IConfigProvider`, `AddressablesConfigProvider`.
+  3. **`Core.Presentation`** (`Assets/_Project/Core/Presentation/`):
+     - **Bridge:** `SimBridge`, `PresentationEventBus`.
+     - **Pooling (قراءة فقط):** `CharacterViewPool` (`Capacity=96`), `CharacterViewRig`, `NavPathBudget`, `VillageLiveSyncController`, `VillageLifePresenter` (يعكس `ch.CurrentAction == Work` بدقة 1:1 مع `CarryDot` + حركة عمل `4.5 Hz` + `StateQuad`)، `CaravanPresenter`.
+     - **Gameplay:** `PlayerMotor`, `PartyController`, `UniversalActionExecutor`, `CampaignGameLoop`, `CampaignHudOverlay`, `ChapterTracker`, `TravelController`, `PlayerDefeatController`, `VillageInteractable`, `ActivityZone`, `FamilyHomeZone`, `RecoveryAnchor`.
+     - **Stealth:** `GuardAwarenessController` (يتبع `PatrolDirective` النشطة عند وجود قائد ورواتب غير متوقفة، مع احتياط `PatrolWaypoints`)، `VisionConeSensor`, `SoundField`, `AlarmNode`, `RestrictedZone`, `LanternNode`, `CoverVolume`, `CrowdZone`, `NoiseMaskZone`, `HidingSpot`, `ShadowVolume`, `SecurityAdaptationController`, `SecuritySlotMarker`.
+     - **Input / UI / Tactics / Rendering / Persistence:** `InputRouter`, `GreyboxHud`, `ContextualInteractPrompt`, `SocialWebController`, `SocialWebGraphView`, `SocialWebInspectorPanel` (يعرض `Action`, `Energy`, `Why: LastReason`, وأمر القرية `Order`), `SocialWebPools`, `TacticalPlanner`, `TacticalPreviewRenderer`, `WallCutoutController`, `SaveLoadController`.
+  4. **`Core.Editor`** (`Assets/_Project/Core/Editor/`): `CorePlayEntry`, `MultiVillageSceneBuilder` (يبني `V2..V6` من `SimZones` مباشرة ويزيّن `V1` موضعيًا دون مسح جدرانك اليدوية)، `NodeGridBaker`, `WhiteboxVillageBuilder`, `WhiteboxVillage02Builder`, `Phase2SmokeChecks..Phase5SmokeChecks`.
 
 ---
 
-## 4. بوابات التحقق والاختبار
+## 2. المشاهد الفاعلة (`Assets/_Project/Core/Scenes/`)
+- `Whitebox_Village01.unity` (`100×100` تعديلات يدوية + `Whitebox_Village01/NavMesh-VillageFloor.asset` المرجعي `guid: 63a8faba0db828547abb4ba4b4708fa9`)
+- `Whitebox_Village02.unity` (`River Port`, `72×72`) .. `Whitebox_Village06.unity` (`Salt Oasis`, `84×84`) + ملفات `*_NodeGrid.json`.
+- **تحذير مواد:** بعد إعادة بناء `V2..V6` عبر `MultiVillageSceneBuilder.BuildAllMenu()`، تأكد من بقاء `null(B/V/Q)=0/0/0` على `CharacterViewPool` (`fix_all6_mats` أو التحقق داخل `MultiVillageSceneBuilder`).
 
-- **اختبارات النواة السريعة (خارج Unity — لا تحتاج Editor):**
+---
+
+## 3. القواعد الحمراء (`Invariants`)
+1. **صفر `UnityEngine` وصفر GC** داخل `Core.Simulation`؛ أي تغيير في `CharacterStepper` يجب أن يبقي `StepSpan` == `StepOne` بتًا (`Scheduler.LodParity_3Days_ExactHash`).
+2. **حفظ الكتلة النقدية:** `EconomyRules.SumTotalMoney(w) == w.MoneySupply` (`100000/100000`).
+3. **العرض مرآة قراءة فقط:** لا يكتب `Core.Presentation` في حالة المحاكاة، ولا يضيف تجاوزًا بصريًا مزيفًا (`isWorking = ch.CurrentAction == Work`).
+4. **صفر كود ميت/متناقض:** مسار واحد في `SimZones` (4 معاملات + `node`) ومسار واحد في `UtilityBrain` (`ScoreSingle` + `DecisionContext`).
+5. **أدوات ممنوعة في `Core/Presentation`:** `Time.timeScale=`, `FindAnyObjectByType`, `RaycastAll`, `new Material\b` (حتى في التعليقات)، `MaterialPropertyBlock`.
+6. **حماية التعديل في `V1`:** لا تمسح الأرضية أو الجدران اليدوية في `Whitebox_Village01.unity`.
+
+---
+
+## 4. بوابات التحقق
+- **اختبارات النواة (`61/61 PASS` عند `835abe5` — `30d = 1774.2 ms`, `ZeroGC = 0 B`, `Snapshot v4 = 0.015 ms`):**
   ```powershell
-  powershell -ExecutionPolicy Bypass -File "Tests\Foundation\RunKernelTests.ps1"
+  powershell -ExecutionPolicy Bypass -File "Tests\CoreSimulation\RunCoreSimTests.ps1"
   ```
-  يجمع ملفات `Kernel` التسعة عبر Roslyn `csc.dll` ويشغّل الـ 7 suites (`FoundationTests`, `VillageTests`, `SurvivalTests`, `NavigationTests`, `SocialTests`, `SocialLivenessTests`, `SchedulingTests`) إلى `Temp/FoundationKernelTests`.
-- **تنبيه حول اختبارات Unity الحية (`Tests/Foundation/*LiveChecks.cs` و`*SceneAudit.cs`):**
-  - لا تعكس الوضع الراهن لـ `Proto_01..10` و`Omar`؛ راجع [11_System_Status.md](11_System_Status.md) و[12_Knowledge_Gaps.md](12_Knowledge_Gaps.md) قبل اعتماد نتائجها.
+- **فحص المشاهد في Unity:** `Phase2SmokeChecks`, `Phase3SmokeChecks`, `Phase4SmokeChecks`, `Phase5SmokeChecks` عبر `unity.exe command script eval`، ثم التحقق من `consoleErrors: 0`.
